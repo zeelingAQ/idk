@@ -11,6 +11,7 @@ var qtBotSinceReport:Float = 0;
 var qtBotWasOn:Bool = false;
 var qtBotAlwaysOn:Bool = true;
 var qtBotHead:Array<Dynamic> = [null, null, null, null, null, null, null, null];
+var qtBotHoldEnd:Array<Float> = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0];
 
 function qtBotEnabled():Bool {
 	if (qtBotAlwaysOn) return true;
@@ -33,6 +34,7 @@ function qtBotFlag(name:String):Bool {
 function create() {
 	qtBotReady = false;
 	qtBotHead = [null, null, null, null, null, null, null, null];
+	qtBotHoldEnd = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0];
 	qtBotReady = true;
 	if (qtBotEnabled()) qtBotActivate();
 }
@@ -111,10 +113,30 @@ function qtBotHitNotes() {
 
 			try {
 				var sid:Int = note.strumID;
-				if (sid >= 0 && sid < qtBotHead.length) qtBotHead[sid] = note;
+				if (sid >= 0 && sid < qtBotHead.length) {
+					qtBotHead[sid] = note;
+					qtBotHoldEnd[sid] = qtBotHoldEndOf(mem, i, note);
+				}
 			} catch (e:Any) {}
 		}
 	}
+}
+
+// head notes carry sustainLength 0 in this engine (only the pieces get a length),
+// so the hold end has to be read from the pieces that follow the head.
+function qtBotHoldEndOf(mem:Array<Dynamic>, from:Int, head:Dynamic):Float {
+	var end:Float = head.strumTime;
+	var j:Int = from;
+	var guard:Int = 0;
+	while (j >= 0 && guard < 256) {
+		var p:Dynamic = mem[j];
+		if (p == null || !p.isSustainNote || p.sustainParent != head) break;
+		var t:Float = p.strumTime + p.sustainLength;
+		if (t > end) end = t;
+		j--;
+		guard++;
+	}
+	return end;
 }
 
 function onInputUpdate(event) {
@@ -129,10 +151,11 @@ function onInputUpdate(event) {
 		var head:Dynamic = qtBotHead[i];
 		if (head == null) continue;
 
-		if (now <= head.strumTime + head.sustainLength + qtBotHoldSlack) {
+		if (now <= qtBotHoldEnd[i] + qtBotHoldSlack) {
 			event.pressed[i] = true;
 		} else {
 			qtBotHead[i] = null;
+			qtBotHoldEnd[i] = 0.0;
 			event.pressed[i] = false;
 			event.justReleased[i] = true;
 		}
