@@ -12,6 +12,15 @@ var qtBotWasOn:Bool = false;
 var qtBotAlwaysOn:Bool = true;
 var qtBotHead:Array<Dynamic> = [null, null, null, null, null, null, null, null];
 var qtBotHoldEnd:Array<Float> = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0];
+var qtBotDodgeTick:Int = 0;
+
+var qtCreditsOn:Bool = true;    // port credits at the start of the song
+var qtCreditHold:Float = 6.0;   // seconds fully visible before it fades out
+var qtCreditDone:Bool = false;
+var qtCreditFont:String = 'shingo.otf';
+var qtCreditObjs:Array<Dynamic> = [];
+var qtCreditLabels:Array<String> = ['原作團隊', '底層引擎', '手機版移植及修改', '手機版移植輔助及翻譯'];
+var qtCreditNames:Array<String> = ['HQteam', 'Codename Engine', 'qqqeb', '北鳶丶玄黎'];
 
 function qtBotEnabled():Bool {
 	if (qtBotAlwaysOn) return true;
@@ -47,12 +56,100 @@ function qtBotActivate() {
 	}
 }
 
+function qtCredits() {
+	if (qtCreditDone || !qtCreditsOn) return;
+	var ps = PlayState.instance;
+	if (ps == null) return;
+	var hud:Dynamic = null;
+	try { hud = ps.camHUD; } catch (e:Any) {}
+	if (hud == null) return;   // HUD not built yet, retry next frame
+
+	qtCreditDone = true;
+	try {
+		qtCreditBuild(hud);
+	} catch (e:Any) {
+		qtCreditClear();
+		trace('[autoPlay] credits skipped: ' + Std.string(e));
+	}
+}
+
+function qtCreditBuild(hud:Dynamic) {
+	var font:String = 'assets/fonts/' + qtCreditFont;
+	var ok:Bool = false;
+	try {
+		var fp:String = Paths.font(qtCreditFont);
+		if (fp != null && fp.length > 0) font = fp;
+		ok = (Assets.getFont(font) != null);
+	} catch (e:Any) {}
+	if (!ok) {
+		try {
+			font = Paths.font('shingo');
+			ok = (Assets.getFont(font) != null);
+		} catch (e:Any) {}
+	}
+	if (!ok) { trace('[autoPlay] ' + qtCreditFont + ' not loadable - credits skipped'); return; }
+
+	var title:Dynamic = qtCreditText(hud, font, '移植與製作', 44);
+	title.y = FlxG.height * 0.13;
+	title.x = (FlxG.width - title.width) * 0.5;
+
+	var mid:Float = FlxG.width * 0.5;
+	var y:Float = title.y + title.height + 18;
+	for (i in 0...qtCreditLabels.length) {
+		var lab:Dynamic = qtCreditText(hud, font, qtCreditLabels[i], 30);
+		lab.y = y;
+		lab.x = mid - 12 - lab.width;
+
+		var val:Dynamic = qtCreditText(hud, font, qtCreditNames[i], 30);
+		val.y = y;
+		val.x = mid + 12;
+
+		y += 46;
+	}
+
+	var holder:FlxSprite = new FlxSprite();
+	FlxTween.tween(holder, {alpha: 1}, 0.5, {onUpdate: function(t) {
+		for (o in qtCreditObjs) { try { o.alpha = holder.alpha; } catch (e:Any) {} }
+	}});
+	FlxTween.tween(holder, {alpha: 0}, 1.0, {startDelay: qtCreditHold, onUpdate: function(t) {
+		for (o in qtCreditObjs) { try { o.alpha = holder.alpha; } catch (e:Any) {} }
+	}, onComplete: function(t) {
+		qtCreditClear();
+	}});
+}
+
+function qtCreditText(hud:Dynamic, font:String, txt:String, size:Int):Dynamic {
+	var t:Dynamic = new FunkinText(0, 0, 0, txt, size);
+	t.setFormat(font, size, FlxColor.WHITE);
+	t.borderSize = 2;
+	t.antialiasing = true;
+	t.alpha = 0;
+	qtCreditObjs.push(t);
+	t.cameras = [hud];
+	PlayState.instance.add(t);
+	return t;
+}
+
+function qtCreditClear() {
+	var ps = PlayState.instance;
+	for (o in qtCreditObjs) {
+		try { if (ps != null) ps.remove(o, true); } catch (e:Any) {}
+	}
+	qtCreditObjs = [];
+}
+
 function update(elapsed:Float) {
+	qtCredits();
 	if (!qtBotReady || !qtBotEnabled()) return;
 	if (!qtBotWasOn) qtBotActivate();
 
 	qtBotHitNotes();
-	qtBotDodgeCheck();
+
+	qtBotDodgeTick++;
+	if (qtBotDodgeTick >= 3) {
+		qtBotDodgeTick = 0;
+		qtBotDodgeCheck();
+	}
 
 	qtBotSinceReport += elapsed;
 	if (qtBotSinceReport >= 20.0) {
@@ -83,6 +180,14 @@ function qtBotHitNotes() {
 		var mem:Array<Dynamic> = group.members;
 		if (mem == null) continue;
 
+		// a late hit scores worse than a sick, but a miss scores 0 and can break the
+		// combo - so under a dropped frame strike as late as the engine still allows
+		var lateWin:Float = qtBotWindow;
+		try {
+			var hw:Dynamic = sl.hitWindow;
+			if (hw != null && hw > lateWin) lateWin = hw - 10.0;
+		} catch (e:Any) {}
+
 		// NoteGroup is sorted by strumTime DESCENDING: walking the index down from
 		// length-1 goes forward in time, so the first note past now + lead means
 		// everything left is further away -> stop.
@@ -98,16 +203,9 @@ function qtBotHitNotes() {
 
 			var delta:Float = note.strumTime - now;
 
-			if (note.isSustainNote) {
-				if (delta > 0 || delta < -qtBotWindow) continue;
-				var parent:Dynamic = note.sustainParent;
-				if (parent == null || parent.wasGoodHit != true) continue;
-				qtBotHits++;
-				try { ps.goodNoteHit(sl, note); } catch (e:Any) {}
-				continue;
-			}
+			if (note.isSustainNote) continue;   // the engine scores hold bodies while pressed
 
-			if (delta < -qtBotWindow) continue;
+			if (delta < -lateWin) continue;
 
 			qtBotHits++;
 			try { ps.goodNoteHit(sl, note); } catch (e:Any) {}
