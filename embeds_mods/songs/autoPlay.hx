@@ -1,0 +1,139 @@
+// songs/autoPlay.hx - QT: Rewired - auto play for the player side.
+// Always on. Set qtBotAlwaysOn to false to bring the old switches back.
+
+var qtBotWindow:Float = 90.0;   // how late a note may still be struck, ms
+var qtBotLead:Float = 20.0;     // how early the bot may strike, ms
+var qtBotHoldSlack:Float = 80.0; // ms a direction stays held after a head
+
+var qtBotReady:Bool = false;
+var qtBotHits:Int = 0;
+var qtBotSinceReport:Float = 0;
+var qtBotWasOn:Bool = false;
+var qtBotAlwaysOn:Bool = true;
+var qtBotHead:Array<Dynamic> = [null, null, null, null, null, null, null, null];
+
+function qtBotEnabled():Bool {
+	if (qtBotAlwaysOn) return true;
+	if (qtBotFlag("AUTOPLAY")) return true;
+	try {
+		var s:Dynamic = FlxG.save.data.qtRewiredAutoplay;
+		if (s == true || (s != null && Std.string(s).toLowerCase() == "true")) return true;
+	} catch (e:Any) {}
+	return false;
+}
+
+function qtBotFlag(name:String):Bool {
+	var v:Dynamic = null;
+	try { v = Flags.customFlags.get(name); } catch (e:Any) {}
+	if (v == null) { try { v = Reflect.field(Flags, name); } catch (e:Any) {} }
+	if (v == true) return true;
+	return v != null && Std.string(v).toLowerCase() == "true";
+}
+
+function create() {
+	qtBotReady = false;
+	qtBotHead = [null, null, null, null, null, null, null, null];
+	qtBotReady = true;
+	if (qtBotEnabled()) qtBotActivate();
+}
+
+function qtBotActivate() {
+	try { Options.autoPause = false; } catch (e:Any) {}
+	if (!qtBotWasOn) {
+		qtBotWasOn = true;
+		trace('[autoPlay] on - lead ${qtBotLead}ms, window ${qtBotWindow}ms');
+	}
+}
+
+function update(elapsed:Float) {
+	if (!qtBotReady || !qtBotEnabled()) return;
+	if (!qtBotWasOn) qtBotActivate();
+
+	qtBotHitNotes();
+
+	qtBotSinceReport += elapsed;
+	if (qtBotSinceReport >= 20.0) {
+		qtBotSinceReport = 0;
+		var acc:String = '?';
+		try {
+			var ap:Dynamic = PlayState.instance.accuracyPressedNotes;
+			var ta:Dynamic = PlayState.instance.totalAccuracyAmount;
+			if (ap != null && ta != null && ap > 0) acc = Std.string(Math.round((ta / ap) * 10000) / 100);
+		} catch (e:Any) {}
+		trace('[autoPlay] t=${Math.round(Conductor.songPosition / 1000)}s hits=${qtBotHits} accuracy=${acc}%');
+	}
+}
+
+function qtBotHitNotes() {
+	var ps = PlayState.instance;
+	if (ps == null || ps.strumLines == null) return;
+
+	var now:Float = Conductor.songPosition;
+	var lines:Array<Dynamic> = ps.strumLines.members;
+	if (lines == null) return;
+
+	for (sl in lines) {
+		if (sl == null || sl.opponentSide || sl.cpu) continue;
+
+		var group:Dynamic = sl.notes;
+		if (group == null) continue;
+		var mem:Array<Dynamic> = group.members;
+		if (mem == null) continue;
+
+		// NoteGroup is sorted by strumTime DESCENDING: walking the index down from
+		// length-1 goes forward in time, so the first note past now + lead means
+		// everything left is further away -> stop.
+		var i:Int = group.length - 1;
+		while (i >= 0) {
+			var note:Dynamic = mem[i];
+			i--;
+
+			if (note == null) continue;
+			if (note.strumTime > now + qtBotLead) break;
+			if (note.wasGoodHit == true) continue;
+
+			var delta:Float = note.strumTime - now;
+
+			if (note.isSustainNote) {
+				if (delta > 0 || delta < -qtBotWindow) continue;
+				var parent:Dynamic = note.sustainParent;
+				if (parent == null || parent.wasGoodHit != true) continue;
+				qtBotHits++;
+				try { ps.goodNoteHit(sl, note); } catch (e:Any) {}
+				continue;
+			}
+
+			if (delta < -qtBotWindow) continue;
+
+			qtBotHits++;
+			try { ps.goodNoteHit(sl, note); } catch (e:Any) {}
+
+			try {
+				var sid:Int = note.strumID;
+				if (sid >= 0 && sid < qtBotHead.length) qtBotHead[sid] = note;
+			} catch (e:Any) {}
+		}
+	}
+}
+
+function onInputUpdate(event) {
+	if (!qtBotReady || !qtBotEnabled() || event == null || event.strumLine == null) return;
+	if (event.strumLine.cpu) return;
+
+	var now:Float = Conductor.songPosition;
+	var count:Int = event.justPressed.length;
+
+	for (i in 0...count) {
+		if (i >= qtBotHead.length) break;
+		var head:Dynamic = qtBotHead[i];
+		if (head == null) continue;
+
+		if (now <= head.strumTime + head.sustainLength + qtBotHoldSlack) {
+			event.pressed[i] = true;
+		} else {
+			qtBotHead[i] = null;
+			event.pressed[i] = false;
+			event.justReleased[i] = true;
+		}
+	}
+}
