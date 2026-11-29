@@ -90,6 +90,7 @@ function qtBotHitNotes() {
 
 			if (note == null) continue;
 			if (note.strumTime > now + qtBotLead) break;
+			if (note.avoid == true) continue;   // note type says "do not hit" (timestop etc.)
 			if (note.wasGoodHit == true) continue;
 
 			var delta:Float = note.strumTime - now;
