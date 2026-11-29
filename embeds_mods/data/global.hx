@@ -112,8 +112,29 @@ function preStateSwitch()
 	if (Options.language == 'en')
 		Options.language = 'en_US';
 
+	// 旧存档 / 误写的语言代码归一，避免找不到对应文件夹
+	if (Options.language == 'zh_CN' || Options.language == 'zh' || Options.language == 'zh_Hans')
+		Options.language = 'zh-CN';
+
 	i18n = new I18n();
-	i18n.loadFromString(Assets.getText('data/langs/${Options.language}/translations.json'));
+
+	var langText:String = null;
+	try
+	{
+		langText = Assets.getText('data/langs/${Options.language}/translations.json');
+	}
+	catch (e:Any)
+	{
+		langText = null;
+	}
+
+	if (langText == null || langText.length == 0)
+	{
+		Options.language = 'en_US';
+		langText = Assets.getText('data/langs/en_US/translations.json');
+	}
+
+	i18n.loadFromString(langText);
 
 	// Save data
 	FlxG.save.data.tutorialCompleted ??= false;

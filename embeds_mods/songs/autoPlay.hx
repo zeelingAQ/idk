@@ -17,10 +17,10 @@ var qtBotDodgeTick:Int = 0;
 var qtCreditsOn:Bool = true;    // port credits at the start of the song
 var qtCreditHold:Float = 6.0;   // seconds fully visible before it fades out
 var qtCreditDone:Bool = false;
-var qtCreditFont:String = 'shingo.otf';
 var qtCreditObjs:Array<Dynamic> = [];
-var qtCreditLabels:Array<String> = ['原作團隊', '底層引擎', '手機版移植及修改', '手機版移植輔助及翻譯'];
-var qtCreditNames:Array<String> = ['HQteam', 'Codename Engine', 'qqqeb', '北鳶丶玄黎'];
+var qtCreditSets:Array<Dynamic> = [
+	{font: 'shingo.otf', title: '移植与制作', labels: ['原作团队', '底层引擎', '手机版移植以及修改', '手机版移植辅助以及翻译'], names: ['HQteam', 'Codename Engine', 'qqqeb', '北鸢丶玄黎']}
+];   // both simplified; the first font file that exists wins
 
 function qtBotEnabled():Bool {
 	if (qtBotAlwaysOn) return true;
@@ -74,33 +74,29 @@ function qtCredits() {
 }
 
 function qtCreditBuild(hud:Dynamic) {
-	var font:String = 'assets/fonts/' + qtCreditFont;
-	var ok:Bool = false;
-	try {
-		var fp:String = Paths.font(qtCreditFont);
-		if (fp != null && fp.length > 0) font = fp;
-		ok = (Assets.getFont(font) != null);
-	} catch (e:Any) {}
-	if (!ok) {
+	var cs:Dynamic = null;
+	var font:String = null;
+	for (c in qtCreditSets) {
+		if (cs != null) break;
 		try {
-			font = Paths.font('shingo');
-			ok = (Assets.getFont(font) != null);
+			var fp:String = Paths.font(c.font);
+			if (fp != null && fp.length > 0 && Assets.getFont(fp) != null) { cs = c; font = fp; }
 		} catch (e:Any) {}
 	}
-	if (!ok) { trace('[autoPlay] ' + qtCreditFont + ' not loadable - credits skipped'); return; }
+	if (cs == null) { trace('[autoPlay] no credit font - credits skipped'); return; }
 
-	var title:Dynamic = qtCreditText(hud, font, '移植與製作', 44);
+	var title:Dynamic = qtCreditText(hud, font, cs.title, 44);
 	title.y = FlxG.height * 0.13;
 	title.x = (FlxG.width - title.width) * 0.5;
 
 	var mid:Float = FlxG.width * 0.5;
 	var y:Float = title.y + title.height + 18;
-	for (i in 0...qtCreditLabels.length) {
-		var lab:Dynamic = qtCreditText(hud, font, qtCreditLabels[i], 30);
+	for (i in 0...cs.labels.length) {
+		var lab:Dynamic = qtCreditText(hud, font, cs.labels[i], 30);
 		lab.y = y;
 		lab.x = mid - 12 - lab.width;
 
-		var val:Dynamic = qtCreditText(hud, font, qtCreditNames[i], 30);
+		var val:Dynamic = qtCreditText(hud, font, cs.names[i], 30);
 		val.y = y;
 		val.x = mid + 12;
 
@@ -121,7 +117,8 @@ function qtCreditBuild(hud:Dynamic) {
 function qtCreditText(hud:Dynamic, font:String, txt:String, size:Int):Dynamic {
 	var t:Dynamic = new FunkinText(0, 0, 0, txt, size);
 	t.setFormat(font, size, FlxColor.WHITE);
-	t.borderSize = 2;
+	t.borderSize = 3.5;          // same look as the mod's own credits screen
+	t.borderColor = 0x880D090D;
 	t.antialiasing = true;
 	t.alpha = 0;
 	qtCreditObjs.push(t);

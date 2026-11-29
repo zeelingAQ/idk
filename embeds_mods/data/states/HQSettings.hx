@@ -295,6 +295,13 @@ var languageSettingsList = [
 		type: 'language',
 		defaultValue: 'es_US',
 		parentValue: 'language'
+	},
+	{
+		nameKey: 'Chinese',
+		descriptionKey: 'Placeholder Text',
+		type: 'language',
+		defaultValue: 'zh-CN',
+		parentValue: 'language'
 	} // ,
 	// {
 	//	nameKey: 'Japanese',

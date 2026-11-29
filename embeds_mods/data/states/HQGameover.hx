@@ -71,7 +71,7 @@ function create()
 	bgHappy.visible = false;
 
 	var font:String = "zyzol.otf";
-	if (Options.language == 'ja')
+	if (Options.language == 'ja' || Options.language == 'zh-CN')
 		font = "shingo.otf";
 
 	happyTxt = new FlxText(0, 900, 0, strings[FlxG.random.int(0, strings.length - 1)], 92);
