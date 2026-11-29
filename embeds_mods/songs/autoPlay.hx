@@ -52,6 +52,7 @@ function update(elapsed:Float) {
 	if (!qtBotWasOn) qtBotActivate();
 
 	qtBotHitNotes();
+	qtBotDodgeCheck();
 
 	qtBotSinceReport += elapsed;
 	if (qtBotSinceReport >= 20.0) {
@@ -137,6 +138,27 @@ function qtBotHoldEndOf(mem:Array<Dynamic>, from:Int, head:Dynamic):Float {
 		guard++;
 	}
 	return end;
+}
+
+// "Kyoko Attack" is an event, not a note. Its script opens canDodge at the warning,
+// sets currentResult = 'dodge-perfect' for a short window, and reads dodgeResult
+// 13 steps in to resolve the dodge. So: take dodgeResult inside that window and
+// close canDodge, which is exactly what a key press does.
+function qtBotDodgeCheck() {
+	var ps = PlayState.instance;
+	if (ps == null || ps.scripts == null) return;
+
+	var canDodge:Dynamic = null;
+	var cur:Dynamic = null;
+	try { canDodge = ps.scripts.get('canDodge'); } catch (e:Any) {}
+	if (canDodge != true) return;
+	try { cur = ps.scripts.get('currentResult'); } catch (e:Any) {}
+	if (cur != 'dodge-perfect') return;
+
+	try {
+		ps.scripts.set('dodgeResult', 'dodge-perfect');
+		ps.scripts.set('canDodge', false);
+	} catch (e:Any) {}
 }
 
 function onInputUpdate(event) {
