@@ -142,23 +142,33 @@ function qtBotHoldEndOf(mem:Array<Dynamic>, from:Int, head:Dynamic):Float {
 
 // "Kyoko Attack" is an event, not a note. Its script opens canDodge at the warning,
 // sets currentResult = 'dodge-perfect' for a short window, and reads dodgeResult
-// 13 steps in to resolve the dodge. So: take dodgeResult inside that window and
-// close canDodge, which is exactly what a key press does.
+// 13 steps in to resolve the dodge. So: take dodgeResult inside that window.
 function qtBotDodgeCheck() {
 	var ps = PlayState.instance;
 	if (ps == null || ps.scripts == null) return;
 
-	var canDodge:Dynamic = null;
-	var cur:Dynamic = null;
-	try { canDodge = ps.scripts.get('canDodge'); } catch (e:Any) {}
-	if (canDodge != true) return;
-	try { cur = ps.scripts.get('currentResult'); } catch (e:Any) {}
-	if (cur != 'dodge-perfect') return;
+	var list:Dynamic = null;
+	try { list = ps.scripts.scripts; } catch (e:Any) {}
+	if (list == null) return;
 
-	try {
-		ps.scripts.set('dodgeResult', 'dodge-perfect');
-		ps.scripts.set('canDodge', false);
-	} catch (e:Any) {}
+	// Work on the script that owns `canDodge` only. Writing it through the pack
+	// put a stale canDodge into every script, and the pack-wide get() then returned
+	// that stale copy - which is why only the first dodge ever fired.
+	for (s in list) {
+		if (s == null) continue;
+
+		var canDodge:Dynamic = null;
+		try { canDodge = s.get('canDodge'); } catch (e:Any) {}
+		if (canDodge == null) continue;
+		if (canDodge != true) return;
+
+		var cur:Dynamic = null;
+		try { cur = s.get('currentResult'); } catch (e:Any) {}
+		if (cur != 'dodge-perfect') return;
+
+		try { s.set('dodgeResult', 'dodge-perfect'); } catch (e:Any) {}
+		return;
+	}
 }
 
 function onInputUpdate(event) {
