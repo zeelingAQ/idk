@@ -38,7 +38,15 @@ class CreditInfoUI extends FlxBasic
 		creditinfo_Text.setPosition(150, 20);
 		group.add(creditinfo_Text);
 
-		creditinfo_Role_Text = new FlxText(150, 75, 0, creditdata.role);
+		var roleText:String = creditdata.role;
+		try
+		{
+			// 简体中文界面下走 roleCN，英文/西语仍用原 role
+			if (Options.language == 'zh-CN' && creditdata.roleCN != null && Std.string(creditdata.roleCN).length > 0)
+				roleText = creditdata.roleCN;
+		}
+		catch (e:Any) {}
+		creditinfo_Role_Text = new FlxText(150, 75, 0, roleText);
 		creditinfo_Role_Text.setFormat(Paths.font("shingo.otf"), 24, FlxColor.WHITE, FlxTextAlign.LEFT, FlxTextBorderStyle.OUTLINE, 0x880D090D);
 		creditinfo_Role_Text.borderSize = 3.5;
 		group.add(creditinfo_Role_Text);

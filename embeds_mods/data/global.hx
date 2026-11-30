@@ -20,6 +20,7 @@ import ui.achievement.AchievementUnlockNoticeUI;
 import funkin.backend.utils.HttpUtil;
 
 var initData:Bool = false;
+var qtLangBoot:Bool = false;
 public static var achievementData:Map<String, Dynamic> = [];
 public static var gauntletModsData:Map<String, Dynamic> = [];
 public static var i18n:I18n;
@@ -109,11 +110,51 @@ function preStateSwitch()
 	Options.P2_NOTE_RIGHT = [];
 	Options.P2_DODGE = [];
 
+	// 语言记忆：存档里没有记录时（第一次进游戏）默认简体中文；
+	// 之后用户改成什么语言就记什么，退出重进还是那个语言，不再自动变回中文。
+	try
+	{
+		if (!qtLangBoot)
+		{
+			var savedLang:String = null;
+			if (FlxG.save.data.qtLang != null)
+				savedLang = Std.string(FlxG.save.data.qtLang);
+			else if (FlxG.save.data.language != null)
+				savedLang = Std.string(FlxG.save.data.language);
+
+			if (savedLang == null || savedLang == '')
+			{
+				Options.language = 'zh-CN';
+				FlxG.save.data.qtLang = 'zh-CN';
+				FlxG.save.data.language = 'zh-CN';
+				FlxG.save.data.qtLangDefaulted = true;
+				FlxG.save.flush();
+			}
+			else
+			{
+				Options.language = savedLang;
+			}
+
+			qtLangBoot = true;
+		}
+		else if (FlxG.save.data.qtLang != Options.language)
+		{
+			// 同一次运行里玩家在设置里改了语言，这里立刻记进存档
+			FlxG.save.data.qtLang = Options.language;
+			FlxG.save.data.language = Options.language;
+			FlxG.save.flush();
+		}
+	}
+	catch (e:Any) {}
+
+	if (Options.language == null || Options.language == '')
+		Options.language = 'zh-CN';
+
 	if (Options.language == 'en')
 		Options.language = 'en_US';
 
 	// 旧存档 / 误写的语言代码归一，避免找不到对应文件夹
-	if (Options.language == 'zh_CN' || Options.language == 'zh' || Options.language == 'zh_Hans')
+	if (Options.language == 'zh_CN' || Options.language == 'zh' || Options.language == 'zh_Hans' || Options.language == 'cn')
 		Options.language = 'zh-CN';
 
 	i18n = new I18n();
