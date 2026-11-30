@@ -24,6 +24,14 @@ jobs:
         with:
           haxe-version: 4.3.7
 
+      - name: Install VLC (hxvlc needs libvlc to link)
+        shell: pwsh
+        run: |
+          choco install vlc --no-progress -y
+          $vlc = "${env:ProgramFiles}\VideoLAN\VLC"
+          if (!(Test-Path $vlc)) { Write-Host "::error::VLC install path not found"; exit 1 }
+          Write-Host "VLC at $vlc"
+
       - name: Cache haxelib and hxcpp objects
         uses: actions/cache@v4
         with:
@@ -40,11 +48,8 @@ jobs:
         run: |
           haxe -version
           haxelib version
-          haxelib list
-          Write-Host "== MSVC =="
           $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
           if (Test-Path $vswhere) { & $vswhere -latest -products * -property installationPath }
-          Write-Host "== free space =="
           Get-PSDrive C | Select-Object Used, Free
 
       - name: Install libraries (3 tries)
@@ -60,14 +65,37 @@ jobs:
           Write-Host "::error::library install failed after 3 attempts"
           exit 1
 
+      - name: Ensure lime ships a Windows ndll
+        shell: pwsh
+        run: |
+          $ndll = ".haxelib\lime\ndll\Windows64\lime.ndll"
+          if (Test-Path $ndll) {
+            Write-Host "lime.ndll found, no rebuild needed"
+          } else {
+            Write-Host "::warning::no prebuilt windows ndll, rebuilding lime from source"
+            haxelib run lime rebuild windows -nocolor -nocffi -release
+            if ($LASTEXITCODE -ne 0) { Write-Host "::error::lime rebuild failed"; exit 1 }
+          }
+
       - name: Build Windows x64
         shell: pwsh
         run: |
           haxelib run lime build windows 2>&1 | Tee-Object -FilePath build-log.txt
           $code = $LASTEXITCODE
-          Get-Content build-log.txt -Tail 60
+          Get-Content build-log.txt -Tail 80
           if ($code -ne 0) { Write-Host "::error::lime build failed with exit code $code" }
           exit $code
+
+      - name: Bundle libvlc next to the exe
+        if: success()
+        shell: pwsh
+        run: |
+          $vlc = "${env:ProgramFiles}\VideoLAN\VLC"
+          $bin = "export/release/windows/bin"
+          Copy-Item "$vlc\libvlc.dll" $bin -Force
+          Copy-Item "$vlc\libvlccore.dll" $bin -Force
+          Copy-Item "$vlc\plugins" $bin -Recurse -Force
+          Get-ChildItem $bin | Select-Object Name, Length
 
       - name: Upload build log
         if: always()
