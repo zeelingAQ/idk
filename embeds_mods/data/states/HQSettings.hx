@@ -25,7 +25,7 @@ var metronomeSnd:FlxSound;
 var offsettingOption:Bool = false;
 var changingKeyBind:Bool = false;
 var targetControlOption:SettingOptionUI;
-var mainOptions:Array<String> = ['Controls', 'Gameplay', 'Visuals', 'Language', 'Mobile Options', 'Other'];
+var mainOptions:Array<String> = ['Controls', 'Gameplay', 'Visuals', 'Language', 'Other'];
 var mainOptionButtons:Array<ButtonUI> = [];
 var targetSettingsArray:Array<Dynamic> = [];
 var messageWindow:MessageWindowUI;
@@ -388,9 +388,18 @@ function create()
 	bg_Back.flipX = true;
 	bg_Back.blend = BlendMode.MULTIPLY;
 
+	// 「行动端选项」只在安卓/触屏构建里存在，电脑版不插这一项
+	#if TOUCH_CONTROLS
+	mainOptions.insert(4, 'Mobile Options');
+	#end
+
+	// 6 项时按 150 的间距会顶出屏幕，收紧到 132；5 项（电脑）保持原样
+	var menuTop:Float = 170;
+	var menuPitch:Float = (mainOptions.length > 5) ? 132 : 150;
+
 	for (i in 0...mainOptions.length)
 	{
-		var menu_Button = new ButtonUI((50 + (40 * i)), 175 + (150 * i), 'basic');
+		var menu_Button = new ButtonUI((50 + (40 * i)), menuTop + (menuPitch * i), 'basic');
 		menu_Button.ID = i;
 		menu_Button.text = i18n.tr('Settings/Catas/${mainOptions[i]}');
 
@@ -737,9 +746,11 @@ function updateSubMenu()
 			targetSettingsArray = visualSettings;
 		case 3:
 	        targetSettingsArray = languageSettings;
+		#if TOUCH_CONTROLS
 		case 4:
 			targetSettingsArray = mobileSettings;
-		case 5:
+		#end
+		default:
 			targetSettingsArray = otherSettings;
 	}
 
@@ -780,10 +791,16 @@ function changeSelection(change:Int)
 			grp.group.visible = (sm_curSel == 2 ? true : false);
 		for (grp in languageSettings)
 			grp.group.visible = (sm_curSel == 3 ? true : false);
+		#if TOUCH_CONTROLS
 		for (grp in mobileSettings)
 			grp.group.visible = (sm_curSel == 4 ? true : false);
+		#else
+		// 电脑版没有「行动端选项」，这几组设置永不显示
+		for (grp in mobileSettings)
+			grp.group.visible = false;
+		#end
 		for (grp in otherSettings)
-			grp.group.visible = (sm_curSel == 5 ? true : false);
+			grp.group.visible = (sm_curSel == (mainOptionButtons.length - 1));
 	}
 	else
 	{

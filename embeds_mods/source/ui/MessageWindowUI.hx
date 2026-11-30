@@ -4,7 +4,9 @@ import flixel.text.FlxText.FlxTextBorderStyle;
 import funkin.backend.system.Control;
 import BlurFilter;
 import ui.ButtonUI;
+#if TOUCH_CONTROLS
 import mobile.objects.TouchPad;
+#end
 import flixel.util.FlxDestroyUtil;
 
 class MessageWindowUI extends FlxBasic
@@ -17,7 +19,9 @@ class MessageWindowUI extends FlxBasic
 
 	var scrollTween:FlxTween;
 	
+	#if TOUCH_CONTROLS
 	var touchPad:TouchPad;
+	#end
 
 	// 语言选择窗的四面旗（原来这三个变量没声明，靠发动机别处的字段才没报错，这里补上）
 	public var englishOp:FunkinSprite;
@@ -59,13 +63,31 @@ class MessageWindowUI extends FlxBasic
 		FlxTween.tween(msgBG, {alpha: 0.75}, 0.50, {ease: FlxEase.expoOut});
 		msgBG.cameras = [messageCam];
 
-		msgBox = new FunkinSprite().loadGraphic(Paths.image('ui/common/window'));
+		// 语言选择窗用加宽底图（2118×706，花纹按 30px 周期无缝拼接），其余弹窗仍用原 1278×706
+		var langWide:Bool = (data.type == 'languagechoose');
+		msgBox = new FunkinSprite().loadGraphic(Paths.image(langWide ? 'ui/common/window_wide' : 'ui/common/window'));
 		add(msgBox).cameras = [messageCam];
-		msgBox.screenCenter();
+
+		var boxScale:Float = 1.0;
+		if (langWide)
+		{
+			// 屏幕比底图窄时整体等比缩，绝不让窗口超出画面
+			boxScale = Math.min(1.0, (FlxG.width - 40) / msgBox.width);
+			msgBox.scale.set(boxScale, boxScale);
+			msgBox.x = (FlxG.width - msgBox.width * boxScale) / 2;
+			msgBox.y = (FlxG.height - msgBox.height * boxScale) / 2;
+		}
+		else
+			msgBox.screenCenter();
 
 		msgHeader = new FlxText(msgBox.x, msgBox.y + 52, msgBox.width, i18n.tr('Message/Header/${data.nameKey}'));
 		msgHeader.setFormat(Paths.font("shingo.otf"), 42, FlxColor.WHITE, FlxTextAlign.CENTER, FlxTextBorderStyle.OUTLINE, 0xFF0D090D);
 		msgHeader.borderSize = 2.5;
+		if (langWide)
+		{
+			msgHeader.width = msgBox.width * boxScale;
+			msgHeader.y = msgBox.y + 52 * boxScale;
+		}
 		add(msgHeader).cameras = [messageCam];
 		msgHeader.cameras = [messageCam];
 
@@ -76,12 +98,23 @@ class MessageWindowUI extends FlxBasic
 		msgMain = new FlxText(msgBox.x + 75, msgBox.y + 250, msgBox.width - 150, i18n.tr('Message/${data.mainTextKey}'));
 		msgMain.setFormat(Paths.font("shingo.otf"), 42, FlxColor.WHITE, FlxTextAlign.CENTER, FlxTextBorderStyle.OUTLINE, 0xFF0D090D);
 		msgMain.borderSize = 2.5;
+		if (langWide)
+		{
+			msgMain.width = msgBox.width * boxScale - 150;
+			msgMain.y = msgBox.y + 250 * boxScale;
+		}
 		add(msgMain).cameras = [messageCam];
 
 		var iconToUse = 'info';
 		if (data.icon != null)
 			iconToUse = data.icon;
 		msgIcon = new FunkinSprite(msgBox.x + 50, msgBox.y + 17).loadGraphic(Paths.image('ui/common/window_icon_${iconToUse}'));
+		if (langWide)
+		{
+			msgIcon.scale.set(boxScale, boxScale);
+			msgIcon.x = msgBox.x + 50 * boxScale;
+			msgIcon.y = msgBox.y + 17 * boxScale;
+		}
 		add(msgIcon).cameras = [messageCam];
 		msgIcon.alpha = 0.0;
 		msgIcon.y -= 25;
@@ -117,20 +150,21 @@ class MessageWindowUI extends FlxBasic
 				rButton.group.x += 250;
 
 			case 'languagechoose':
-				// 四面旗 2×2：上排 英语/西语，下排 日语/中文
-				// 窗口底图是固定 1278×706 的 PNG，横向塞不下四面 1.5 倍的旗，所以改两排、按原始大小显示
+				// 四面旗一排：英语 / 西语 / 日语 / 中文，按加宽后的窗口宽度均分
 				var flagNames:Array<String> = ['english', 'spanish', 'japanese', 'chinese'];
 				var flagCodes:Array<String> = ['en_US', 'es_US', 'ja', 'zh-CN'];
 				var flags:Array<FunkinSprite> = [];
-				var flagScale:Float = 1.08;
-				var colGap:Float = 174;
-				var rowGap:Float = 176;
+				var boxW:Float = msgBox.width * boxScale;
+				// 1.5 倍优先，横向放不下时按可用宽度收一点，保证始终留出五点间距
+				var flagScale:Float = Math.min(1.5 * boxScale, (boxW - 160) / (300 * 4));
+				var flagW:Float = 300 * flagScale;
+				var gap:Float = (boxW - flagW * 4) / 5;
 				for (i in 0...flagNames.length)
 				{
-					var flag = new FunkinSprite(msgBox.x, msgBox.y + 350 + Math.floor(i / 2) * rowGap).loadGraphic(Paths.image('ui/settings/${flagNames[i]}'));
+					var flag = new FunkinSprite(msgBox.x, msgBox.y + 380 * boxScale).loadGraphic(Paths.image('ui/settings/${flagNames[i]}'));
 					add(flag).cameras = [messageCam];
 					flag.scale.set(flagScale, flagScale);
-					flag.x = (msgBox.x + msgBox.width / 2 - (flag.width * flagScale) / 2) + ((i % 2 == 0) ? -colGap : colGap);
+					flag.x = msgBox.x + gap + i * (flagW + gap);
 					flags.push(flag);
 				}
 				englishOp = flags[0];
@@ -144,7 +178,9 @@ class MessageWindowUI extends FlxBasic
 		GenUtil.playUISound('open');
 		
 		addTouchPad('LEFT_RIGHT', 'A_B');
-	    touchPad.cameras = [messageCam];
+		#if TOUCH_CONTROLS
+	    if (touchPad != null) touchPad.cameras = [messageCam];
+		#end
 	}
 
 	public override function update(elapsed)
