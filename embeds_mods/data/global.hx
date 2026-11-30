@@ -122,18 +122,10 @@ function preStateSwitch()
 			else if (FlxG.save.data.language != null)
 				savedLang = Std.string(FlxG.save.data.language);
 
-			if (savedLang == null || savedLang == '')
-			{
-				Options.language = 'zh-CN';
-				FlxG.save.data.qtLang = 'zh-CN';
-				FlxG.save.data.language = 'zh-CN';
-				FlxG.save.data.qtLangDefaulted = true;
-				FlxG.save.flush();
-			}
-			else
-			{
+			// 存档里没有语言记录（第一次进游戏）：不硬塞任何语言，
+			// 交给 HQSetup 开场弹的语言选择窗口来决定（选完才写 qtLang）。
+			if (savedLang != null && savedLang != '')
 				Options.language = savedLang;
-			}
 
 			qtLangBoot = true;
 		}
@@ -148,7 +140,7 @@ function preStateSwitch()
 	catch (e:Any) {}
 
 	if (Options.language == null || Options.language == '')
-		Options.language = 'zh-CN';
+		Options.language = 'en_US';
 
 	if (Options.language == 'en')
 		Options.language = 'en_US';

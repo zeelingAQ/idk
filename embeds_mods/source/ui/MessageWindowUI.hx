@@ -121,10 +121,10 @@ class MessageWindowUI extends FlxBasic
 				spanishOp.x = (msgBox.x + msgBox.width / 2 - spanishOp.width / 2);
 				spanishOp.scale.set(1.5, 1.5);
 
-				japaneseOp = new FunkinSprite(msgBox.x, msgBox.y + 400).loadGraphic(Paths.image('ui/settings/japanese'));
-				add(japaneseOp).cameras = [messageCam];
-				japaneseOp.x = (msgBox.x + msgBox.width / 2 - japaneseOp.width / 2) + 400;
-				japaneseOp.scale.set(1.5, 1.5);
+				chineseOp = new FunkinSprite(msgBox.x, msgBox.y + 400).loadGraphic(Paths.image('ui/settings/chinese'));
+				add(chineseOp).cameras = [messageCam];
+				chineseOp.x = (msgBox.x + msgBox.width / 2 - chineseOp.width / 2) + 400;
+				chineseOp.scale.set(1.5, 1.5);
 		}
 
 		GenUtil.playUISound('open');
@@ -152,6 +152,22 @@ class MessageWindowUI extends FlxBasic
 	{
 		super.update(elapsed);
 		group.update();
+
+		// languagechoose 类型没有左右按钮，直接按键盘/触屏 A 会空引用崩溃，这里分开处理
+		if (data.type == 'languagechoose')
+		{
+			// 手机上触摸会被 FlxG.mouse 接住；press 也算，避免 justPressed 那一帧被吞掉
+			if (FlxG.mouse.justPressed || FlxG.mouse.pressed)
+			{
+				if (tapOverlaps(englishOp))
+					chooseLanguage('en_US');
+				else if (tapOverlaps(spanishOp))
+					chooseLanguage('es_US');
+				else if (tapOverlaps(chineseOp))
+					chooseLanguage('zh-CN');
+			}
+			return;
+		}
 
 		if ((FlxG.keys.justPressed.LEFT || FlxG.keys.justPressed.A #if TOUCH_CONTROLS || touchPad != null && touchPad.buttonLeft.justPressed #end) && !lButton.selected)
 		{
@@ -183,36 +199,60 @@ class MessageWindowUI extends FlxBasic
 				}
 			});
 		}
-		else if ((FlxG.keys.justPressed.ESCAPE #if TOUCH_CONTROLS || touchPad != null && touchPad.buttonB.justPressed #end) && !data.type != 'languagechoose')
+		else if ((FlxG.keys.justPressed.ESCAPE #if TOUCH_CONTROLS || touchPad != null && touchPad.buttonB.justPressed #end))
 		{
 			new FlxTimer().start(0.0001, function(tmr:FlxTimer)
 			{
-				data.backAction();
+				if (data.backAction != null)
+					data.backAction();
 				GenUtil.playUISound('close');
 			});
 		}
+	}
 
-		if (data.type == 'languagechoose')
+	// 旗子图标 scale 是 1.5，引擎自带的 mouseOverlaps 不乘缩放，这里自己算
+	function tapOverlaps(spr:FunkinSprite):Bool
+	{
+		if (spr == null || !spr.visible)
+			return false;
+
+		var pos:Dynamic = FlxG.mouse.getWorldPosition(messageCam);
+		if (pos == null)
+			return false;
+
+		var w:Float = spr.width * spr.scale.x;
+		var h:Float = spr.height * spr.scale.y;
+		var left:Float = spr.x + (spr.offset.x * spr.scale.x);
+		var top:Float = spr.y + (spr.offset.y * spr.scale.y);
+
+		return pos.x >= left && pos.x <= left + w && pos.y >= top && pos.y <= top + h;
+	}
+
+	var qtChosen:Bool = false;
+
+	function chooseLanguage(code:String)
+	{
+		if (qtChosen)
+			return;
+		qtChosen = true;
+
+		Options.language = code;
+		try
 		{
-			if (FlxG.mouse.justPressed && CoolUtil.mouseOverlaps(englishOp))
-			{
-				Options.language = 'en_US';
-				data.completedAction();
-				i18n.loadFromString(Assets.getText('data/langs/${Options.language}/translations.json'));
-			}
-			if (FlxG.mouse.justPressed && CoolUtil.mouseOverlaps(spanishOp))
-			{
-				Options.language = 'es_US';
-				data.completedAction();
-				i18n.loadFromString(Assets.getText('data/langs/${Options.language}/translations.json'));
-			}
-			if (FlxG.mouse.justPressed && CoolUtil.mouseOverlaps(japaneseOp))
-			{
-				Options.language = 'ja';
-				data.completedAction();
-				i18n.loadFromString(Assets.getText('data/langs/${Options.language}/translations.json'));
-			}
+			FlxG.save.data.qtLang = code;
+			FlxG.save.data.language = code;
+			FlxG.save.flush();
 		}
+		catch (e:Any) {}
+
+		try
+		{
+			i18n.loadFromString(Assets.getText('data/langs/${code}/translations.json'));
+		}
+		catch (e:Any) {}
+
+		GenUtil.playUISound('confirm');
+		data.completedAction();
 	}
 
 	override function draw()

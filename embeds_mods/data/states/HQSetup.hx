@@ -33,30 +33,11 @@ function create()
 
 	if (!FlxG.save.data.firstTimeSetupDone)
 	{
-		progressSetup();
-
-		/*
-			var messageData = {
-				nameKey: 'Language',
-				mainTextKey: 'Language',
-				leftTextKey: 'No',
-				rightTextKey: 'Yes',
-				icon: 'info',
-				type: 'languagechoose',
-				leftAction: () -> {},
-				rightAction: () -> {},
-				completedAction: () ->
-				{
-					GenUtil.playUISound('confirm');
-					messageWindow.destroy();
-					messageWindow = null;
-					progressSetup();
-				},
-				backAction: () -> {}
-			}
-			messageWindow = new MessageWindowUI(messageData);
-			add(messageWindow);
-		 */
+		// 第一次进游戏：先弹语言选择（存档里没记过语言才弹），选完再走原来的首次设置流程
+		if (FlxG.save.data.qtLang == null || Std.string(FlxG.save.data.qtLang) == '')
+			showLanguagePrompt();
+		else
+			progressSetup();
 	}
 	else if (FlxG.save.data.firstTimeSetupDone && FlxG.save.data.seeIntro)
 	{
@@ -84,6 +65,35 @@ function update(elapsed:Float)
 	{
 		finishKeyChange(FlxG.keys.firstJustPressed());
 	}
+}
+
+function showLanguagePrompt()
+{
+	var messageData = {
+		nameKey: 'Language',
+		mainTextKey: 'Language',
+		icon: 'info',
+		type: 'languagechoose',
+		leftAction: () -> {},
+		rightAction: () -> {},
+		completedAction: () ->
+		{
+			FlxG.save.data.qtLang = Options.language;
+			FlxG.save.data.language = Options.language;
+			FlxG.save.flush();
+
+			if (messageWindow != null)
+			{
+				messageWindow.destroy();
+				messageWindow = null;
+			}
+
+			progressSetup();
+		},
+		backAction: () -> {}
+	};
+	messageWindow = new MessageWindowUI(messageData);
+	add(messageWindow);
 }
 
 function progressSetup()

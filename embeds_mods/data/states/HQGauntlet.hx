@@ -177,46 +177,90 @@ function create()
 	add(fadeoutSprite).cameras = [uiCam];
 	fadeoutSprite.alpha = 0.0;
 
-	var grabScore:GJRequest = new GJRequest(RequestType.SCORES_FETCH(false, 1069472, 10, false));
-	grabScore.onComplete.add(function(res)
+	// 挑战模式一进场就无条件拉 GameJolt 排行榜，手机端断网/接口不通/未登录时
+	// 回调拿不到数据，后面点排行榜就会空引用闪退。这里改成只在登录状态且
+	// 同步可用时才请求，并且每一步都判空、越界保护。
+	try
 	{
-		if (res.success == 'true')
+		if (signedIntoGJ && FlxG.save.data.canUseGameJoltSync)
 		{
-			lbData = res;
-
-			var pfps:Array<Dynamic> = [];
-			for (i in 0...lbData.scores.length)
+			var grabScore:GJRequest = new GJRequest(RequestType.SCORES_FETCH(false, 1069472, 10, false));
+			grabScore.onComplete.add(function(res)
 			{
-				pfps.push(RequestType.USER_FETCH('${lbData.scores[i].user_id}'));
-			}
-
-			var grabpfp:GJRequest = new GJRequest(RequestType.BATCH(false, false, pfps));
-			grabpfp.onComplete.add(function(res2)
-			{
-				for (i in 0...lbData.scores.length)
+				try
 				{
-					var bitmap = BitmapData.loadFromFile(StringTools.replace(res2.responses[i].users[0].avatar_url, '/1000/', '/64/'));
-					bitmap.onComplete(function(bitmap)
+					if (res == null || res.success != 'true' || res.scores == null || res.scores.length == 0)
+						return;
+
+					lbData = res;
+
+					var pfps:Array<Dynamic> = [];
+					for (i in 0...lbData.scores.length)
+						pfps.push(RequestType.USER_FETCH('${lbData.scores[i].user_id}'));
+
+					if (pfps.length == 0)
+						return;
+
+					var grabpfp:GJRequest = new GJRequest(RequestType.BATCH(false, false, pfps));
+					grabpfp.onComplete.add(function(res2)
 					{
-						pfp = new FunkinSprite(483, 193 + (85 * i)).loadGraphic(bitmap);
-						add(pfp).cameras = [lbuiCam];
-						profilePictures.push(pfp);
-						pfp.visible = false;
+						try
+						{
+							if (res2 == null || res2.responses == null)
+								return;
+
+							var count:Int = lbData.scores.length;
+							if (res2.responses.length < count)
+								count = res2.responses.length;
+
+							for (i in 0...count)
+							{
+								try
+								{
+									var users = res2.responses[i].users;
+									if (users == null || users.length == 0)
+										continue;
+
+									var avatarUrl:String = users[0].avatar_url;
+									if (avatarUrl == null || avatarUrl == '')
+										continue;
+
+									var bitmap = BitmapData.loadFromFile(StringTools.replace(avatarUrl, '/1000/', '/64/'));
+									bitmap.onComplete(function(bitmap)
+									{
+										var pfp = new FunkinSprite(483, 193 + (85 * i)).loadGraphic(bitmap);
+										add(pfp).cameras = [lbuiCam];
+										profilePictures.push(pfp);
+										pfp.visible = false;
+									});
+								}
+								catch (e:Any) {}
+							}
+						}
+						catch (e:Any) {}
 					});
+					grabpfp.onError.add(e -> {});
+					grabpfp.send(false);
 				}
+				catch (e:Any) {}
 			});
-			grabpfp.send(false);
+			grabScore.onError.add(e -> {});
+			grabScore.send(false);
 		}
-	});
-	grabScore.onError.add(e -> {});
-	grabScore.send(false);
+	}
+	catch (e:Any) {}
+
 
 	blur = new BlurFilter(0.0);
-	for (cam in FlxG.cameras.list)
+	try
 	{
-		if (cam != lbuiCam && cam != uiCam)
-			blur.apply(cam);
+		for (cam in FlxG.cameras.list)
+		{
+			if (cam != lbuiCam && cam != uiCam)
+				blur.apply(cam);
+		}
 	}
+	catch (e:Any) {}
 
 	if (FlxG.save.data.viewedMenu.contains(2))
 	{
@@ -783,7 +827,11 @@ function showLeaderboards()
 			blur.set(15.0);
 	}
 
-	blur.apply(uiCam);
+	try
+	{
+		blur.apply(uiCam);
+	}
+	catch (e:Any) {}
 
 	overlay = new FlxSprite(-FlxG.width * 1, -FlxG.height * 1).makeGraphic(1, 1, FlxColor.BLACK);
 	overlay.scale.set(FlxG.width * 4, FlxG.height * 4);
@@ -797,7 +845,20 @@ function showLeaderboards()
 	overlayLeaderboardTxt.screenCenter();
 	overlayLeaderboardTxt.y -= 400;
 
-	for (i in 0...lbData.scores.length)
+	// 拿不到排行榜数据（未登录/断网/接口挂了）就只显示标题，绝不碰 lbData.scores，
+	// 否则这里就是「一点挑战模式排行榜就闪退」的崩溃点。
+	var hasLbData:Bool = false;
+	try
+	{
+		hasLbData = lbData != null && lbData.scores != null;
+	}
+	catch (e:Any) {}
+
+	var lbCount:Int = 0;
+	if (hasLbData)
+		lbCount = lbData.scores.length;
+
+	for (i in 0...lbCount)
 	{
 		var startingY:Float = 225 + (85 * i);
 
@@ -843,7 +904,8 @@ function exitLeaderboards()
 			blur.set(0.0);
 	}
 
-	blur.remove(uiCam);
+	if (blur != null)
+		blur.remove(uiCam);
 
 	for (spr in profilePictures)
 		spr.visible = false;
