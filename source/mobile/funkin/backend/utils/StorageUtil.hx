@@ -41,11 +41,11 @@ class StorageUtil
 
 			File.saveContent('saves/$fileName', fileData);
 			if (alert)
-				NativeAPI.showMessageBox("Success!", '$fileName has been saved.');
+				funkin.backend.utils.NativeAPI.showMessageBox("Success!", '$fileName has been saved.');
 		}
 		catch (e:Exception)
 			if (alert)
-				NativeAPI.showMessageBox("Error!", '$fileName couldn\'t be saved.\n(${e.message})')
+				funkin.backend.utils.NativeAPI.showMessageBox("Error!", '$fileName couldn\'t be saved.\n(${e.message})')
 			else
 				trace('$fileName couldn\'t be saved. (${e.message})');
 	}
@@ -69,7 +69,7 @@ class StorageUtil
 			&& !AndroidPermissions.getGrantedPermissions().contains('android.permission.READ_MEDIA_IMAGES'))
 			|| (AndroidVersion.SDK_INT < AndroidVersionCode.TIRAMISU
 				&& !AndroidPermissions.getGrantedPermissions().contains('android.permission.READ_EXTERNAL_STORAGE')))
-			NativeAPI.showMessageBox('Notice!', 'If you accepted the permissions you are all good!' + '\nIf you didn\'t then expect a crash' + '\nPress OK to see what happens');
+			funkin.backend.utils.NativeAPI.showMessageBox('Notice!', 'If you accepted the permissions you are all good!' + '\nIf you didn\'t then expect a crash' + '\nPress OK to see what happens');
 
 		try
 		{
@@ -78,7 +78,7 @@ class StorageUtil
 		}
 		catch (e:Dynamic)
 		{
-			NativeAPI.showMessageBox('Error!', 'Please create directory to\n' + StorageUtil.getStorageDirectory(true) + '\nPress OK to close the game');
+			funkin.backend.utils.NativeAPI.showMessageBox('Error!', 'Please create directory to\n' + StorageUtil.getStorageDirectory(true) + '\nPress OK to close the game');
 			LimeSystem.exit(1);
 		}
 	}
