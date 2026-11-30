@@ -86,13 +86,19 @@ jobs:
           if ($code -ne 0) { Write-Host "::error::lime build failed with exit code $code" }
           exit $code
 
-      - name: Stage assets folder next to the exe
+      - name: Bundle MSVC runtime DLLs
         if: success()
         shell: pwsh
         run: |
           $bin = "export/release/windows/bin"
-          if (Test-Path "assets") { Copy-Item "assets" "$bin\assets" -Recurse -Force }
-          if (Test-Path "mods")   { Copy-Item "mods"   "$bin\mods"   -Recurse -Force }
+          $names = @("msvcp140.dll","vcruntime140.dll","vcruntime140_1.dll","concrt140.dll")
+          $roots = @("C:\Program Files\Microsoft Visual Studio","C:\Program Files (x86)\Microsoft Visual Studio")
+          foreach ($n in $names) {
+            $hit = Get-ChildItem -Path $roots -Filter $n -Recurse -ErrorAction SilentlyContinue |
+                   Where-Object { $_.FullName -match "x64|amd64|Hostx64" } | Select-Object -First 1
+            if ($hit) { Copy-Item $hit.FullName "$bin\$n" -Force; Write-Host "copied $n" }
+            else { Write-Host "WARN: $n not found" }
+          }
 
       - name: Bundle libvlc next to the exe
         if: success()
@@ -102,8 +108,19 @@ jobs:
           $bin = "export/release/windows/bin"
           Copy-Item "$vlc\libvlc.dll" $bin -Force
           Copy-Item "$vlc\libvlccore.dll" $bin -Force
-          Copy-Item "$vlc\plugins" $bin -Recurse -Force
+          if (-not (Test-Path "$bin\plugins")) { New-Item -ItemType Directory "$bin\plugins" | Out-Null }
+          Copy-Item "$vlc\plugins\*" "$bin\plugins\" -Recurse -Force
           Get-ChildItem $bin | Select-Object Name, Length
+
+      - name: Verify bin layout (fail on nested copies)
+        if: success()
+        shell: pwsh
+        run: |
+          $bin = "export/release/windows/bin"
+          foreach ($bad in @("assets\assets","plugins\plugins","mods\mods")) {
+            if (Test-Path "$bin\$bad") { Write-Error "nested dir found: $bad"; exit 1 }
+          }
+          Get-ChildItem $bin | Select-Object Name, @{n='MB';e={[math]::Round($_.Length/1MB,2)}}
 
       - name: Upload build log
         if: always()
