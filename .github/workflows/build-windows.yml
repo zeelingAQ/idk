@@ -1,0 +1,99 @@
+name: Windows Build
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ['main']
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: HolyQuintet Windows x64
+    runs-on: windows-2022
+    timeout-minutes: 180
+    steps:
+      - name: Checkout (full history for build number)
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Haxe 4.3.7
+        uses: ShadowEngineTeam/setup-haxe@main
+        with:
+          haxe-version: 4.3.7
+
+      - name: Cache haxelib and hxcpp objects
+        uses: actions/cache@v4
+        with:
+          key: cne-windows-${{ hashFiles('project.xml', 'building/libs.xml') }}
+          path: |
+            .haxelib/
+            export/release/windows/haxe/
+            export/release/windows/obj/
+          restore-keys: |
+            cne-windows-
+
+      - name: Diagnostics
+        shell: pwsh
+        run: |
+          haxe -version
+          haxelib version
+          haxelib list
+          Write-Host "== MSVC =="
+          $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
+          if (Test-Path $vswhere) { & $vswhere -latest -products * -property installationPath }
+          Write-Host "== free space =="
+          Get-PSDrive C | Select-Object Used, Free
+
+      - name: Install libraries (3 tries)
+        shell: pwsh
+        run: |
+          for ($i = 1; $i -le 3; $i++) {
+            Write-Host "---- attempt $i ----"
+            haxe -cp commandline -D analyzer-optimize --run Main setup -s --no-vscheck
+            if ($LASTEXITCODE -eq 0) { Write-Host "libraries OK"; exit 0 }
+            Write-Host "attempt $i failed, retrying in 20s"
+            Start-Sleep -Seconds 20
+          }
+          Write-Host "::error::library install failed after 3 attempts"
+          exit 1
+
+      - name: Build Windows x64
+        shell: pwsh
+        run: |
+          haxelib run lime build windows 2>&1 | Tee-Object -FilePath build-log.txt
+          $code = $LASTEXITCODE
+          Get-Content build-log.txt -Tail 60
+          if ($code -ne 0) { Write-Host "::error::lime build failed with exit code $code" }
+          exit $code
+
+      - name: Upload build log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-log
+          path: build-log.txt
+          if-no-files-found: ignore
+          retention-days: 7
+
+      - name: Upload failure context
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: failure-context
+          path: |
+            export/release/windows/haxe/
+            .haxelib/
+          if-no-files-found: ignore
+          retention-days: 7
+
+      - name: Upload HolyQuintet Windows build
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: HolyQuintet-Windows-x64
+          path: export/release/windows/bin/**
+          if-no-files-found: error
+          retention-days: 30
