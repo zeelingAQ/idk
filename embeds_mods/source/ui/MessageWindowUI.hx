@@ -19,6 +19,12 @@ class MessageWindowUI extends FlxBasic
 	
 	var touchPad:TouchPad;
 
+	// 语言选择窗的四面旗（原来这三个变量没声明，靠发动机别处的字段才没报错，这里补上）
+	public var englishOp:FunkinSprite;
+	public var spanishOp:FunkinSprite;
+	public var chineseOp:FunkinSprite;
+	public var japaneseOp:FunkinSprite;
+
 	public function new(theData:Dynamic)
 	{
 		super();
@@ -111,20 +117,28 @@ class MessageWindowUI extends FlxBasic
 				rButton.group.x += 250;
 
 			case 'languagechoose':
-				englishOp = new FunkinSprite(msgBox.x, msgBox.y + 400).loadGraphic(Paths.image('ui/settings/english'));
-				add(englishOp).cameras = [messageCam];
-				englishOp.x = (msgBox.x + msgBox.width / 2 - englishOp.width / 2) - 400;
-				englishOp.scale.set(1.5, 1.5);
-
-				spanishOp = new FunkinSprite(msgBox.x, msgBox.y + 400).loadGraphic(Paths.image('ui/settings/spanish'));
-				add(spanishOp).cameras = [messageCam];
-				spanishOp.x = (msgBox.x + msgBox.width / 2 - spanishOp.width / 2);
-				spanishOp.scale.set(1.5, 1.5);
-
-				chineseOp = new FunkinSprite(msgBox.x, msgBox.y + 400).loadGraphic(Paths.image('ui/settings/chinese'));
-				add(chineseOp).cameras = [messageCam];
-				chineseOp.x = (msgBox.x + msgBox.width / 2 - chineseOp.width / 2) + 400;
-				chineseOp.scale.set(1.5, 1.5);
+				// 四面旗 2×2：上排 英语/西语，下排 日语/中文
+				// 窗口底图是固定 1278×706 的 PNG，横向塞不下四面 1.5 倍的旗，所以改两排、按原始大小显示
+				var flagNames:Array<String> = ['english', 'spanish', 'japanese', 'chinese'];
+				var flagCodes:Array<String> = ['en_US', 'es_US', 'ja', 'zh-CN'];
+				var flags:Array<FunkinSprite> = [];
+				var flagScale:Float = 1.08;
+				var colGap:Float = 174;
+				var rowGap:Float = 176;
+				for (i in 0...flagNames.length)
+				{
+					var flag = new FunkinSprite(msgBox.x, msgBox.y + 350 + Math.floor(i / 2) * rowGap).loadGraphic(Paths.image('ui/settings/${flagNames[i]}'));
+					add(flag).cameras = [messageCam];
+					flag.scale.set(flagScale, flagScale);
+					flag.x = (msgBox.x + msgBox.width / 2 - (flag.width * flagScale) / 2) + ((i % 2 == 0) ? -colGap : colGap);
+					flags.push(flag);
+				}
+				englishOp = flags[0];
+				spanishOp = flags[1];
+				japaneseOp = flags[2];
+				chineseOp = flags[3];
+				languageFlags = flags;
+				languageFlagCodes = flagCodes;
 		}
 
 		GenUtil.playUISound('open');
@@ -157,14 +171,16 @@ class MessageWindowUI extends FlxBasic
 		if (data.type == 'languagechoose')
 		{
 			// 手机上触摸会被 FlxG.mouse 接住；press 也算，避免 justPressed 那一帧被吞掉
-			if (FlxG.mouse.justPressed || FlxG.mouse.pressed)
+			if ((FlxG.mouse.justPressed || FlxG.mouse.pressed) && languageFlags != null)
 			{
-				if (tapOverlaps(englishOp))
-					chooseLanguage('en_US');
-				else if (tapOverlaps(spanishOp))
-					chooseLanguage('es_US');
-				else if (tapOverlaps(chineseOp))
-					chooseLanguage('zh-CN');
+				for (i in 0...languageFlags.length)
+				{
+					if (tapOverlaps(languageFlags[i]))
+					{
+						chooseLanguage(languageFlagCodes[i]);
+						break;
+					}
+				}
 			}
 			return;
 		}
@@ -229,6 +245,9 @@ class MessageWindowUI extends FlxBasic
 	}
 
 	var qtChosen:Bool = false;
+
+	var languageFlags:Array<FunkinSprite>;
+	var languageFlagCodes:Array<String>;
 
 	function chooseLanguage(code:String)
 	{

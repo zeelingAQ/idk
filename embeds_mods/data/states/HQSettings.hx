@@ -302,14 +302,14 @@ var languageSettingsList = [
 		type: 'language',
 		defaultValue: 'zh-CN',
 		parentValue: 'language'
-	} // ,
-	// {
-	//	nameKey: 'Japanese',
-	//	descriptionKey: 'Placeholder Text',
-	//	type: 'language',
-	//	defaultValue: 'ja',
-	//	parentValue: 'language'
-	// }
+	},
+	{
+		nameKey: 'Japanese',
+		descriptionKey: 'Placeholder Text',
+		type: 'language',
+		defaultValue: 'ja',
+		parentValue: 'language'
+	}
 ];
 
 var mobileSettings:Array<SettingOptionUI> = [];
@@ -425,9 +425,10 @@ function create()
 		visualSettings.push(option);
 	}
 
+	// 语言项现在有四个，行距压到 85 才能全部落在窗口里
 	for (i in 0...languageSettingsList.length)
 	{
-		var option = new SettingOptionUI(580 + (i * 35), 180 + (i * 100), languageSettingsList[i]);
+		var option = new SettingOptionUI(580 + (i * 18), 160 + (i * 95), languageSettingsList[i]);
 		option.ID = i;
 		add(option);
 		languageSettings.push(option);

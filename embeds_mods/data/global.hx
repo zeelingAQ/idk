@@ -149,6 +149,10 @@ function preStateSwitch()
 	if (Options.language == 'zh_CN' || Options.language == 'zh' || Options.language == 'zh_Hans' || Options.language == 'cn')
 		Options.language = 'zh-CN';
 
+	// 日语的旧写法（ja_JP / jp / japanese）也归一到 ja
+	if (Options.language == 'ja_JP' || Options.language == 'jp' || Options.language == 'ja_jp' || Options.language == 'japanese')
+		Options.language = 'ja';
+
 	i18n = new I18n();
 
 	var langText:String = null;
