@@ -37,11 +37,10 @@ jobs:
       - name: Cache haxelib and hxcpp objects
         uses: actions/cache@v4
         with:
-          key: cne-windows-${{ hashFiles('project.xml', 'building/libs.xml') }}
+          key: cne-windows-noavx2-v3-${{ hashFiles('project.xml', 'building/libs.xml') }}
           path: |
             .haxelib/
             export/release/windows/haxe/
-            export/release/windows/obj/
           restore-keys: |
             cne-windows-
 
@@ -67,25 +66,34 @@ jobs:
           Write-Host "::error::library install failed after 3 attempts"
           exit 1
 
-      - name: Patch lime zlib (disable AVX2 codegen for older CPUs)
+      - name: Patch hxcpp bundled zlib-ng (disable AVX2 for older CPUs)
         if: success()
         shell: pwsh
         run: |
-          $roots = @("$env:GITHUB_WORKSPACE\.haxelib", "$env:GITHUB_WORKSPACE", "$env:USERPROFILE\.haxelib")
           $f = $null
-          foreach ($r in $roots) {
+          foreach ($r in @("$env:GITHUB_WORKSPACE\.haxelib", "$env:USERPROFILE\.haxelib")) {
             if (Test-Path $r) {
-              $hit = Get-ChildItem -Path $r -Recurse -Filter "zlib-files.xml" -ErrorAction SilentlyContinue | Select-Object -First 1
+              $hit = Get-ChildItem -Path $r -Recurse -Filter "Build.xml" -ErrorAction SilentlyContinue |
+                     Where-Object { $_.FullName -match 'hxcpp[\\/]src[\\/]hx[\\/]zip[\\/]zlib' } | Select-Object -First 1
               if ($hit) { $f = $hit; break }
             }
           }
-          if (-not $f) { Write-Error "zlib-files.xml not found in: $($roots -join ', ')"; exit 1 }
+          if (-not $f) { Write-Host "::error::hxcpp/src/hx/zip/zlib/Build.xml not found"; exit 1 }
           Write-Host "found: $($f.FullName)"
           $c = Get-Content $f.FullName -Raw
-          $c = $c -replace '\s*<compilerflag value="-DX86_AVX2" />',''
+          $c = $c -replace '(?m)^\s*<compilerflag value="-DX86_AVX2"\s*/>\s*$', ''
+          $c = $c -replace '(?m)^\s*<compilerflag value="-mavx2"\s*/>\s*$', ''
           Set-Content -Path $f.FullName -Value $c -NoNewline
-          if ((Get-Content $f.FullName -Raw) -match 'X86_AVX2') { Write-Error "patch failed"; exit 1 }
-          Write-Host "AVX2 codegen disabled"
+          if ((Get-Content $f.FullName -Raw) -match 'X86_AVX2') { Write-Host "::error::patch did not remove X86_AVX2"; exit 1 }
+          Write-Host "hxcpp zlib: AVX2 codegen disabled"
+
+      - name: Purge stale hxcpp objects (zlib is cached as a static lib)
+        if: success()
+        shell: pwsh
+        run: |
+          foreach ($p in @("export\release\windows\obj", "export\release\windows\haxe")) {
+            if (Test-Path $p) { Remove-Item $p -Recurse -Force; Write-Host "removed $p" }
+          }
 
       - name: Ensure lime ships a Windows ndll
         shell: pwsh
@@ -108,6 +116,49 @@ jobs:
           if ($code -ne 0) { Write-Host "::error::lime build failed with exit code $code" }
           exit $code
 
+      - name: Verify no AVX2 in the built exe (fails the run if still there)
+        if: success()
+        shell: pwsh
+        run: |
+          function Count-Pat($bytes, $pat) {
+            $n = 0; $i = -1; $len = $pat.Length; $first = $pat[0]
+            while ($true) {
+              $i = [Array]::IndexOf($bytes, $first, ($i + 1))
+              if ($i -lt 0) { break }
+              if (($i + $len) -gt $bytes.Length) { eak }
+              $ok = $true
+              for ($j = 1; $j -lt $len; $j++) { if ($bytes[$i + $j] -ne $pat[$j]) { $ok = $false; break } }
+              if ($ok) { $n++ }
+            }
+            return $n
+          }
+          $bin = "export/release/windows/bin"
+          $pats = @{
+            'VPBROADCASTD' = [byte[]](0xC4,0xE2,0x7D,0x58,0xC0)
+            'VPADDD'       = [byte[]](0xC5,0xFD,0xFE,0xC3)
+            'VPSLLVD'      = [byte[]](0xC4,0xE2,0x5D,0x47,0xD1)
+          }
+          $report = @()
+          $totalExe = 0
+          foreach ($file in @("$bin\HolyQuintet.exe", "$bin\lime.ndll")) {
+            if (-not (Test-Path $file)) { $report += "MISSING $file"; continue }
+            $b = [System.IO.File]::ReadAllBytes((Resolve-Path $file))
+            $line = "$file  ($([math]::Round($b.Length/1MB,2)) MB)"
+            foreach ($k in $pats.Keys) {
+              $c = Count-Pat $b $pats[$k]
+              $line += "  $k=$c"
+              if ($file -like '*HolyQuintet.exe') { $totalExe += $c }
+            }
+            $report += $line
+          }
+          $report -join "`n" | Write-Host
+          $report -join "`n" | Set-Content -Path avx-report.txt -Encoding UTF8
+          if ($totalExe -gt 0) {
+            Write-Host "::error::exe still contains AVX2 instructions (count=$totalExe) - build will crash on non-AVX2 CPUs"
+            exit 1
+          }
+          Write-Host "OK: exe has no AVX2 instructions"
+
       - name: Bundle MSVC runtime DLLs
         if: success()
         shell: pwsh
@@ -129,13 +180,12 @@ jobs:
           $vlc = "$env:RUNNER_TEMP\vlc3\vlc-3.0.21"
           $bin = "export/release/windows/bin"
           $dll = Get-Item "$vlc\libvlc.dll"
-          if ($dll.Length -gt 1MB) { Write-Error "libvlc.dll 不是 VLC 3（$($dll.Length) 字节），中止"; exit 1 }
+          if ($dll.Length -gt 1MB) { Write-Error "libvlc.dll is not VLC 3 ($($dll.Length) bytes)"; exit 1 }
           Copy-Item "$vlc\libvlc.dll"     "$bin\" -Force
           Copy-Item "$vlc\libvlccore.dll" "$bin\" -Force
           if (-not (Test-Path "$bin\plugins")) { New-Item -ItemType Directory "$bin\plugins" | Out-Null }
           Copy-Item "$vlc\plugins\*" "$bin\plugins\" -Recurse -Force
           Copy-Item "$vlc\lua" "$bin\lua" -Recurse -Force
-          "$bin 结构：" | Write-Host
           Get-ChildItem "$bin" | Select-Object Name, @{n='MB';e={[math]::Round($_.Length/1MB,2)}}
 
       - name: Verify bin layout (fail on nested copies)
@@ -153,18 +203,9 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: build-log
-          path: build-log.txt
-          if-no-files-found: ignore
-          retention-days: 7
-
-      - name: Upload failure context
-        if: failure()
-        uses: actions/upload-artifact@v4
-        with:
-          name: failure-context
           path: |
-            export/release/windows/haxe/
-            .haxelib/
+            build-log.txt
+            avx-report.txt
           if-no-files-found: ignore
           retention-days: 7
 
