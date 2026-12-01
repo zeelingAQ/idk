@@ -24,13 +24,15 @@ jobs:
         with:
           haxe-version: 4.3.7
 
-      - name: Install VLC (hxvlc needs libvlc to link)
+      - name: Install VLC 3.0.21 (hxvlc needs the VLC 3 runtime)
         shell: pwsh
         run: |
-          choco install vlc --no-progress -y
-          $vlc = "${env:ProgramFiles}\VideoLAN\VLC"
-          if (!(Test-Path $vlc)) { Write-Host "::error::VLC install path not found"; exit 1 }
-          Write-Host "VLC at $vlc"
+          $zip = "$env:RUNNER_TEMP\vlc3.zip"
+          $dir = "$env:RUNNER_TEMP\vlc3"
+          Invoke-WebRequest -Uri "https://download.videolan.org/pub/videolan/vlc/3.0.21/win64/vlc-3.0.21-win64.zip" -OutFile $zip
+          Expand-Archive -Path $zip -DestinationPath $dir -Force
+          Get-Item "$dir\vlc-3.0.21\libvlc.dll" | Select-Object Name, Length
+          Get-Item "$dir\vlc-3.0.21\libvlccore.dll" | Select-Object Name, Length
 
       - name: Cache haxelib and hxcpp objects
         uses: actions/cache@v4
@@ -64,6 +66,18 @@ jobs:
           }
           Write-Host "::error::library install failed after 3 attempts"
           exit 1
+
+      - name: Patch lime zlib (disable AVX2 codegen for older CPUs)
+        if: success()
+        shell: pwsh
+        run: |
+          $f = Get-ChildItem "$env:USERPROFILE\.haxelib" -Recurse -Filter "zlib-files.xml" -ErrorAction SilentlyContinue | Select-Object -First 1
+          if (-not $f) { Write-Error "zlib-files.xml not found"; exit 1 }
+          $c = Get-Content $f.FullName -Raw
+          $c = $c -replace '\s*<compilerflag value="-DX86_AVX2" />',''
+          Set-Content -Path $f.FullName -Value $c -NoNewline
+          if ((Get-Content $f.FullName -Raw) -match 'X86_AVX2') { Write-Error "patch failed"; exit 1 }
+          Write-Host "patched $($f.FullName)"
 
       - name: Ensure lime ships a Windows ndll
         shell: pwsh
@@ -104,13 +118,17 @@ jobs:
         if: success()
         shell: pwsh
         run: |
-          $vlc = "${env:ProgramFiles}\VideoLAN\VLC"
+          $vlc = "$env:RUNNER_TEMP\vlc3\vlc-3.0.21"
           $bin = "export/release/windows/bin"
-          Copy-Item "$vlc\libvlc.dll" $bin -Force
-          Copy-Item "$vlc\libvlccore.dll" $bin -Force
+          $dll = Get-Item "$vlc\libvlc.dll"
+          if ($dll.Length -gt 1MB) { Write-Error "libvlc.dll 不是 VLC 3（$($dll.Length) 字节），中止"; exit 1 }
+          Copy-Item "$vlc\libvlc.dll"     "$bin\" -Force
+          Copy-Item "$vlc\libvlccore.dll" "$bin\" -Force
           if (-not (Test-Path "$bin\plugins")) { New-Item -ItemType Directory "$bin\plugins" | Out-Null }
           Copy-Item "$vlc\plugins\*" "$bin\plugins\" -Recurse -Force
-          Get-ChildItem $bin | Select-Object Name, Length
+          Copy-Item "$vlc\lua" "$bin\lua" -Recurse -Force
+          "$bin 结构：" | Write-Host
+          Get-ChildItem "$bin" | Select-Object Name, @{n='MB';e={[math]::Round($_.Length/1MB,2)}}
 
       - name: Verify bin layout (fail on nested copies)
         if: success()
