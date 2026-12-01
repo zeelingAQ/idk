@@ -119,7 +119,7 @@ jobs:
         shell: pwsh
         run: |
           foreach ($p in @("export\release\windows\obj", "export\release\windows\haxe")) {
-            if (Test-Path $p) { Remove $p" }
+            if (Test-Path $p) { "Remove $p" }
           }
 
       - name: Ensure lime ships a Windows ndll
