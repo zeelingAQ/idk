@@ -70,21 +70,48 @@ jobs:
         if: success()
         shell: pwsh
         run: |
-          $f = $null
-          foreach ($r in @("$env:GITHUB_WORKSPACE\.haxelib", "$env:USERPROFILE\.haxelib")) {
-            if (Test-Path $r) {
-              $hit = Get-ChildItem -Path $r -Recurse -Filter "Build.xml" -ErrorAction SilentlyContinue |
-                     Where-Object { $_.FullName -match 'hxcpp[\\/]src[\\/]hx[\\/]zip[\\/]zlib' } | Select-Object -First 1
-              if ($hit) { $f = $hit; break }
+          function LocateZlibBuildXml {
+            $roots = @()
+            $out = (haxelib path hxcpp 2>&1 | Out-String)
+            foreach ($line in ($out -split "`n")) {
+              $t = $line.Trim()
+              if ($t -match '^[A-Za-z]:\\') {
+                $p = $t -replace '/','\'
+                if (Test-Path $p) { $roots += $p }
+              }
             }
+            $cfg = (haxelib config 2>&1 | Out-String).Trim()
+            if ($cfg -match '^[A-Za-z]:\\') {
+              $p = Join-Path ($cfg -replace '/','\') 'hxcpp'
+              if (Test-Path $p) { $roots += $p }
+            }
+            foreach ($p in @("$env:GITHUB_WORKSPACE\.haxelib\hxcpp", "$env:USERPROFILE\.haxelib\hxcpp")) {
+              if (Test-Path $p) { $roots += $p }
+            }
+            $roots = $roots | Select-Object -Unique
+            Write-Host ("haxelib roots tried: " + ($roots -join ' ; '))
+            foreach ($r in $roots) {
+              $hit = Get-ChildItem -Path $r -Recurse -Filter "Build.xml" -ErrorAction SilentlyContinue |
+                     Where-Object { $_.FullName -match 'hx\\zip\\zlib\\Build\.xml' } | Select-Object -First 1
+              if ($hit) { return $hit.FullName }
+            }
+            foreach ($r in @($env:GITHUB_WORKSPACE, $env:USERPROFILE)) {
+              if (-not (Test-Path $r)) { continue }
+              $hit = Get-ChildItem -Path $r -Recurse -Filter "Build.xml" -ErrorAction SilentlyContinue |
+                     Where-Object { $_.FullName -match 'hx\\zip\\zlib\\Build\.xml' } | Select-Object -First 1
+              if ($hit) { return $hit.FullName }
+            }
+            return $null
           }
-          if (-not $f) { Write-Host "::error::hxcpp/src/hx/zip/zlib/Build.xml not found"; exit 1 }
-          Write-Host "found: $($f.FullName)"
-          $c = Get-Content $f.FullName -Raw
-          $c = $c -replace '(?m)^\s*<compilerflag value="-DX86_AVX2"\s*/>\s*$', ''
-          $c = $c -replace '(?m)^\s*<compilerflag value="-mavx2"\s*/>\s*$', ''
-          Set-Content -Path $f.FullName -Value $c -NoNewline
-          if ((Get-Content $f.FullName -Raw) -match 'X86_AVX2') { Write-Host "::error::patch did not remove X86_AVX2"; exit 1 }
+          $f = LocateZlibBuildXml
+          if (-not $f) { Write-Host "::error::could not locate hxcpp src/hx/zip/zlib/Build.xml"; exit 1 }
+          Write-Host "found: $f"
+          $before = Get-Content $f -Raw
+          if ($before -notmatch 'X86_AVX2') { Write-Host "::error::located Build.xml has no -DX86_AVX2, wrong file"; exit 1 }
+          $after  = $before -replace '(?m)^\s*<compilerflag value="-DX86_AVX2"\s*/>\s*$', ''
+          $after  = $after  -replace '(?m)^\s*<compilerflag value="-mavx2"\s*/>\s*$', ''
+          Set-Content -Path $f -Value $after -NoNewline
+          if ((Get-Content $f -Raw) -match 'X86_AVX2') { Write-Host "::error::patch did not remove X86_AVX2"; exit 1 }
           Write-Host "hxcpp zlib: AVX2 codegen disabled"
 
       - name: Purge stale hxcpp objects (zlib is cached as a static lib)
@@ -92,7 +119,7 @@ jobs:
         shell: pwsh
         run: |
           foreach ($p in @("export\release\windows\obj", "export\release\windows\haxe")) {
-            if (Test-Path $p) { Remove-Item $p -Recurse -Force; Write-Host "removed $p" }
+            if (Test-Path $p) { Remove $p" }
           }
 
       - name: Ensure lime ships a Windows ndll
@@ -125,7 +152,7 @@ jobs:
             while ($true) {
               $i = [Array]::IndexOf($bytes, $first, ($i + 1))
               if ($i -lt 0) { break }
-              if (($i + $len) -gt $bytes.Length) { eak }
+              if (($i + $len) -gt $bytes.Length) { break }
               $ok = $true
               for ($j = 1; $j -lt $len; $j++) { if ($bytes[$i + $j] -ne $pat[$j]) { $ok = $false; break } }
               if ($ok) { $n++ }
@@ -207,7 +234,7 @@ jobs:
             build-log.txt
             avx-report.txt
           if-no-files-found: ignore
-          retention-days: 7
+          retention-days: 77
 
       - name: Upload HolyQuintet Windows build
         if: success()
