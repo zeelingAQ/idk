@@ -203,7 +203,9 @@ function update(elapsed:Float)
 		targetScore = 0;
 		inTut = false;
 		canProgressTut = false;
+		#if TOUCH_CONTROLS
 		touchPad.visible = false;
+		#end
 		scripts.call('soulGemUpdate');
 		tutorialProgression();
 		FlxG.sound.play(Paths.sound("game/dialogue/next"), 1.0 * Options.volumeSFX);
@@ -547,7 +549,9 @@ function tutorialProgression()
 		case 13:
 			endTutorial = true;
 			hitbox.visible = true;
+			#if TOUCH_CONTROLS
 			touchPad.visible = false;
+			#end
 
 		case 1002:
 			nerdKyubey.setPosition(800, 650);

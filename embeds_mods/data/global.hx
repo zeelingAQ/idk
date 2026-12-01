@@ -94,7 +94,7 @@ function preStateSwitch()
 			window.y = Std.int((screenHeight - window.height) / 2);
 		}
 
-		FlxG.sound.volume = 0.1;
+		FlxG.sound.volume = 0.7;
 
 		FlxSoundTray.volumeUpChangeSFX = Paths.sound('ui/vol_up');
 		FlxSoundTray.volumeDownChangeSFX = Paths.sound('ui/vol_down');

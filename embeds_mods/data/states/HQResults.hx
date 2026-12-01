@@ -15,7 +15,8 @@ import flixel.util.FlxStringUtil;
 import ui.CurrencyPopupUI;
 import ui.MessageWindowUI;
 import funkin.backend.utils.DiscordUtil;
-import mobile.funkin.backend.utils.TouchUtil;
+// [PC-FIX] TouchUtil 在桌面构建被 #if TOUCH_CONTROLS 裁掉
+// import mobile.funkin.backend.utils.TouchUtil;
 
 using StringTools;
 
@@ -721,7 +722,7 @@ function startGFAnimation()
 
 function update(elapsed:Float)
 {
-	if ((controls.ACCEPT || TouchUtil.justPressed) && canControl)
+	if ((controls.ACCEPT #if TOUCH_CONTROLS || TouchUtil.justPressed #end) && canControl)
 	{
 		if (!PlayState.isGauntletMode)
 		{

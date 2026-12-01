@@ -155,16 +155,19 @@ class MessageWindowUI extends FlxBasic
 				var flagCodes:Array<String> = ['en_US', 'es_US', 'ja', 'zh-CN'];
 				var flags:Array<FunkinSprite> = [];
 				var boxW:Float = msgBox.width * boxScale;
-				// 1.5 倍优先，横向放不下时按可用宽度收一点，保证始终留出五点间距
-				var flagScale:Float = Math.min(1.5 * boxScale, (boxW - 160) / (300 * 4));
+				// 内间距固定为窗口宽的 3%，整排按实际行宽居中，左右外边距严格相等
+				var gap:Float = boxW * 0.03;
+				var flagScale:Float = Math.min(1.5 * boxScale, (boxW - gap * 5) / (300 * 4));
 				var flagW:Float = 300 * flagScale;
-				var gap:Float = (boxW - flagW * 4) / 5;
+				var rowW:Float = flagW * 4 + gap * 3;
+				var startX:Float = msgBox.x + (boxW - rowW) * 0.5;
+				var flagY:Float = msgBox.y + 380 * boxScale;
 				for (i in 0...flagNames.length)
 				{
-					var flag = new FunkinSprite(msgBox.x, msgBox.y + 380 * boxScale).loadGraphic(Paths.image('ui/settings/${flagNames[i]}'));
+					var flag = new FunkinSprite(startX, flagY).loadGraphic(Paths.image('ui/settings/${flagNames[i]}'));
 					add(flag).cameras = [messageCam];
 					flag.scale.set(flagScale, flagScale);
-					flag.x = msgBox.x + gap + i * (flagW + gap);
+					flag.x = startX + i * (flagW + gap);
 					flags.push(flag);
 				}
 				englishOp = flags[0];
