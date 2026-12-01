@@ -12,7 +12,7 @@ jobs:
   build:
     name: HolyQuintet Windows x64
     runs-on: windows-2022
-    timeout-minutes: 180
+    timeout-minutes: 240
     steps:
       - name: Checkout (full history for build number)
         uses: actions/checkout@v4
@@ -37,7 +37,7 @@ jobs:
       - name: Cache haxelib and hxcpp objects
         uses: actions/cache@v4
         with:
-          key: cne-windows-noavx2-v3-${{ hashFiles('project.xml', 'building/libs.xml') }}
+          key: cne-windows-noavx2-v4-${{ hashFiles('project.xml', 'building/libs.xml') }}
           path: |
             .haxelib/
             export/release/windows/haxe/
@@ -66,69 +66,74 @@ jobs:
           Write-Host "::error::library install failed after 3 attempts"
           exit 1
 
-      - name: Patch hxcpp bundled zlib-ng (disable AVX2 for older CPUs)
+      - name: Patch hxcpp toolchain (drop /arch:AVX2 for older CPUs)
         if: success()
         shell: pwsh
         run: |
-          function LocateZlibBuildXml {
-            $roots = @()
-            $out = (haxelib path hxcpp 2>&1 | Out-String)
-            foreach ($line in ($out -split "`n")) {
-              $t = $line.Trim()
-              if ($t -match '^[A-Za-z]:\\') {
-                $p = $t -replace '/','\'
-                if (Test-Path $p) { $roots += $p }
-              }
-            }
-            $cfg = (haxelib config 2>&1 | Out-String).Trim()
-            if ($cfg -match '^[A-Za-z]:\\') {
-              $p = Join-Path ($cfg -replace '/','\') 'hxcpp'
-              if (Test-Path $p) { $roots += $p }
-            }
-            foreach ($p in @("$env:GITHUB_WORKSPACE\.haxelib\hxcpp", "$env:USERPROFILE\.haxelib\hxcpp")) {
-              if (Test-Path $p) { $roots += $p }
-            }
-            $roots = $roots | Select-Object -Unique
-            Write-Host ("haxelib roots tried: " + ($roots -join ' ; '))
-            foreach ($r in $roots) {
-              $hit = Get-ChildItem -Path $r -Recurse -Filter "Build.xml" -ErrorAction SilentlyContinue |
-                     Where-Object { $_.FullName -match 'hx\\zip\\zlib\\Build\.xml' } | Select-Object -First 1
-              if ($hit) { return $hit.FullName }
-            }
-            foreach ($r in @($env:GITHUB_WORKSPACE, $env:USERPROFILE)) {
-              if (-not (Test-Path $r)) { continue }
-              $hit = Get-ChildItem -Path $r -Recurse -Filter "Build.xml" -ErrorAction SilentlyContinue |
-                     Where-Object { $_.FullName -match 'hx\\zip\\zlib\\Build\.xml' } | Select-Object -First 1
-              if ($hit) { return $hit.FullName }
-            }
-            return $null
+          $cfg = ''
+          try { $cfg = (haxelib config 2>&1 | Out-String).Trim() } catch {}
+          $cands = @()
+          $out = (haxelib path hxcpp 2>&1 | Out-String)
+          foreach ($line in ($out -split "`n")) {
+            $t = $line.Trim()
+            if ($t -match '^[A-Za-z]:\\') { $cands += ($t -replace '/','\') }
           }
-          $f = LocateZlibBuildXml
-          if (-not $f) { Write-Host "::error::could not locate hxcpp src/hx/zip/zlib/Build.xml"; exit 1 }
-          Write-Host "found: $f"
-          $before = Get-Content $f -Raw
-          if ($before -notmatch 'X86_AVX2') { Write-Host "::error::located Build.xml has no -DX86_AVX2, wrong file"; exit 1 }
-          $after  = $before -replace '(?m)^\s*<compilerflag value="-DX86_AVX2"\s*/>\s*$', ''
-          $after  = $after  -replace '(?m)^\s*<compilerflag value="-mavx2"\s*/>\s*$', ''
-          Set-Content -Path $f -Value $after -NoNewline
-          if ((Get-Content $f -Raw) -match 'X86_AVX2') { Write-Host "::error::patch did not remove X86_AVX2"; exit 1 }
-          Write-Host "hxcpp zlib: AVX2 codegen disabled"
+          if ($cfg -match '^[A-Za-z]:\\') { $cands += (Join-Path ($cfg -replace '/','\') 'hxcpp') }
+          $cands += "$env:GITHUB_WORKSPACE\.haxelib\hxcpp"
+          $cands += "$env:USERPROFILE\.haxelib\hxcpp"
+          $root = $null
+          foreach ($c in ($cands | Where-Object { $_ } | Select-Object -Unique)) {
+            if (Test-Path (Join-Path $c 'toolchain\msvc-toolchain.xml')) { $root = $c; break }
+          }
+          if (-not $root) { Write-Host "::error::hxcpp root (toolchain\msvc-toolchain.xml) not found"; exit 1 }
+          Write-Host "hxcpp root: $root"
 
-      - name: Purge stale hxcpp objects (zlib is cached as a static lib)
+          $tc = Join-Path $root 'toolchain\msvc-toolchain.xml'
+          $c = Get-Content $tc -Raw
+          if ($c -notmatch 'name="MSVC_ARCH" value="AVX2"') {
+            Write-Host "::error::MSVC_ARCH=AVX2 line not found - toolchain layout changed"; exit 1
+          }
+          $c = $c -replace '(?m)^([ \t]*)(<set name="MSVC_ARCH" value="AVX2"[^\r\n]*>)', '${1}<!-- disabled: older CPUs have no AVX2. ${2} -->'
+          Set-Content -Path $tc -Value $c -NoNewline
+          if ((Get-Content $tc -Raw) -match '(?m)^[ \t]*<set name="MSVC_ARCH" value="AVX2"') { Write-Host "::error::/arch:AVX2 still active after patch"; exit 1 }
+          Write-Host "toolchain patched, MSVC_ARCH lines now:"
+          Select-String -Path $tc -Pattern 'MSVC_ARCH' | ForEach-Object { Write-Host ("  " + $_.Line.Trim()) }
+
+          $zb = Join-Path $root 'src\hx\zip\zlib\Build.xml'
+          if (Test-Path $zb) {
+            $z = Get-Content $zb -Raw
+            $z = $z -replace '(?m)^\s*<compilerflag value="-DX86_AVX2"\s*/>\s*$', ''
+            $z = $z -replace '(?m)^\s*<compilerflag value="-mavx2"\s*/>\s*$', ''
+            Set-Content -Path $zb -Value $z -NoNewline
+            if ((Get-Content $zb -Raw) -match 'X86_AVX2') { Write-Host "::error::zlib Build.xml still has X86_AVX2"; exit 1 }
+            Write-Host "zlib Build.xml: -DX86_AVX2 removed"
+          } else {
+            Write-Host "WARN: src\hx\zip\zlib\Build.xml not found (optional)"
+          }
+
+      - name: Purge stale hxcpp objects (arch flag changed, everything must recompile)
         if: success()
         shell: pwsh
         run: |
           foreach ($p in @("export\release\windows\obj", "export\release\windows\haxe")) {
-            if (Test-Path $p) { "Remove $p" }
+            if (Test-Path $p) { Remove-Item $p -Recurse -Force; Write-Host "removed $p" }
           }
 
       - name: Ensure lime ships a Windows ndll
         shell: pwsh
         run: |
-          $ndll = ".haxelib\lime\ndll\Windows64\lime.ndll"
-          if (Test-Path $ndll) {
-            Write-Host "lime.ndll found, no rebuild needed"
-          } else {
+          $out = (haxelib path lime 2>&1 | Out-String)
+          $limeDir = $null
+          foreach ($line in ($out -split "`n")) {
+            $t = $line.Trim()
+            if ($t -match '^[A-Za-z]:\\') { $limeDir = ($t -replace '/','\'); break }
+          }
+          $ok = $false
+          if ($limeDir) {
+            $candidate = Join-Path $limeDir 'ndll\Windows64\lime.ndll'
+            if (Test-Path $candidate) { $ok = $true; Write-Host "lime.ndll found at $candidate" }
+          }
+          if (-not $ok) {
             Write-Host "::warning::no prebuilt windows ndll, rebuilding lime from source"
             haxelib run lime rebuild windows -nocolor -nocffi -release
             if ($LASTEXITCODE -ne 0) { Write-Host "::error::lime rebuild failed"; exit 1 }
@@ -169,19 +174,19 @@ jobs:
           $totalExe = 0
           foreach ($file in @("$bin\HolyQuintet.exe", "$bin\lime.ndll")) {
             if (-not (Test-Path $file)) { $report += "MISSING $file"; continue }
-            $b = [System.IO.File]::ReadAllBytes((Resolve-Path $file))
-            $line = "$file  ($([math]::Round($b.Length/1MB,2)) MB)"
+            $bytes = [System.IO.File]::ReadAllBytes((Resolve-Path $file))
+            $line = "$file  ($([math]::Round($bytes.Length/1MB,2)) MB)"
             foreach ($k in $pats.Keys) {
-              $c = Count-Pat $b $pats[$k]
-              $line += "  $k=$c"
-              if ($file -like '*HolyQuintet.exe') { $totalExe += $c }
+              $cnt = Count-Pat $bytes $pats[$k]
+              $line += "  $k=$cnt"
+              if ($file -like '*HolyQuintet.exe') { $totalExe += $cnt }
             }
             $report += $line
           }
           $report -join "`n" | Write-Host
           $report -join "`n" | Set-Content -Path avx-report.txt -Encoding UTF8
           if ($totalExe -gt 0) {
-            Write-Host "::error::exe still contains AVX2 instructions (count=$totalExe) - build will crash on non-AVX2 CPUs"
+            Write-Host "::error::exe still contains AVX2 instructions (count=$totalExe) - it will crash on CPUs without AVX2"
             exit 1
           }
           Write-Host "OK: exe has no AVX2 instructions"
@@ -234,7 +239,7 @@ jobs:
             build-log.txt
             avx-report.txt
           if-no-files-found: ignore
-          retention-days: 77
+          retention-days: 7
 
       - name: Upload HolyQuintet Windows build
         if: success()
