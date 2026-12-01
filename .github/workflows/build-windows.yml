@@ -220,6 +220,15 @@ jobs:
           Copy-Item "$vlc\lua" "$bin\lua" -Recurse -Force
           Get-ChildItem "$bin" | Select-Object Name, @{n='MB';e={[math]::Round($_.Length/1MB,2)}}
 
+      - name: Copy app icon into bin
+        if: success()
+        shell: pwsh
+        run: |
+          $bin = "export/release/windows/bin"
+          if (-not (Test-Path "art/icon.ico")) { Write-Error "art/icon.ico is missing"; exit 1 }
+          Copy-Item "art/icon.ico" "$bin\icon.ico" -Force
+          Write-Host "icon.ico copied to bin"
+
       - name: Verify bin layout (fail on nested copies)
         if: success()
         shell: pwsh
@@ -228,6 +237,7 @@ jobs:
           foreach ($bad in @("assets\assets","plugins\plugins","mods\mods")) {
             if (Test-Path "$bin\$bad") { Write-Error "nested dir found: $bad"; exit 1 }
           }
+          if (-not (Test-Path "$bin\icon.ico")) { Write-Error "bin\icon.ico missing"; exit 1 }
           Get-ChildItem $bin | Select-Object Name, @{n='MB';e={[math]::Round($_.Length/1MB,2)}}
 
       - name: Upload build log

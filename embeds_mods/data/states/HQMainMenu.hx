@@ -335,17 +335,7 @@ function update(elapsed:Float)
 			FlxG.switchState(new ModState("HQTitle"));
 	}
 
-	if (controls.DEV_ACCESS)
-	{
-		persistentUpdate = false;
-		persistentDraw = true;
-		openSubState(new funkin.editors.EditorPicker());
-	}
-	
-	if (FlxG.keys.justPressed.NINE && Options.devMode)
-	{
-		FlxG.switchState(new ModState("HQSHOP"));
-	}
+
 }
 
 function confirmSelection()

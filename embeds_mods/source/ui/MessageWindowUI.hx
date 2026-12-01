@@ -155,12 +155,14 @@ class MessageWindowUI extends FlxBasic
 				var flagCodes:Array<String> = ['en_US', 'es_US', 'ja', 'zh-CN'];
 				var flags:Array<FunkinSprite> = [];
 				var boxW:Float = msgBox.width * boxScale;
-				// 内间距固定为窗口宽的 3%，整排按实际行宽居中，左右外边距严格相等
-				var gap:Float = boxW * 0.03;
-				var flagScale:Float = Math.min(1.5 * boxScale, (boxW - gap * 5) / (300 * 4));
+				// 间距按窗口宽度的 2.5% 固定取值，再按剩余宽度算缩放：
+				// 4 面旗 + 中间 3 个间距，左右各留 1 个间距，整排严格居中、永不重叠。
+				var gap:Float = boxW * 0.025;
+				var fitScale:Float = (boxW - gap * 5) / (300 * 4);
+				var flagScale:Float = Math.min(fitScale, 1.5);
 				var flagW:Float = 300 * flagScale;
 				var rowW:Float = flagW * 4 + gap * 3;
-				var startX:Float = msgBox.x + (boxW - rowW) * 0.5;
+				var startX:Float = msgBox.x + (boxW - rowW) / 2;
 				var flagY:Float = msgBox.y + 380 * boxScale;
 				for (i in 0...flagNames.length)
 				{
@@ -180,10 +182,15 @@ class MessageWindowUI extends FlxBasic
 
 		GenUtil.playUISound('open');
 		
-		addTouchPad('LEFT_RIGHT', 'A_B');
-		#if TOUCH_CONTROLS
-	    if (touchPad != null) touchPad.cameras = [messageCam];
-		#end
+		// 语言选择是纯点击操作（点旗子直接选），不需要方向键和 A/B 键；
+		// 其它消息窗（twochoice 之类）仍然要按键，才加触摸板。
+		if (data.type != 'languagechoose')
+		{
+			addTouchPad('LEFT_RIGHT', 'A_B');
+			#if TOUCH_CONTROLS
+			if (touchPad != null) touchPad.cameras = [messageCam];
+			#end
+		}
 	}
 
 	public override function update(elapsed)

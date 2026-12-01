@@ -11,7 +11,6 @@ import funkin.backend.assets.AssetSource;
 import funkin.backend.assets.AssetsLibraryList;
 import funkin.backend.assets.ModsFolder;
 import funkin.backend.system.framerate.Framerate;
-import funkin.backend.system.framerate.SystemInfo;
 import funkin.backend.system.modules.*;
 import funkin.backend.utils.ThreadUtil;
 import funkin.editors.SaveWarning;
@@ -85,7 +84,6 @@ class Main extends Sprite
 		#if mobile
 		FlxG.stage.window.onResize.add((w:Int, h:Int) -> framerateSprite.setScale());
 		#end
-		SystemInfo.init();
 		#end
 	}
 
@@ -118,9 +116,6 @@ class Main extends Sprite
 		FunkinCache.init();
 		Paths.assetsTree = new AssetsLibraryList();
 
-		#if UPDATE_CHECKING
-		funkin.backend.system.updating.UpdateUtil.init();
-		#end
 		ShaderResizeFix.init();
 		Logs.init();
 		Paths.init();
@@ -212,7 +207,7 @@ class Main extends Sprite
 			NativeAPI.allocConsole();
 
 		if (PlayerSettings.solo.controls.FPS_COUNTER)
-			Framerate.debugMode = (Framerate.debugMode + 1) % 3;
+			Framerate.debugMode = (Framerate.debugMode + 1) % 2;
 	}
 
 	private static function onStateSwitchPost() {

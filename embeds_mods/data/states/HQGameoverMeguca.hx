@@ -4,7 +4,6 @@ import flixel.group.FlxGroup.FlxTypedGroup;
 import flixel.text.FlxText.FlxTextBorderStyle;
 import flixel.text.FlxTextAlign;
 import flixel.text.FlxTextBorderStyle;
-import funkin.editors.charter.Charter;
 import funkin.menus.FreeplayState;
 import funkin.menus.StoryMenuState;
 import openfl.display.BlendMode;
@@ -84,15 +83,12 @@ function update(elapsed:Float)
 
 	if (controls.BACK)
 	{
-		if (PlayState.chartingMode && Charter.undos.unsaved)
+		if (PlayState.chartingMode && false)
 			game.saveWarn(false);
 		else
 		{
 			godukaEnabled = false;
 			godukaCooldown = -1;
-
-			if (Charter.instance != null)
-				Charter.instance.__clearStatics();
 
 			if (FlxG.sound.music != null)
 				FlxG.sound.music.stop();

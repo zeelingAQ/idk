@@ -48,7 +48,7 @@ class Macros {
 			}
 		}
 
-		Compiler.include("funkin", [#if !UPDATE_CHECKING 'funkin.backend.system.updating' #end]);
+		Compiler.include("funkin");
 	}
 
 	public static function initMacros() {

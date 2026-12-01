@@ -46,7 +46,6 @@ class Options
 	public static var colorHealthBar:Bool = true;
 	public static var lowMemoryMode:Bool = false;
 	public static var devMode:Bool = false;
-	public static var betaUpdates:Bool = false;
 	public static var splashesEnabled:Bool = true;
 	@:dox(hide) @:doNotSave public static var hitWindow:Float = 250; // DEPRECATED
 	public static var songOffset:Float = 0;
@@ -57,7 +56,6 @@ class Options
 	public static var streamedVocals:Bool = false;
 	public static var mechanics:Bool = true;
 	public static var quality:Int = 1;
-	public static var allowConfigWarning:Bool = true;
 	#if MODCHARTING_FEATURES
 	public static var modchartingHoldSubdivisions:Int = 4;
 	#end

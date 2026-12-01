@@ -4,7 +4,6 @@ import flixel.group.FlxGroup.FlxTypedGroup;
 import flixel.text.FlxText.FlxTextBorderStyle;
 import flixel.text.FlxTextAlign;
 import flixel.text.FlxTextBorderStyle;
-import funkin.editors.charter.Charter;
 import funkin.menus.FreeplayState;
 import funkin.menus.StoryMenuState;
 import openfl.display.BlendMode;
@@ -320,14 +319,12 @@ function update(elapsed:Float)
 	}
 	else if (controls.BACK && sceneEnding)
 	{
-		if (PlayState.chartingMode && Charter.undos.unsaved)
+		if (false)
 			game.saveWarn(false);
 		else
 		{
 			godukaEnabled = false;
 
-			if (Charter.instance != null)
-				Charter.instance.__clearStatics();
 
 			if (FlxG.sound.music != null)
 				FlxG.sound.music.stop();
@@ -442,14 +439,12 @@ function update(elapsed:Float)
 					ease: FlxEase.quadIn,
 					onComplete: function(twn:FlxTween)
 					{
-						if (PlayState.chartingMode && Charter.undos.unsaved)
+						if (false)
 							game.saveWarn(false);
 						else
 						{
 							godukaEnabled = false;
 
-							if (Charter.instance != null)
-								Charter.instance.__clearStatics();
 
 							if (FlxG.sound.music != null)
 								FlxG.sound.music.stop();

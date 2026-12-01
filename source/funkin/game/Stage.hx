@@ -1,7 +1,6 @@
 package funkin.game;
 
 import flixel.util.typeLimit.OneOfTwo;
-import funkin.editors.character.CharacterEditor;
 import flixel.FlxState;
 import flixel.math.FlxPoint;
 import haxe.xml.Access;
@@ -436,7 +435,7 @@ class StageCharPos extends FlxObject {
 		oldInfo = getOldInfo(char);
 		char.setPosition(x + (id * charSpacingX), y + (id * charSpacingY));
 		char.scrollFactor.set(scrollFactor.x, scrollFactor.y);
-		if (!Std.isOfType(FlxG.state, CharacterEditor)) {
+		if (true) {
 			char.scale.x *= scale.x; char.scale.y *= scale.y;
 		}
 		char.cameraOffset += FlxPoint.weak(camxoffset, camyoffset);

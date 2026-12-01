@@ -25,8 +25,6 @@ import funkin.backend.scripting.events.note.*;
 import funkin.backend.system.Conductor;
 import funkin.backend.system.RotatingSpriteGroup;
 import funkin.editors.SaveWarning;
-import funkin.editors.charter.Charter;
-import funkin.editors.charter.CharterSelection;
 import funkin.game.SplashHandler;
 import funkin.game.cutscenes.*;
 import funkin.game.scoring.*;
@@ -238,7 +236,6 @@ class PlayState extends MusicBeatState
 	/**
 	 * Whether or not to show the secret gitaroo pause.
 	 */
-	public var allowGitaroo:Bool = Flags.DEFAULT_GITAROO;
 	/**
 	 * Whether or not to bop the icons on beat.
 	 */
@@ -873,7 +870,7 @@ class PlayState extends MusicBeatState
 		}
 
 		for(str in strumLines)
-			str.generate(str.data, (chartingMode && Charter.startHere) ? Charter.startTime : null);
+			str.generate(str.data, null);
 
 		FlxG.camera.follow(camFollow, LOCKON, Flags.DEFAULT_CAMERA_FOLLOW_SPEED);
 		FlxG.camera.zoom = defaultCamZoom;
@@ -954,15 +951,6 @@ class PlayState extends MusicBeatState
 			if (s != null)
 				FlxG.sound.load(Paths.sound(s));
 
-		if (chartingMode) {
-			WindowUtils.prefix = Charter.undos.unsaved ? Flags.UNDO_PREFIX : "";
-			WindowUtils.suffix = TU.translate("playtesting.chartPlaytesting");
-
-			SaveWarning.showWarning = Charter.undos.unsaved;
-			SaveWarning.selectionClass = CharterSelection;
-			SaveWarning.warningFunc = saveWarn;
-			SaveWarning.saveFunc = () -> Charter.saveEverything(false);
-		}
 	}
 
 	@:dox(hide) public override function createPost() {
@@ -1117,7 +1105,7 @@ class PlayState extends MusicBeatState
 
 		inst.onComplete = endSong;
 
-		var time = (chartingMode && Charter.startHere) ? Charter.startTime : 0;
+		var time = 0;
 		for (strumLine in strumLines.members) strumLine.vocals.play(true, time);
 		vocals.play(true, time);
 		inst.play(true, time);
@@ -1334,15 +1322,7 @@ class PlayState extends MusicBeatState
 		persistentDraw = true;
 		paused = true;
 
-		// 1 / 1000 chance for Gitaroo Man easter egg
-		if (allowGitaroo && FlxG.random.bool(Flags.GITAROO_CHANCE))
-		{
-			// gitaroo man easter egg
-			FlxG.switchState(new GitarooPause());
-		}
-		else {
-			openSubState(new PauseSubState());
-		}
+		openSubState(new PauseSubState());
 
 		updateDiscordPresence();
 	}
@@ -1442,9 +1422,6 @@ class PlayState extends MusicBeatState
 
 		if (updateRatingStuff != null)
 			updateRatingStuff();
-
-		if (canAccessDebugMenus && chartingMode && controls.DEV_ACCESS)
-			FlxG.switchState(new funkin.editors.charter.Charter(SONG.meta.name, difficulty, variation, false));
 
 		if (Options.camZoomOnBeat && camZooming) {
 			var beat = Conductor.getBeats(camZoomingEvery, camZoomingInterval, camZoomingOffset);
@@ -1864,8 +1841,6 @@ class PlayState extends MusicBeatState
 				FlxG.switchState(new PlayState());
 			}
 		}
-		else if (chartingMode)
-			FlxG.switchState(new funkin.editors.charter.Charter(SONG.meta.name, difficulty, variation, false));
 		else
 			FlxG.switchState(new FreeplayState());
 	}

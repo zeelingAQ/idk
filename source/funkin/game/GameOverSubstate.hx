@@ -7,7 +7,6 @@ import funkin.backend.scripting.Script;
 import funkin.backend.scripting.events.CancellableEvent;
 import funkin.backend.scripting.events.gameover.*;
 import funkin.backend.system.Conductor;
-import funkin.editors.charter.Charter;
 import funkin.menus.FreeplayState;
 import funkin.menus.StoryMenuState;
 
@@ -185,9 +184,8 @@ class GameOverSubstate extends MusicBeatSubstate
 		if (event.cancelled)
 			return;
 
-		if (PlayState.chartingMode && Charter.undos.unsaved) game.saveWarn(false);
+		if (false) game.saveWarn(false);
 		else {
-			if (Charter.instance != null) Charter.instance.__clearStatics();
 
 			if (FlxG.sound.music != null) FlxG.sound.music.stop();
 			FlxG.sound.music = null;

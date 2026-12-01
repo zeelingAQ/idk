@@ -13,7 +13,6 @@ import funkin.backend.assets.ModsFolderLibrary;
 import funkin.backend.assets.ZipFolderLibrary;
 import funkin.backend.chart.EventsData;
 import funkin.backend.system.framerate.Framerate;
-import funkin.editors.ModConfigWarning;
 import funkin.menus.TitleState;
 import haxe.io.Path;
 
@@ -189,17 +188,6 @@ class MainState extends FlxState {
 		var startState:Class<FlxState> = Flags.DISABLE_WARNING_SCREEN ? TitleState : funkin.menus.WarningState;
 
 		// In this case if the mod we just loaded a compressed modpack, we can't edit or modify files without decompressing it.
-		if (Options.devMode && Options.allowConfigWarning && !isZipMod) {
-			var lib:ModsFolderLibrary;
-			for (e in Paths.assetsTree.libraries) if ((lib = cast AssetsLibraryList.getCleanLibrary(e)) is ModsFolderLibrary
-				&& lib.modName == ModsFolder.currentModFolder)
-			{
-				if (lib.exists(Paths.ini("config/modpack"), lime.utils.AssetType.TEXT)) break;
-
-				FlxG.switchState(new ModConfigWarning(lib, startState));
-				return;
-			}
-		}
 
 		FlxG.switchState(cast Type.createInstance(startState, []));
 	}

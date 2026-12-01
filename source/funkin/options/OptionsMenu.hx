@@ -55,7 +55,7 @@ class OptionsMenu extends TreeMenu {
 	];
 
 	var bg:FlxSprite;
-	var debugOption:TextOption;
+
 
 	override function create() {
 		super.create();
@@ -98,7 +98,6 @@ class OptionsMenu extends TreeMenu {
 			}
 		})]));
 
-		checkDebugOption();
 		var first = tree.first();
 
 		for (i in funkin.backend.assets.ModsFolder.getLoadedMods()) {
@@ -118,21 +117,6 @@ class OptionsMenu extends TreeMenu {
 		#end
 	}
 
-	function checkDebugOption() {
-		var first = tree.first();
-		if (Options.devMode) {
-			if (debugOption == null) {
-				first.insert(CoolUtil.minInt(first.length, mainOptions.length),
-					debugOption = new TextOption('optionsTree.debug-name', 'optionsTree.debug-desc', ' >', () -> addMenu(new DebugOptions()))
-				);
-			}
-		}
-		else if (debugOption != null) {
-			first.remove(debugOption, true);
-			debugOption = flixel.util.FlxDestroyUtil.destroy(debugOption);
-			if (first.curSelected >= first.length) first.changeSelection(0, true);
-		}
-	}
 
 	public function updateBG() {
 		var scaleX:Float = FlxG.width / bg.width;
@@ -150,7 +134,6 @@ class OptionsMenu extends TreeMenu {
 
 	override function menuChanged() {
 		super.menuChanged();
-		checkDebugOption();
 	}
 
 	override function exit() {

@@ -11,7 +11,6 @@ import funkin.backend.scripting.events.menu.MenuChangeEvent;
 import funkin.backend.scripting.events.menu.pause.*;
 import funkin.backend.system.Conductor;
 import funkin.backend.utils.FunkinParentDisabler;
-import funkin.editors.charter.Charter;
 import funkin.menus.StoryMenuState;
 import funkin.options.OptionsMenu;
 import funkin.options.keybinds.KeybindsOptions;
@@ -50,9 +49,6 @@ class PauseSubState extends MusicBeatSubstate
 	override function create()
 	{
 		super.create();
-
-		if (menuItems.contains("Exit to charter") && !PlayState.chartingMode)
-			menuItems.remove("Exit to charter");
 
 		add(parentDisabler = new FunkinParentDisabler());
 
@@ -173,13 +169,10 @@ class PauseSubState extends MusicBeatSubstate
 				openSubState(new KeybindsOptions());
 			case "Change Options":
 				FlxG.switchState(new OptionsMenu((_) -> FlxG.switchState(new PlayState())));
-			case "Exit to charter":
-				FlxG.switchState(new Charter(PlayState.SONG.meta.name, PlayState.difficulty, PlayState.variation, false));
 			case "Exit to menu":
-				if (PlayState.chartingMode && Charter.undos.unsaved)
+				if (false)
 					game.saveWarn(false);
 				else {
-					if (Charter.instance != null) Charter.instance.__clearStatics();
 
 					// prevents certain notes to disappear early when exiting  - Nex
 					game.strumLines.forEachAlive(function(grp) grp.notes.__forcedSongPos = Conductor.songPosition);

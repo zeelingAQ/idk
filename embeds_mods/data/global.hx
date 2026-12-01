@@ -32,12 +32,6 @@ public static var reattemptConnection:Bool = true;
 public static var onOutdatedBuild:Bool = false;
 public static var lockGJprogression:Bool = false;
 
-static var redirectStates:Map<FlxState, String> = [
-	TitleState => "HQSetup",
-	MainMenuState => "HQMainMenu",
-	FreeplayState => "HQFreeplay",
-	StoryMenuState => "HQMainMenu"
-];
 
 public static var globalCam:FlxCamera;
 var applyToGroup:Bool = false;
@@ -86,6 +80,8 @@ function preStateSwitch()
 		var screenWidth = window.display.bounds.width;
 		var screenHeight = window.display.bounds.height;
 
+		#if desktop
+		// [PC-ONLY] 桌面窗口缩放 + 初始音量；安卓端不执行
 		if (screenWidth <= 1920 || screenHeight <= 1080)
 		{
 			window.width = screenWidth / 1.5;
@@ -95,6 +91,7 @@ function preStateSwitch()
 		}
 
 		FlxG.sound.volume = 0.7;
+		#end
 
 		FlxSoundTray.volumeUpChangeSFX = Paths.sound('ui/vol_up');
 		FlxSoundTray.volumeDownChangeSFX = Paths.sound('ui/vol_down');
@@ -210,10 +207,6 @@ function preStateSwitch()
 
 	FlxG.save.flush();
 
-	for (redirectState in redirectStates.keys())
-		if (FlxG.game._requestedState is redirectState)
-			FlxG.game._requestedState = new ModState(redirectStates.get(redirectState));
-
 	var nonModState:String = Type.getClassName(Type.getClass(FlxG.state));
 
 	if (nonModState == 'funkin.game.PlayState')
@@ -286,7 +279,6 @@ function postStateSwitch()
 	else
 		Framerate.codenameBuildField.text = 'Vs Holy Quintet (v$thisVersionNumber)';
 
-	Flags.DEFAULT_GITAROO = false;
 
 	for (popup in popups)
 	{

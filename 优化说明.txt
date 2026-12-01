@@ -1,0 +1,200 @@
+Vs Holy Quintet — 极简低内存版源码包（分支 debug-minimal）
+================================================================
+
+【怎么用】解压后整目录当仓库根，直接 push；要完整功能用 -debug 构建，
+STRIPPED_COMPILE 是 unless="debug"。
+
+【一、原版界面 → HQ 界面（路由已搬进源码）】
+四个引擎界面只留下外壳，创建即跳转：
+  TitleState -> HQSetup      MainMenuState -> HQMainMenu
+  FreeplayState -> HQFreeplay  StoryMenuState -> HQMainMenu
+不删文件是因为引擎里有 20 多处 new TitleState()/new FreeplayState()（警告屏、
+自动更新、暂停退出、GameOver、结算、设置返回），删类会直接编译失败。
+FreeplayState 里的 FreeplaySonglist 原样保留（HQFreeplay / HQCredits 在用）。
+embeds_mods/data/global.hx 里的 redirectStates 表（TitleState=>HQSetup 等 4 条）
+和 preStateSwitch 里遍历它替换 _requestedState 的循环已删除；
+global.hx 里语言相关代码（qtLangBoot / qtLang / language 读写）原样保留。
+
+【二、语言选择界面的间距（本轮修正）】
+文件：embeds_mods/source/ui/MessageWindowUI.hx，case 'languagechoose'。
+旧算法 gap=(boxW-flagW*4)/5，且 flagScale=min(1.5*boxScale,(boxW-160)/1200)：
+窗口大时 flagScale 被 1.5 顶着，旗宽 450、间距只剩约 15px，四旗几乎贴在一起；
+窗口小时间距又变 32px，视觉上不统一。
+新算法：gap = boxW*2.5%（固定比例）、fitScale = (boxW-gap*5)/(300*4)、
+缩放上限 1.5 倍；中间 3 个间距 + 左右各 1 个间距，整排严格居中，永不重叠。
+  boxScale=0.665：旗宽 273.2、间距 31.2、左右留白 31.2、总占用 1248.9/1248.9
+  boxScale=1.000：旗宽 410.8、间距 47.0、左右留白 47.0、总占用 1878.0/1878.0
+纵向位置仍是 msgBox.y + 380*boxScale，未改。
+
+【三、图标】
+art/ 下 4 个 PNG 一直在（icon16/32/64/OG），没有删。新增 art/icon.ico
+（16/32/64/128/256 多尺寸，由这 4 张生成），workflow 里加了"复制到 bin"和
+"缺 icon.ico 即失败"的检查。被删的 68 个 art 文件是概念图/PSD/FLA/参考音频。
+
+【四、构建层】
+project.xml 启用 STRIPPED_COMPILE，关闭 3D(away3d)、Nape、MODCHARTING_FEATURES、
+COMPILE_ALL_CLASSES(-dce no)、CUSTOM_CLASSES、HSCRIPT_ABSTRACT_SUPPORT。
+workflow 注释 hxcpp msvc 的 MSVC_ARCH（去 /arch:AVX2），保留 AVX2 指令自检闸门。
+
+【五、删除的源码】
+editors/charter、character、stage、alphabet、extra、EditorPicker、EditorTreeMenu、
+UIDebugState、ModConfigWarning、SaveSubstate、UndoList、ui/UISoftcodedWindow、
+options/categories/DebugOptions、HQShop、HQDebug、source/flx3d，以及全部引用点
+（MainMenuState、PauseSubState、GitarooPause、GameOverSubstate、HQGameover、
+HQGameoverMeguca、Conductor、Stage、Character、Alphabet、MainState、PlayState、
+HQMainMenu、OptionsMenu），默认暂停菜单移除 "Exit to charter"。
+
+【六、开发者模式 / FPS】
+devMode 复选框删除；Debug 整页（13 项）与菜单入口删除；主菜单开发者提示、
+九键进商店、DEV_ACCESS 分支删除。Framerate.hx(2 处)/Main.hx(1 处) %3→%2，
+只剩 0=关闭、1=显示。
+
+【七、素材】
+删除零引用：bunkyu.otf、anim_freeplay/spritemap1-locked.png、HQ_Options.ogg、
+noise512.png、pause-main.ogg、aflashback-midsong.mp4、assets/songs/test/、
+fog.png / results/back.png 的重复副本。
+保留（有依赖）：assets/sounds/editors/charter/metronome.ogg、embeds_assets/images/editors、
+四面旗 assets/images/ui/settings/{english,spanish,japanese,chinese}.png。
+字体不子集化（原字体 shingo 12840 汉字/kaisho 7072/rowdy 10564，裁字会缺字）。
+
+【八、模组切换系统】
+已删除 source/funkin/menus/ModSwitchMenu.hx（86 行，原版主菜单按 SWITCHMOD 打开的
+切换界面）。原版主菜单已改为直接跳 HQMainMenu，这个界面已无任何调用者。
+保留不动的部分：ModsFolder / ModsFolderLibrary / onModSwitch 这套加载机制——
+holyquintet 本身是作为 mods/holyquintet 加载的，删掉游戏起不来；
+Controls 里的 switchmod 键位动作也保留（已无作用，但删它要动 Action 枚举与键位注册表，
+风险大于收益）。
+
+【九、本轮又清掉的死代码（都做过零引用核对）】
+1. editors/ui 下 17 个零引用控件（迭代删到稳定）：
+   UIAudioPlayer、UIRadioButton、UIImageExplorer、UIAutoCompleteTextBox、UIDropDown、
+   UICompactColorwheel、UISubstateWindow、UIBackdrop、UICheckbox、UIScrollBar、
+   UIFileExplorer、UITopMenu（含 UITopMenuButton/UITopButton）、UIButtonList、
+   UIIconColorPicker、UIColorwheel（含 UIColorWheelSelector）、UIWindow、
+   old/OldUISliceSpriteTri（含 Quad）。editors 包从 216K 降到 116K。
+   保留的是设置菜单（TreeMenu 继承 UIState）真正在用的：
+   UIState、UISliceSprite、UISprite、UIButton、UIText、UITextBox、UIContextMenu、
+   UINumericStepper、UISlider、UIScaleMode、UIUtil、UIWarningSubstate、IUIFocusable、
+   notifications/UIBaseNotification。
+2. source/funkin/menus/credits（CreditsMain、CreditsCodename）整包删除——
+   模组用自己的 HQCredits，全库零引用。
+3. FPS 详细面板：ConductorInfo、FlixelInfo、SystemInfo、AssetTreeInfo 四个类和
+   Framerate 里 __addCategory 的四次创建、Main.hx 的 SystemInfo.init() 全部删除。
+   FPS 只剩"关闭/显示"两档，这些面板本来就永远画不出来，删掉省掉构造时的系统查询。
+4. embeds_assets/images/editors 里随编辑器一起作废的 54 张图（charter/character/stage
+   图标、autosave、deleter、picker 等）删除；设置菜单要用的 inputbox/button/slider/
+   popup/warnings 等按代码里的实际路径保留。
+5. assets/images/menus 里因原版标题/故事菜单删除而失效的 26 个文件删除（1.94MB），
+   例如 titlescreen/、storymenu/characters/、menuBGMagenta、menuEditors、alphabet-bold 等。
+   仍在使用的不动：transitionSpr、funKay、pauseAlt、options/slider 等。
+
+【特意保留的活代码，别删】
+- GitarooPause：PlayState 里 1/1000 概率触发的彩蛋暂停，仍会被调起。
+- updating/UpdateScreen 与 UpdateAvailableScreen：project.xml 里 UPDATE_CHECKING
+  在非 debug 构建下是开的，发版会走这条自动更新链路。
+- ModsFolder / ModsFolderLibrary / onModSwitch：holyquintet 作为 mod 加载的底层。
+- SaveWarning / saveWarn / PlaytestingWarningSubstate：谱面编辑器删了之后这套"未保存
+  警告"实际不会触发，但模组脚本 HQGameover、HQGameoverMeguca 仍在调用 game.saveWarn，
+  要删得同时改这三个脚本，留到下一轮单独处理。
+
+【十、自动更新系统（整条删除）】
+CNE 自带更新器：update 包（UpdateUtil / UpdateScreen / UpdateAvailableScreen / AsyncUpdater）
+查的是上游 Codename Engine 的发布，跟本模组版本无关，点到新版会引导下载引擎更新包，
+等于把游戏换回原版 CNE；而且它并不自动——启动只静默查一次，装不装还得手动点。
+本轮删除：source/funkin/backend/system/updating/ 整包、Main.hx 的 UpdateUtil.init()、
+设置页的 beta 更新开关与"检查更新"按钮、project.xml 的 UPDATE_CHECKING define 与
+对应 haxedef、Macros.hx 里对 updating 包的排除声明。
+结果：启动不再发任何网络请求，设置里也没有更新项。
+顺带删除：MiscOptions 的 allowConfigWarning（配置警告界面已删，开关是摆设）、
+Options.allowConfigWarning 与 Options.betaUpdates（零引用）。
+
+【自查】已删类与素材残留引用 = 0；无空体 if/else if；改动文件括号配对。
+
+【风险】
+1. GlobalScript 反射取状态，关 COMPILE_ALL_CLASSES 后可能被 dce 裁；剧情跳转失效
+   就恢复 project.xml 的 COMPILE_ALL_CLASSES 段。
+2. HQ 界面本体仍是 mods 里 20 个 hscript（10209 行），未移植成源码类。
+3. 原版界面删空，mods 脚本加载失败会停在空状态。
+4. 云电脑无 haxe/lime，未做类型检查，以 Actions 为准。
+
+====================================================
+ 九、v9 修复（本轮静态排查结果）
+====================================================
+
+【编译级 bug（已修）】
+1. funkin/editors/SaveWarning.hx 里
+   `public static var selectionClass:Class<EditorTreeMenu>`
+   仍写着已经被删掉的 EditorTreeMenu。留着必编译失败，已改为 Class<flixel.FlxState>。
+
+【会把整个模组搞废的 bug（已修，v8 里存在）】
+2. project.xml 打开 STRIPPED_COMPILE 后，会连带关掉 CUSTOM_CLASSES
+   和 HSCRIPT_ABSTRACT_SUPPORT。这两个不是"优化开关"，而是模组的地基：
+   - 模组 embeds_mods/source/ui/*.hx、songs/UIs/*.hx 是靠 hscript 里声明 class
+     来跑的（ButtonUI/ResultJudgementUI…几十个），没有 CUSTOM_CLASSES 直接
+     "class not found"。
+   - 模组脚本满屏 FlxColor.BLACK / FlxColor.fromRGB 这类抽象静态字段，没有
+     HSCRIPT_ABSTRACT_SUPPORT 同样解析不了。
+   现在两项已改为无条件开启，不再跟 STRIPPED_COMPILE 联动。
+
+3. 关掉 COMPILE_ALL_CLASSES 会同时去掉 -dce no 与 Macros.addAdditionalClasses()。
+   后者是给 hscript 反射用的"整包保留"清单，没了它，DCE 会把脚本里才 new 的
+   flixel/funkin 类裁掉，运行时报 class not found。
+   已把 addAdditionalClasses() 独立成常开，-dce no 仍只在 COMPILE_ALL_CLASSES
+   时启用 —— 也就是说：DCE 继续开（省体积），但脚本能摸到的包整包留着。
+
+【核对结论（没问题）】
+4. 全量核对 Paths.image/sound/music/video/font 引用共 300+ 条：
+   真实缺失 0 条。"menus/funkay" 是上游本来就没有的 mobile 专用图（只在
+   source/mobile 的 CopyState 里用，Windows 构建不编译），不是这次删的。
+5. 已删编辑器/调试类在所有残留源码与 20 个模组脚本里引用数 0
+   （Charter/EditorTreeMenu/EditorPicker/UIDebugState/UpdateUtil/credits…）。
+6. 设置页依赖的 editors/ui 皮肤（button/inputbox/slider/context-bg/popup/
+   warnings…）PNG+XML 全在。
+
+====================================================
+ 十、v10 删除彩蛋界面
+====================================================
+
+1. 删除 Gitaroo Man 彩蛋暂停界面（source/funkin/menus/GitarooPause.hx，91 行）。
+   这是引擎里唯一的彩蛋界面，暂停时有概率跳进去，界面本身带一套独立的按钮/背景。
+2. PlayState.pauseGame() 里的彩蛋分支整段删除，暂停一律走正常 PauseSubState
+   （暂停菜单内容仍由模组的 data/states/HQPause 脚本接管，没变）。
+3. 连带删除只属于彩蛋的开关与素材：
+   - Flags.DEFAULT_GITAROO、Flags.GITAROO_CHANCE
+   - PlayState.allowGitaroo 字段
+   - mod 脚本 global.hx 里那行 `Flags.DEFAULT_GITAROO = false`
+   - assets/images/menus/pauseAlt/（pauseBG、pauseUI、bfLol 共 144K）
+     全量核对确认 pauseAlt 只有彩蛋界面在用，正常暂停不引用。
+
+====================================================
+ 十一、v11
+====================================================
+1. 恢复 assets/images/menus/alphabet-bold.png/xml。
+   它被 embeds_assets/data/alphabet.xml 的 <bold spritesheet="menus/alphabet-bold">
+   和 data/alphabet/bold.xml 引用，之前按"源码零引用"误删，会让对话里的加粗字
+   母加载失败。恢复后 191 个删除文件 / 16.83 MB。
+2. 重写 README.md，完整记录：优化总览、必要删除的理由、删不得清单、191 文件
+   删除清单（含具体大件）、28 个修改文件、v9~v11 修复记录、构建与风险。
+   原 Codename Engine README 保留为 README_UPSTREAM.md。
+
+====================================================
+ 十二、v12 README 补充"相对原版账目"
+====================================================
+找到你 fork 的原版库是 QQQEB159/idk（最新提交 94b1ae2，11-29 09:05，只有 en_US/es_US
+两套语言）。README 新增第 2 节，按它做完整对比：
+  242 个文件变动 = 新增 11 + 删除 191 + 修改 40；+2906 / -22693 行
+  新增的 11 个里，语言相关的有：zh-CN 语言包、ja 语言包、中文旗、日文旗、
+  中文死亡/评级/结算三图、加宽语言窗口 window_wide.png；另有 Windows 构建
+  workflow、art/icon.ico、README_UPSTREAM.md。
+  并写明时间线与归属：11-26~12-01 04:31 是前序会话的产出（你上传），
+  12-01 15:33~16:34 是本次会话的精简，均为同一位助手，不再区分"不是我做的"。
+
+【九、2026-12-01 21:40 增量（v13-final）】
+- HQTitle.hx：去 TouchUtil 依赖（桌面构建该类被 #if TOUCH_CONTROLS 裁掉），
+  update 判定改 controls.ACCEPT（手机端 ACCEPT 自带 MobileInputID.A 触屏映射），
+  另加 4 秒兜底：start1Sound 的 onComplete 不回调时强制 showTitle()。
+- HQIntro.hx：注释 touchPad.visible = canControl（桌面无 touchPad 字段）。
+- stages/initium.hx：两处 touchPad.visible = false 用 #if TOUCH_CONTROLS 包住。
+- HQResults.hx：import TouchUtil 注释，判定用 #if 保护。
+- global.hx：桌面窗口缩放 1600×720 居中（#if desktop 内）、音量 0.1→0.7；
+  redirectStates 表仍保持删除状态（界面跳转由引擎状态外壳负责）。

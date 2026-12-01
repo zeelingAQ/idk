@@ -5,7 +5,6 @@ import flixel.util.FlxSignal.FlxTypedSignal;
 import funkin.backend.chart.ChartData;
 import funkin.backend.system.interfaces.IBeatReceiver;
 import funkin.backend.system.interfaces.IBeatCancellableReceiver;
-import funkin.editors.charter.Charter;
 
 enum BeatType {
 	BEAT;
@@ -56,7 +55,7 @@ final class Conductor
 	 */
 	public static var songPosition(get, default):Float;
 	private static function get_songPosition() {
-		if (!Options.songOffsetAffectEditors && Charter.instance != null) {
+		if (false) {
 			songOffset = 0;
 			return songPosition;
 		}
@@ -296,56 +295,6 @@ final class Conductor
 		return curChange;
 	}
 
-	public static function mapCharterBPMChanges(song:ChartData) {
-		var curChange:BPMChangeEvent = {
-			songTime: 0,
-			stepTime: 0,
-			beatTime: 0,
-			measureTime: 0,
-			bpm: song.meta.bpm,
-			beatsPerMeasure: song.meta.beatsPerMeasure.getDefault(4),
-			stepsPerBeat: CoolUtil.floorInt(song.meta.stepsPerBeat.getDefault(4))
-		};
-		bpmChangeMap = [curChange];
-		invalidEvents = [];
-
-		var grpEvents = Charter.instance.leftEventsGroup.members.concat(Charter.instance.rightEventsGroup.members);
-		var n = grpEvents.length;
-
-		if (n != 0) {
-			grpEvents.sort((a, b) -> a.step < b.step ? -1 : 1);
-			curChangeIndex = 0;
-
-			var i = 0, i2 = 0, j = 0, x = 0, events = [], ce, e;
-			while (i < n) {
-				x += (ce = grpEvents[i]).events.length;
-				if (++i < n && grpEvents[i].step == ce.step) continue;
-
-				var eventTime = Conductor.getStepsInTime(ce.step, curChangeIndex);
-				if (Math.isNaN(eventTime)) eventTime = 0;
-
-				events.resize(x);
-				while (i2 < i) {
-					x = 0;
-					ce = grpEvents[i2++];
-					while (x < ce.events.length) if (validEventNames.contains((e = ce.events[x++]).name)) {
-						events[j++] = e;
-						if (eventTime != 0) e.time = eventTime;
-					}
-				}
-				events.resize(x = j);
-				events.sort((a, b) -> MathUtil.equal(a.time, b.time) ? (a.name == "Time Signature Change" ? -1 : 1) : 0);
-
-				j = 0;
-				while (j < x) curChange = mapEvent(events[j++], curChange);
-				curChangeIndex = bpmChangeMap.length - 1;
-
-				x = j = 0;
-			}
-		}
-
-		curChangeIndex = 0;
-	}
 
 	private static var elapsed:Float;
 

@@ -71,10 +71,6 @@ class Framerate extends Sprite {
 		#if SHOW_BUILD_ON_FPS
 		__addToList(codenameBuildField = new CodenameBuildField());
 		#end
-		__addCategory(new ConductorInfo());
-		__addCategory(new FlixelInfo());
-		__addCategory(new SystemInfo());
-		__addCategory(new AssetTreeInfo());
 
 		#if (gl_stats && !disable_cffi && (!html5 || !canvas))
 		__addCategory(new StatsInfo());
@@ -115,7 +111,7 @@ class Framerate extends Sprite {
 			sillyTimer.cancel();
 			++presses;
 			if(presses >= 3){
-				debugMode = (debugMode + 1) % 3;
+				debugMode = (debugMode + 1) % 2;
 				presses = 0;
 				return;
 			}
@@ -130,7 +126,7 @@ class Framerate extends Sprite {
 				pos.y <= FlxG.game.y + 2 + offset.y + 60)
 			{
 				if(FlxG.mouse.justPressed)
-					sillyTimer.start(0.4, (tmr:FlxTimer) -> debugMode = (debugMode + 1) % 3);
+					sillyTimer.start(0.4, (tmr:FlxTimer) -> debugMode = (debugMode + 1) % 2);
 
 				if(FlxG.mouse.justReleased)
 					sillyTimer.cancel();

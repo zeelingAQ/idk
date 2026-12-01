@@ -4,7 +4,6 @@ import flixel.group.FlxGroup.FlxTypedGroup;
 import flixel.text.FlxText.FlxTextBorderStyle;
 import flixel.text.FlxTextAlign;
 import flixel.text.FlxTextBorderStyle;
-import funkin.editors.charter.Charter;
 import funkin.menus.FreeplayState;
 import funkin.menus.StoryMenuState;
 import openfl.display.BlendMode;
