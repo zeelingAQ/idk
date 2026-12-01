@@ -177,15 +177,10 @@ class MessageWindowUI extends FlxBasic
 
 		GenUtil.playUISound('open');
 		
-		// 语言选择是纯点击操作（点旗子直接选），不需要方向键和 A/B 键；
-		// 其它消息窗（twochoice 之类）仍然要按键，才加触摸板。
-		if (data.type != 'languagechoose')
-		{
-			addTouchPad('LEFT_RIGHT', 'A_B');
-			#if TOUCH_CONTROLS
-			if (touchPad != null) touchPad.cameras = [messageCam];
-			#end
-		}
+		addTouchPad('LEFT_RIGHT', 'A_B');
+		#if TOUCH_CONTROLS
+	    if (touchPad != null) touchPad.cameras = [messageCam];
+		#end
 	}
 
 	public override function update(elapsed)

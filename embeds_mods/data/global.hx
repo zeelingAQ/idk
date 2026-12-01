@@ -86,7 +86,7 @@ function preStateSwitch()
 		var screenWidth = window.display.bounds.width;
 		var screenHeight = window.display.bounds.height;
 
-		/* if (screenWidth <= 1920 || screenHeight <= 1080)
+		if (screenWidth <= 1920 || screenHeight <= 1080)
 		{
 			window.width = screenWidth / 1.5;
 			window.height = screenHeight / 1.5;
@@ -94,7 +94,7 @@ function preStateSwitch()
 			window.y = Std.int((screenHeight - window.height) / 2);
 		}
 
-		FlxG.sound.volume = 0.1; */
+		FlxG.sound.volume = 0.1;
 
 		FlxSoundTray.volumeUpChangeSFX = Paths.sound('ui/vol_up');
 		FlxSoundTray.volumeDownChangeSFX = Paths.sound('ui/vol_down');
