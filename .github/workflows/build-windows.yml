@@ -71,13 +71,21 @@ jobs:
         if: success()
         shell: pwsh
         run: |
-          $f = Get-ChildItem "$env:USERPROFILE\.haxelib" -Recurse -Filter "zlib-files.xml" -ErrorAction SilentlyContinue | Select-Object -First 1
-          if (-not $f) { Write-Error "zlib-files.xml not found"; exit 1 }
+          $roots = @("$env:GITHUB_WORKSPACE\.haxelib", "$env:GITHUB_WORKSPACE", "$env:USERPROFILE\.haxelib")
+          $f = $null
+          foreach ($r in $roots) {
+            if (Test-Path $r) {
+              $hit = Get-ChildItem -Path $r -Recurse -Filter "zlib-files.xml" -ErrorAction SilentlyContinue | Select-Object -First 1
+              if ($hit) { $f = $hit; break }
+            }
+          }
+          if (-not $f) { Write-Error "zlib-files.xml not found in: $($roots -join ', ')"; exit 1 }
+          Write-Host "found: $($f.FullName)"
           $c = Get-Content $f.FullName -Raw
           $c = $c -replace '\s*<compilerflag value="-DX86_AVX2" />',''
           Set-Content -Path $f.FullName -Value $c -NoNewline
           if ((Get-Content $f.FullName -Raw) -match 'X86_AVX2') { Write-Error "patch failed"; exit 1 }
-          Write-Host "patched $($f.FullName)"
+          Write-Host "AVX2 codegen disabled"
 
       - name: Ensure lime ships a Windows ndll
         shell: pwsh
