@@ -15,8 +15,10 @@ import flixel.util.FlxStringUtil;
 import ui.CurrencyPopupUI;
 import ui.MessageWindowUI;
 import funkin.backend.utils.DiscordUtil;
-// [PC-FIX] TouchUtil 在桌面构建被 #if TOUCH_CONTROLS 裁掉
-// import mobile.funkin.backend.utils.TouchUtil;
+// 桌面构建没有 TouchUtil：用 #if 包住，桌面剥掉、手机照旧
+#if TOUCH_CONTROLS
+import mobile.funkin.backend.utils.TouchUtil;
+#end
 
 using StringTools;
 

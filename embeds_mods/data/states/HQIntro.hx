@@ -202,10 +202,10 @@ function update(elapsed:Float)
 	selector2.alpha = selector.alpha / 5;
 	selector3.alpha = selector.alpha / 5;
 
-	// Windows 构建里 TOUCH_CONTROLS 未定义，MusicBeatState 没有 touchPad 字段，
-	// 原来这句会每帧抛异常，导致 update 直接中断、所有按键失效。
-	// 这个状态本身也没有创建触摸板，所以直接跳过。
-	// touchPad.visible = canControl;
+	// 桌面构建没有 touchPad 字段：用 #if 包住，手机端照旧跟随 canControl 显隐
+	#if TOUCH_CONTROLS
+	touchPad.visible = canControl;
+	#end
 	
 	if (canControl)
 	{

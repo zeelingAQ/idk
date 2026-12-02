@@ -8,8 +8,10 @@ import flixel.addons.display.FlxBackdrop;
 import openfl.display.BlendMode;
 import util.GenUtil;
 import funkin.backend.utils.DiscordUtil;
-// [PC-FIX] 桌面构建里 TouchUtil 被 #if TOUCH_CONTROLS 编译掉，import 会失败导致整脚本不加载
-// import mobile.funkin.backend.utils.TouchUtil;
+// 桌面构建没有 TouchUtil：用 #if 包住，桌面剥掉、手机照旧
+#if TOUCH_CONTROLS
+import mobile.funkin.backend.utils.TouchUtil;
+#end
 
 var start1Sound:FlxSound;
 var start2Sound:FlxSound;
@@ -117,7 +119,7 @@ function create()
 
 function update(elapsed:Float)
 {
-	if (canContinue && !transitioning && controls.ACCEPT)
+	if (canContinue && !transitioning && (controls.ACCEPT #if TOUCH_CONTROLS || TouchUtil.justPressed #end))
 	{
 		transitioning = true;
 		GenUtil.playUISound('confirm');
