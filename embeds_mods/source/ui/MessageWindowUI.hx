@@ -149,6 +149,11 @@ class MessageWindowUI extends FlxBasic
 				rButton.group.screenCenter(FlxAxes.X);
 				rButton.group.x += 250;
 
+				// 原来两个按钮默认都没选中，ENTER 会同时不满足两个分支，等于按了没反应
+				// 默认把高亮放在右按钮（是/确定），ENTER 直接执行 rightAction
+				lButton.selected = false;
+				rButton.selected = true;
+
 			case 'languagechoose':
 				// 四面旗一排：英语 / 西语 / 日语 / 中文，按加宽后的窗口宽度均分
 				var flagNames:Array<String> = ['english', 'spanish', 'japanese', 'chinese'];
@@ -224,6 +229,30 @@ class MessageWindowUI extends FlxBasic
 			return;
 		}
 
+		// [PC] 桌面版鼠标点击左右按钮：原来只能用键盘 ENTER，点"确定"没反应
+		#if desktop
+		if (FlxG.mouse.justPressed && (lButton != null || rButton != null))
+		{
+			var mp:Dynamic = FlxG.mouse.getWorldPosition(messageCam);
+			if (mp != null)
+			{
+				var hitR:Bool = (rButton != null) && groupHit(rButton.group, mp);
+				var hitL:Bool = (lButton != null) && groupHit(lButton.group, mp);
+				if (hitR || hitL)
+				{
+					new FlxTimer().start(0.0001, function(tmr:FlxTimer)
+					{
+						if (hitR && data != null && data.rightAction != null) data.rightAction();
+						else if (hitL && data != null && data.leftAction != null) data.leftAction();
+						if (data != null && data.completedAction != null) data.completedAction();
+						GenUtil.playUISound('close');
+					});
+					return;
+				}
+			}
+		}
+		#end
+
 		if ((FlxG.keys.justPressed.LEFT || FlxG.keys.justPressed.A #if TOUCH_CONTROLS || touchPad != null && touchPad.buttonLeft.justPressed #end) && !lButton.selected)
 		{
 			GenUtil.playUISound('move');
@@ -263,6 +292,23 @@ class MessageWindowUI extends FlxBasic
 				GenUtil.playUISound('close');
 			});
 		}
+	}
+
+	// [PC] 按钮组命中：ButtonUI 的 group 里每个成员各算一次屏幕包围盒
+	function groupHit(g:FlxSpriteGroup, pos:Dynamic):Bool
+	{
+		if (g == null || pos == null)
+			return false;
+		for (m in g.members)
+		{
+			var spr:FlxSprite = cast m;
+			if (spr == null || !spr.visible)
+				continue;
+			var b = spr.getScreenBounds();
+			if (b != null && pos.x >= b.x && pos.x <= b.x + b.width && pos.y >= b.y && pos.y <= b.y + b.height)
+				return true;
+		}
+		return false;
 	}
 
 	// 旗子图标 scale 是 1.5，引擎自带的 mouseOverlaps 不乘缩放，这里自己算

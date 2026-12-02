@@ -692,16 +692,30 @@ function confirmSelection()
 								signedIntoGJ = false;
 							}
 
-							Options.__save.erase();
-							Options.__save.flush();
-							FlxG.save.flush();
+							// 清档：任何一步抛错都不许把后面的退出/重启吞掉
+							try
+							{
+								Options.__save.erase();
+								Options.__save.flush();
+								FlxG.save.flush();
+							}
+							catch (e:Any) trace('DestroySaveData options: $e');
 
-							FunkinSave.save.erase();
-							FunkinSave.highscores.clear();
-							FunkinSave.flush();
-							FlxG.save.flush();
+							try
+							{
+								if (FunkinSave.save != null) FunkinSave.save.erase();
+								if (FunkinSave.highscores != null) FunkinSave.highscores.clear();
+								FunkinSave.flush();
+								FlxG.save.flush();
+							}
+							catch (e:Any) trace('DestroySaveData funkinsave: $e');
 
+							#if desktop
 							Sys.exit();
+							#else
+							// 安卓/网页上 Sys.exit 不保证生效，直接重启游戏回到初始状态
+							FlxG.resetGame();
+							#end
 						},
 						completedAction: () ->
 						{
