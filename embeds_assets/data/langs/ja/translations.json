@@ -371,10 +371,12 @@
   "Story": "ストーリー"
  },
  "Message": {
+  "Shaders": "シェーダーを無効にしますか？「はい」でブルームとぼかしを外して軽くなります。「いいえ」なら公式と同じ見た目です。",
   "DeleteData": "セーブデータを削除しますか？\nこの操作は取り消せません。",
   "DownscrollPreference": "ノーツの流れる向きはどちらにしますか？",
   "FirstTimeSetup": "初めてこのMODを起動したようですね。\n重要な設定を先に済ませますか？",
   "Header": {
+   "Shaders": "シェーダー",
    "DeleteData": "データを削除？",
    "DownscrollPreference": "ノーツの向き",
    "FirstTimeSetup": "初期設定",

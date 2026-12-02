@@ -1,4 +1,5 @@
 import util.GenUtil;
+import util.TextWrap;
 import flixel.addons.display.FlxBackdrop;
 import flixel.math.FlxRect;
 import flixel.text.FlxText.FlxTextBorderStyle;
@@ -668,7 +669,11 @@ function progressDialogue()
 			if (pushPortrait && curDialogue.name != 'girlfriend' && curDialogue.name != '')
 				adjustPortrait('add', curDialogue.name, null);
 
-			dialogueText.resetText(curDialogue.text);
+			// 中日文按标点断行，避免标点被挤到下一行、末行只剩一两个字；英文/西语保持官方原样
+			var txt:String = curDialogue.text;
+			if (Options.language == 'zh-CN' || Options.language == 'ja')
+				txt = TextWrap.wrap(txt, dialogueText, dialogueText.width);
+			dialogueText.resetText(txt);
 			dialogueText.start(0.015);
 			updateSpeakerText(curDialogue.name);
 			adjustPortrait('light', curDialogue.name, null);

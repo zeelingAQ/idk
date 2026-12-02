@@ -209,7 +209,7 @@
 			"9": "哇，三个新来的菜鸟？自从上次之后你真的很需要别人来擡高一下你的身价对吧，麻美？"
 		}
 	},
-	"Disclaimer": "本模组包含以下内容：\n\n《神圣五节奏》（PUELLA MAGI MADOKA MAGICA）\n剧透\n\n闪烁灯光\n\n黑暗主题",
+	"Disclaimer": "本模组包含以下内容：\n\n《神圣五重奏》（含剧透）\nPUELLA MAGI MADOKA MAGICA\n\n闪烁灯光\n\n黑暗主题",
 	"Freeplay": {
 		"ComposedBy": "作曲：",
 		"Locked": "[已锁定]",
@@ -371,10 +371,12 @@
 		"Story": "故事模式"
 	},
 	"Message": {
+		"Shaders": "是否关闭着色器？选 Yes 关闭后去掉辉光与模糊，运行更流畅；选 No 保留，画面与原版一致。",
 		"DeleteData": "要删除你的存盘数据吗？\n此操作无法复原。",
 		"DownscrollPreference": "你想使用哪种滚动方向？",
 		"FirstTimeSetup": "这似乎是你第一次打开本模组。\n要不要快速设置一些重要选项？",
 		"Header": {
+			"Shaders": "着色器",
 			"DeleteData": "删除存盘数据？",
 			"DownscrollPreference": "音符滚动方向",
 			"FirstTimeSetup": "设置选项？",

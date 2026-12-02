@@ -218,6 +218,38 @@ function progressSetup()
 				messageWindow = new MessageWindowUI(messageData);
 				add(messageWindow);
 			case 4:
+				var messageData = {
+					nameKey: 'Shaders',
+					mainTextKey: 'Shaders',
+					leftTextKey: 'No',
+					rightTextKey: 'Yes',
+					icon: 'info',
+					type: 'twochoice',
+					leftAction: () ->
+					{
+						// No = 保留着色器：跟原版一样的辉光/模糊
+						Options.gameplayShaders = true;
+						Options.save();
+						progressSetup();
+					},
+					rightAction: () ->
+					{
+						// Yes = 关闭着色器：去掉 bloom/blur/adjustColor，抗锯齿与其它不变
+						Options.gameplayShaders = false;
+						Options.save();
+						progressSetup();
+					},
+					completedAction: () ->
+					{
+						GenUtil.playUISound('confirm');
+						messageWindow.destroy();
+						messageWindow = null;
+					},
+					backAction: () -> {}
+				}
+				messageWindow = new MessageWindowUI(messageData);
+				add(messageWindow);
+			case 5:
 				FlxG.save.data.firstTimeSetupDone = true;
 				FlxG.save.flush();
 				FlxG.switchState(new ModState("HQIntro"));

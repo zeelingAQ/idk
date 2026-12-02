@@ -31,12 +31,12 @@ class SettingOptionUI extends FlxBasic
 		option_BG = new FunkinSprite(0, 0).loadGraphic(Paths.image('ui/settings/optionback'));
 		group.add(option_BG);
 
-		option_Name = new FlxText(75, 20, option_BG.width, i18n.tr('Settings/${data.nameKey}'));
+		option_Name = new FlxText(75, 20, option_BG.width - 100, i18n.tr('Settings/${data.nameKey}'));
 		option_Name.setFormat(Paths.font("shingo.otf"), 42, FlxColor.WHITE, FlxTextAlign.LEFT, FlxTextBorderStyle.OUTLINE, 0xFF0D090D);
 		option_Name.borderSize = 2.0;
 		group.add(option_Name);
 
-		option_Desc = new FlxText(75, 60, option_BG.width, data.descriptionKey);
+		option_Desc = new FlxText(75, 60, option_BG.width - 100, data.descriptionKey);
 		option_Desc.setFormat(Paths.font("shingo.otf"), 24, FlxColor.WHITE, FlxTextAlign.LEFT, FlxTextBorderStyle.OUTLINE, 0xFF0D090D);
 		option_Desc.borderSize = 1.5;
 		group.add(option_Desc);

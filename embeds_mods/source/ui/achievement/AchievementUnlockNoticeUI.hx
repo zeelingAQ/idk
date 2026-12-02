@@ -39,7 +39,7 @@ class AchievementUnlockNoticeUI extends FlxBasic
 		achievementIcon.group.scale.set(0.5, 0.5);
 		achievementIcon.group.setPosition(back.x - 52, back.y - 42);
 
-		message = new FlxText(back.x + 150, back.y, back.width,
+		message = new FlxText(back.x + 150, back.y, back.width - 160,
 			i18n.tr('Accolades/Achievements/Names/${popupData.nameKey}') + '\n${i18n.tr('Accolades/Achievements/Earned')}');
 		message.setFormat(Paths.font("shingo.otf"), 24, FlxColor.WHITE, FlxTextAlign.LEFT, FlxTextBorderStyle.OUTLINE, 0x88000000);
 		message.borderSize = 3.0;

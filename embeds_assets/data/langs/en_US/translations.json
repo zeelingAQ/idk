@@ -371,10 +371,12 @@
   "Story": "Story"
  },
  "Message": {
+  "Shaders": "Disable shaders? Yes removes bloom and blur for smoother performance; No keeps the original look.",
   "DeleteData": "Delete your save data?\nThis cannot be undone.",
   "DownscrollPreference": "Which scroll direction would you like to use?",
   "FirstTimeSetup": "This looks like your first time opening the mod.\nQuickly setup important settings?",
   "Header": {
+   "Shaders": "Shaders",
    "DeleteData": "Delete Data?",
    "DownscrollPreference": "Note Scroll Option",
    "FirstTimeSetup": "Setup Settings?",

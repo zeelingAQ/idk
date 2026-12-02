@@ -21,7 +21,8 @@ function create()
 	add(disc);
 	disc.screenCenter();
 
-	discText = new FlxText(0, 340, FlxG.width, i18n.tr('Disclaimer'));
+	// 文本限制在花框内部宽度内（花框内区约 820px），避免长行压到右侧蕾丝边框
+	discText = new FlxText((FlxG.width - 820) / 2, 340, 820, i18n.tr('Disclaimer'));
 	discText.setFormat(Paths.font("shingo.otf"), 42, FlxColor.WHITE, FlxTextAlign.CENTER, FlxTextBorderStyle.OUTLINE, 0x88000000);
 	discText.borderSize = 2.5;
 	add(discText);

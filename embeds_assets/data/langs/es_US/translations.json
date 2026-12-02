@@ -371,10 +371,12 @@
   "Story": "Historia"
  },
  "Message": {
+  "Shaders": "¿Desactivar shaders? «Sí» quita el bloom y el desenfoque para ir más fluido; «No» mantiene el aspecto original.",
   "DeleteData": "¿Borrar tus datos guardados?\nEsta acción es irreversible.",
   "DownscrollPreference": "¿Qué dirección de scroll te gustaria usar?",
   "FirstTimeSetup": "Parece que esta es tu primera vez abriendo el mod.\n¿Quieres realizar ajustes importantes primero?",
   "Header": {
+   "Shaders": "Shaders",
    "DeleteData": "¿Borrar Datos?",
    "DownscrollPreference": "Opción de Scroll",
    "FirstTimeSetup": "¿Configurar Ajustes?",
