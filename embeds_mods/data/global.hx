@@ -31,7 +31,12 @@ public static var thisVersionNumber:String = '1.0.7';
 public static var reattemptConnection:Bool = true;
 public static var onOutdatedBuild:Bool = false;
 public static var lockGJprogression:Bool = false;
-
+static var redirectStates:Map<FlxState, String> = [
+	TitleState => "HQSetup",
+	MainMenuState => "HQMainMenu",
+	FreeplayState => "HQFreeplay",
+	StoryMenuState => "HQMainMenu"
+];
 
 public static var globalCam:FlxCamera;
 var applyToGroup:Bool = false;
@@ -206,6 +211,9 @@ function preStateSwitch()
 	FlxG.save.data.viewedMenu ??= [1, 2, 3, 4];
 
 	FlxG.save.flush();
+	for (redirectState in redirectStates.keys())
+		if (FlxG.game._requestedState is redirectState)
+			FlxG.game._requestedState = new ModState(redirectStates.get(redirectState));
 
 	var nonModState:String = Type.getClassName(Type.getClass(FlxG.state));
 
@@ -274,6 +282,7 @@ function postStateSwitch()
 	Flags.DEFAULT_MENU_MUSIC = "menu";
 	Flags.DISABLE_LANGUAGES = true;
 	Flags.DEFAULT_PAUSE_SCRIPT = 'data/states/HQPause';
+	Flags.DEFAULT_GITAROO = false;
 	if (Options.devMode)
 		Framerate.codenameBuildField.text = 'Vs Holy Quintet / ' + '(v$thisVersionNumber) / ' + Flags.COMMIT_MESSAGE;
 	else
