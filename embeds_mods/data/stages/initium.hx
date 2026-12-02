@@ -153,7 +153,9 @@ function postCreate()
 	health = 0.3;
 	iconP1.setIcon(dad.icon);
 	iconP2.visible = false;
+	#if TOUCH_CONTROLS
 	hitbox.visible = false;
+	#end
 
 	for (spr in [
 		nerdKyubey,
@@ -548,7 +550,9 @@ function tutorialProgression()
 
 		case 13:
 			endTutorial = true;
+			#if TOUCH_CONTROLS
 			hitbox.visible = true;
+			#end
 			#if TOUCH_CONTROLS
 			touchPad.visible = false;
 			#end
