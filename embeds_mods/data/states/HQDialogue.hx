@@ -11,17 +11,68 @@ import haxe.Json;
 import sys.io.File;
 import sys.FileSystem;
 import ui.LogEntryUI;
+import openfl.utils.Assets as OpenFlAssets;
 
-// 机制教学视频按语言取不同文件；缺文件就回退英文原版
-function mechVideoPath(base:String):String
+// 机制教学视频按语言取不同文件；找不到就回退英文原版
+// 注意：不要只信 FileSystem.exists —— 打包成 EXE/APK 后 assets 可能被镶进资源库，
+// 磁盘上没有实体文件，这时要用 OpenFL 的资源表判断。
+function videoFileExists(path:String):Bool
 {
-	var suffix:String = '';
-	if (Options.language == 'zh-CN') suffix = '_zh';
-	else if (Options.language == 'ja') suffix = '_ja';
+	#if sys
+	if (FileSystem.exists(path))
+		return true;
+	#end
+	if (OpenFlAssets.exists(path))
+		return true;
+	return false;
+}
 
-	var path:String = Paths.video(base + suffix);
-	if (suffix != '' && !FileSystem.exists(path)) path = Paths.video(base);
-	return path;
+function mechVideoSuffix():String
+{
+	var lang:String = Options.language;
+	if (lang == 'zh-CN' || lang == 'zh_CN' || lang == 'zh-Hans' || lang == 'zh-Hant' || lang == 'zh')
+		return '_zh';
+	if (lang == 'ja' || lang == 'ja_JP' || lang == 'jp')
+		return '_ja';
+	return '';
+}
+
+function mechVideoPath(base:String, forceBase:Bool = false):String
+{
+	if (forceBase)
+		return Paths.video(base);
+
+	var suffix:String = mechVideoSuffix();
+	if (suffix == '')
+		return Paths.video(base);
+
+	var localized:String = Paths.video(base + suffix);
+	if (videoFileExists(localized))
+		return localized;
+
+	return Paths.video(base);
+}
+
+// 本地化视频加载失败的兜底：0.5 秒内没拿到视频格式就换回英文原版
+var mechVideoReady:Bool = false;
+var mechVideoFallbackDone:Bool = false;
+
+function loadMechVideo(base:String):Void
+{
+	mechVideoReady = false;
+	mechVideoFallbackDone = false;
+
+	mechVideo.load(mechVideoPath(base));
+
+	FlxTimer.wait(0.5, function(_):Void
+	{
+		if (!mechVideoReady && !mechVideoFallbackDone)
+		{
+			mechVideoFallbackDone = true;
+			trace('[HQDialogue] 本地化视频没打开，回退英文原版: ' + base);
+			mechVideo.load(mechVideoPath(base, true));
+		}
+	});
 }
 
 // i wanna rewrite this entire thing but i dont wanna delay the mod anymore :/
@@ -101,6 +152,7 @@ function create()
 			mechVideo.antialiasing = true;
 			mechVideo.bitmap.onFormatSetup.add(function():Void
 			{
+				mechVideoReady = true;
 				if (mechVideo.bitmap != null && mechVideo.bitmap.bitmapData != null)
 				{
 					final scale:Float = Math.min((FlxG.width / mechVideo.bitmap.bitmapData.width) * 1.0,
@@ -111,7 +163,7 @@ function create()
 					mechVideo.screenCenter();
 				}
 			});
-			mechVideo.load(mechVideoPath("kyoko_mech"));
+			loadMechVideo("kyoko_mech");
 			mechVideo.bitmap.onEndReached.add(() ->
 			{
 				mechVideo.stop();
@@ -132,6 +184,7 @@ function create()
 			mechVideo.antialiasing = true;
 			mechVideo.bitmap.onFormatSetup.add(function():Void
 			{
+				mechVideoReady = true;
 				if (mechVideo.bitmap != null && mechVideo.bitmap.bitmapData != null)
 				{
 					final scale:Float = Math.min((FlxG.width / mechVideo.bitmap.bitmapData.width) * 1.0,
@@ -142,7 +195,7 @@ function create()
 					mechVideo.screenCenter();
 				}
 			});
-			mechVideo.load(mechVideoPath("homura_mechscreen"));
+			loadMechVideo("homura_mechscreen");
 			mechVideo.bitmap.onEndReached.add(() ->
 			{
 				mechVideo.stop();
