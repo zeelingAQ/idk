@@ -4,6 +4,7 @@ import flixel.text.FlxTextBorderStyle;
 import flixel.text.FlxText.FlxTextBorderStyle;
 import util.GenUtil;
 import funkin.backend.MusicBeatState;
+import flixel.util.FlxTimer;
 
 class SettingOptionUI extends FlxBasic
 {
@@ -20,6 +21,10 @@ class SettingOptionUI extends FlxBasic
 
 	public var selected(default, set):Bool = false;
 	public var active(default, set):Bool = false;
+
+	// [PC] 连续按左右键调数值时合并写盘，避免每次按键都同步 flush 造成卡顿
+	static var qtFlushTimer:FlxTimer;
+	static var qtPendingFlush:Bool = false;
 
 	public function new(?x:Float = 0, ?y:Float = 0, ?theData:Dynamic)
 	{
@@ -175,7 +180,19 @@ class SettingOptionUI extends FlxBasic
 		}
 
 		Reflect.setField(Options, data.parentValue, currentValue);
-		FlxG.save.flush();
+
+		// 原来这里每次按键都直接 FlxG.save.flush()，一次同步写盘；长按连发就变成一串写盘
+		// 改成 0.4 秒内合并成一次
+		qtPendingFlush = true;
+		if (qtFlushTimer != null)
+			qtFlushTimer.cancel();
+		qtFlushTimer = new FlxTimer().start(0.4, function(_) {
+			if (qtPendingFlush)
+			{
+				qtPendingFlush = false;
+				FlxG.save.flush();
+			}
+		});
 
 		switch (data.parentValue)
 		{

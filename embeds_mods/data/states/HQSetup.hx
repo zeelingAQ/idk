@@ -161,7 +161,8 @@ function progressSetup()
 				messageWindow = new MessageWindowUI(messageData);
 				add(messageWindow);
 
-			/* case 3:
+			#if desktop
+			case 3:
 				var messageData = {
 					nameKey: 'SetControlScheme',
 					mainTextKey: 'SetControlScheme',
@@ -187,9 +188,14 @@ function progressSetup()
 					backAction: () -> {}
 				}
 				messageWindow = new MessageWindowUI(messageData);
-				add(messageWindow); */
-
+				add(messageWindow);
+			#else
 			case 3:
+				// 手机版没有实体按键，"设置按键方案"这一步直接跳过，编号保持不变
+				progressSetup();
+			#end
+
+			case 4:
 				var messageData = {
 					nameKey: 'DownscrollPreference',
 					mainTextKey: 'DownscrollPreference',
@@ -217,7 +223,7 @@ function progressSetup()
 				}
 				messageWindow = new MessageWindowUI(messageData);
 				add(messageWindow);
-			case 4:
+			case 5:
 				var messageData = {
 					nameKey: 'Shaders',
 					mainTextKey: 'Shaders',
@@ -249,7 +255,7 @@ function progressSetup()
 				}
 				messageWindow = new MessageWindowUI(messageData);
 				add(messageWindow);
-			case 5:
+			case 6:
 				FlxG.save.data.firstTimeSetupDone = true;
 				FlxG.save.flush();
 				FlxG.switchState(new ModState("HQIntro"));

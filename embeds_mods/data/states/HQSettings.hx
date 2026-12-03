@@ -525,6 +525,10 @@ function update(elapsed:Float)
 						if (option.selected && option.data.type == 'float')
 							option.selection((controls.LEFT ? -0.1 : 0.1));
 					}
+
+					// 原来这里不重置 holdTime，超过 0.5 秒后每帧都会调一次 selection（数值瞬间冲到上限）
+					// 改成按住后约 60ms 走一格
+					holdTime = 0.44;
 				}
 			}
 			else

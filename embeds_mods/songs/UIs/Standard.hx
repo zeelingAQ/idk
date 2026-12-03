@@ -359,9 +359,22 @@ function checkStatExistance(statToBeMade:String):Bool
 {
 	var statExists:Bool = false;
 
+	// 原来拿显示文本(已经过 i18n 翻译)去和英文内部名比对：中文/日文下永远不相等，
+	// 于是每次被击都新建一个 StatTextUI（含 1 个 CustomShader 编译 + 2 个文本重建），面板也会一直叠加。
+	// 这里改成把内部名翻成当前语言的标签再比。
+	var label:String = switch (statToBeMade)
+	{
+		case 'Atks. Sustained': i18n.tr('Gameplay/AttacksSustained');
+		case 'Breaks': i18n.tr('Gameplay/Breaks');
+		case 'Accuracy': i18n.tr('Gameplay/Accuracy');
+		case 'FC Rank': i18n.tr('Gameplay/FCRank');
+		case 'Score': i18n.tr('Gameplay/Score');
+		default: statToBeMade;
+	}
+
 	for (stat in statTxtGrp)
 	{
-		if (stat.headerTxt.text == statToBeMade)
+		if (stat != null && stat.headerTxt != null && stat.headerTxt.text == label)
 			statExists = true;
 	}
 

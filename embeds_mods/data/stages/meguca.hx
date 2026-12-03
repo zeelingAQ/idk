@@ -66,6 +66,18 @@ var totalElapsed:Float = 0.0;
 function update(elapsed:Float)
 {
 	totalElapsed += elapsed;
+
+	// 原来每次命中都会 new FlxTimer + 立刻重排一整段 3 倍缩放的长文本，按键多时就是一顿一顿的
+	if (postTextDirty)
+	{
+		postTextCooldown -= elapsed;
+		if (postTextCooldown <= 0.0)
+		{
+			postTextDirty = false;
+			postTextCooldown = 0.05;
+			refreshPostText();
+		}
+	}
 }
 
 function onEvent(e)
@@ -144,11 +156,31 @@ function updateGFText()
 			fcRank = 'Clear';
 	}
 
-	new FlxTimer().start(0.0001, function(tmr:FlxTimer)
+	pendingFCRank = fcRank;
+	postTextDirty = true;
+	postTextCooldown = 0.0;
+}
+
+var pendingFCRank:String = 'N/A';
+var postTextDirty:Bool = false;
+var postTextCooldown:Float = 0.0;
+var postTextLast:String = '';
+
+function refreshPostText()
+{
+	if (bottomPostText == null || pendingFCRank == null)
+		return;
+
+	var str:String = 'i is Meguca too!\nPurity: ${FlxMath.roundDecimal(purity * 100, 0)}%\nScore: ${songScore}\nTarget Score: ${targetScore}\nMultiplier: ${GenUtil.padMultiplier(comboMulti)}\nBreaks: ${misses}\nAccuracy: ${FlxMath.roundDecimal(accuracy * 100, 2)}% [${curRating.rating}]\nFC Rank: ${pendingFCRank}';
+
+	if (str != postTextLast)
 	{
-		bottomPostText.text = 'i is Meguca too!\nPurity: ${FlxMath.roundDecimal(purity * 100, 0)}%\nScore: ${songScore}\nTarget Score: ${targetScore}\nMultiplier: ${GenUtil.padMultiplier(comboMulti)}\nBreaks: ${misses}\nAccuracy: ${FlxMath.roundDecimal(accuracy * 100, 2)}% [${curRating.rating}]\nFC Rank: ${fcRank}';
+		postTextLast = str;
+		bottomPostText.text = str;
+	}
+
+	if (bottomPostText.y != 636)
 		bottomPostText.y = 636;
-	});
 }
 
 function onGamePause(e)
