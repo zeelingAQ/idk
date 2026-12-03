@@ -190,6 +190,13 @@ class TypedTouchButton<T:FlxSprite> extends FlxSprite implements IFlxInput
 	 */
 	var input:FlxInput<Int>;
 
+	// 一次按下只让第一个读到的人拿到 justPressed。
+	// 原因：TouchButton 的 input 状态和外部判定（Controls.NOTE_x_P / 菜单上下键）
+	// 不在同一个 update 顺序里，同一个 JUST_PRESSED 会被读到两次 ——
+	// 打歌时表现为一下点两个音符、菜单里上下跳两格。
+	var justPressedEdge:Bool = false;
+	var justPressedEdgeAge:Int = 0;
+
 	/**
 	 * The input currently pressing this button, if none, it's `null`. Needed to check for its release.
 	 */
@@ -275,13 +282,6 @@ class TypedTouchButton<T:FlxSprite> extends FlxSprite implements IFlxInput
 	{
 		super.update(elapsed);
 
-		// flixel 原生按钮的顺序是「先推进上一帧的输入状态，再检测本帧的新按下」。
-		// 这里原来把 input.update() 放在最后，等于本帧刚检测到的 JUST_PRESSED
-		// 在同一个 update 里就被降级成 PRESSED，外部（Controls 的 NOTE_x_P、
-		// 暂停/闪避键）在同一帧读到的是 false，快速点一下就会被吞掉。
-		// 改成原生顺序后，justPressed 有完整一帧的可见窗口。
-		input.update();
-
 		if (visible)
 		{
 			// Update the button, but only if at least either touches are enabled
@@ -294,6 +294,20 @@ class TypedTouchButton<T:FlxSprite> extends FlxSprite implements IFlxInput
 			{
 				updateStatusAnimation();
 				lastStatus = status;
+			}
+		}
+
+		input.update();
+
+		// 只保留两帧的寿命：正常情况当帧就会被判定消费掉；
+		// 如果两帧都没人读（暂停、切场景），直接丢弃，避免回来时凭空触发一次
+		if (justPressedEdge)
+		{
+			justPressedEdgeAge++;
+			if (justPressedEdgeAge >= 2)
+			{
+				justPressedEdge = false;
+				justPressedEdgeAge = 0;
 			}
 		}
 	}
@@ -463,6 +477,8 @@ class TypedTouchButton<T:FlxSprite> extends FlxSprite implements IFlxInput
 	{
 		status = TouchButton.PRESSED;
 		input.press();
+		justPressedEdge = true;
+		justPressedEdgeAge = 0;
 		onDown.fire(); // Order matters here, because onDown.fire() could cause a state change and destroy this object.
 	}
 
@@ -627,7 +643,15 @@ class TypedTouchButton<T:FlxSprite> extends FlxSprite implements IFlxInput
 		return input.pressed;
 
 	inline function get_justPressed():Bool
-		return input.justPressed;
+	{
+		if (justPressedEdge)
+		{
+			justPressedEdge = false;
+			justPressedEdgeAge = 0;
+			return true;
+		}
+		return false;
+	}
 }
 
 /** 
