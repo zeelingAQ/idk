@@ -15,6 +15,16 @@ var kadeSongPos:Float = 0;
 var kadeHealth:Float = 1.0;
 var originalDebugMode:Int = Framerate.debugMode;
 
+// 取词兜底：缺译或没装语言包时回退英文，避免把 "HUD/Score" 这种 key 直接画到屏幕上
+function hudText(key:String, fallback:String):String
+{
+	var s:String = i18n.tr(key);
+	if (s == null || s == '' || s == key)
+		return fallback;
+	return s;
+}
+
+
 function create()
 {
 	kadeSongLength = FlxG.sound.music.length;
@@ -35,15 +45,6 @@ function create()
 	kadeScoreLbl = hudText("HUD/Score", "Score");
 	kadeBreaksLbl = hudText("HUD/ComboBreaks", "Combo Breaks");
 	kadeAccLbl = hudText("HUD/Accuracy", "Accuracy");
-
-// 取词兜底：缺译或没装语言包时回退英文，避免把 "HUD/Score" 这种 key 直接画到屏幕上
-function hudText(key:String, fallback:String):String
-{
-	var s:String = i18n.tr(key);
-	if (s == null || s == '' || s == key)
-		return fallback;
-	return s;
-}
 
 	kade_healthBarBG = new FunkinSprite(0, FlxG.height * 0.925).loadSprite(Paths.image('game/healthBar'));
 	kade_healthBarBG.screenCenter(FlxAxes.X);
