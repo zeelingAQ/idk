@@ -16,6 +16,8 @@ class MessageWindowUI extends FlxBasic
 	var iconTimer:FlxTimer;
 
 	var blur:BlurFilter;
+	// 每次开窗都 new BlurFilter 会重新编译一整套模糊着色器；改成全局复用一份
+	static var sharedBlur:BlurFilter;
 
 	var scrollTween:FlxTween;
 	
@@ -48,7 +50,10 @@ class MessageWindowUI extends FlxBasic
 
 		if (Options.gameplayShaders)
 		{
-			blur = new BlurFilter(0.0);
+			if (sharedBlur == null)
+				sharedBlur = new BlurFilter(0.0);
+			blur = sharedBlur;
+			blur.set(0.0);
 			blur.apply(FlxG.camera);
 			FlxTween.num(0.0, 15, 0.50, {ease: FlxEase.expoOut}, function(num:Float)
 			{
@@ -275,8 +280,9 @@ class MessageWindowUI extends FlxBasic
 					data.completedAction();
 					GenUtil.playUISound('close');
 				}
-				else if (rButton.selected)
+				else
 				{
+					// 只有左边高亮才走"否"，其余情况（含两边都没高亮）一律走"是/确定"
 					data.rightAction();
 					data.completedAction();
 					GenUtil.playUISound('close');

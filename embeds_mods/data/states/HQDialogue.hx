@@ -9,7 +9,20 @@ import funkin.options.OptionsMenu;
 import openfl.display.BlendMode;
 import haxe.Json;
 import sys.io.File;
+import sys.FileSystem;
 import ui.LogEntryUI;
+
+// 机制教学视频按语言取不同文件；缺文件就回退英文原版
+function mechVideoPath(base:String):String
+{
+	var suffix:String = '';
+	if (Options.language == 'zh-CN') suffix = '_zh';
+	else if (Options.language == 'ja') suffix = '_ja';
+
+	var path:String = Paths.video(base + suffix);
+	if (suffix != '' && !FileSystem.exists(path)) path = Paths.video(base);
+	return path;
+}
 
 // i wanna rewrite this entire thing but i dont wanna delay the mod anymore :/
 
@@ -98,7 +111,7 @@ function create()
 					mechVideo.screenCenter();
 				}
 			});
-			mechVideo.load(Paths.video("kyoko_mech"));
+			mechVideo.load(mechVideoPath("kyoko_mech"));
 			mechVideo.bitmap.onEndReached.add(() ->
 			{
 				mechVideo.stop();
@@ -129,7 +142,7 @@ function create()
 					mechVideo.screenCenter();
 				}
 			});
-			mechVideo.load(Paths.video("homura_mechscreen"));
+			mechVideo.load(mechVideoPath("homura_mechscreen"));
 			mechVideo.bitmap.onEndReached.add(() ->
 			{
 				mechVideo.stop();

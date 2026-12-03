@@ -171,7 +171,14 @@ function refreshPostText()
 	if (bottomPostText == null || pendingFCRank == null)
 		return;
 
-	var str:String = 'i is Meguca too!\nPurity: ${FlxMath.roundDecimal(purity * 100, 0)}%\nScore: ${songScore}\nTarget Score: ${targetScore}\nMultiplier: ${GenUtil.padMultiplier(comboMulti)}\nBreaks: ${misses}\nAccuracy: ${FlxMath.roundDecimal(accuracy * 100, 2)}% [${curRating.rating}]\nFC Rank: ${pendingFCRank}';
+	var str:String = i18n.tr("HUD/MegucaToo") + '\n'
+		+ i18n.tr("HUD/Purity") + ': ${FlxMath.roundDecimal(purity * 100, 0)}%\n'
+		+ i18n.tr("HUD/Score") + ': ${songScore}\n'
+		+ i18n.tr("HUD/TargetScore") + ': ${targetScore}\n'
+		+ i18n.tr("HUD/Multiplier") + ': ${GenUtil.padMultiplier(comboMulti)}\n'
+		+ i18n.tr("HUD/Breaks") + ': ${misses}\n'
+		+ i18n.tr("HUD/Accuracy") + ': ${FlxMath.roundDecimal(accuracy * 100, 2)}% [${curRating.rating}]\n'
+		+ i18n.tr("HUD/FCRank") + ': ${pendingFCRank}';
 
 	if (str != postTextLast)
 	{

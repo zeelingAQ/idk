@@ -54,7 +54,26 @@ function onEvent(e)
 		switch (params[0])
 		{
 			case "Lyric":
-				lyricText.text = params[1] + '\n' + params[2];
+				// 歌词事件参数：params[1] = 英文原文，params[2] = 日文原文
+				// 显示规则：日文原文 + 当前语言的译文；当前语言就是日文时只显示一行（不重复）
+				var enLine:String = (params[1] == null) ? '' : '' + params[1];
+				var jpLine:String = (params[2] == null) ? '' : '' + params[2];
+
+				if (Options.language == 'ja')
+					lyricText.text = jpLine;
+				else
+				{
+					var line:String = i18n.tr("Lyrics/Stardom/${jpLine}");
+					if (line == null || line == '' || line == 'Lyrics/Stardom/${jpLine}')
+						line = enLine;
+
+					if (jpLine == '')
+						lyricText.text = line;
+					else if (line == '')
+						lyricText.text = jpLine;
+					else
+						lyricText.text = line + '\n' + jpLine;
+				}
 
 			case "Crossfade":
 				for (spr in bgs)

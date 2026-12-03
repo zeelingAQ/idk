@@ -31,6 +31,15 @@ function create()
 	camUIKade.visible = false;
 	camUIKadeFPS.visible = false;
 
+// 取词兜底：缺译或没装语言包时回退英文，避免把 "HUD/Score" 这种 key 直接画到屏幕上
+function hudText(key:String, fallback:String):String
+{
+	var s:String = i18n.tr(key);
+	if (s == null || s == '' || s == key)
+		return fallback;
+	return s;
+}
+
 	kade_healthBarBG = new FunkinSprite(0, FlxG.height * 0.925).loadSprite(Paths.image('game/healthBar'));
 	kade_healthBarBG.screenCenter(FlxAxes.X);
 	kade_healthBarBG.scrollFactor.set();
@@ -59,10 +68,11 @@ function create()
 	if (Options.downscroll)
 		kade_watermark.y = 5;
 
-	kade_scoreTxt = new FlxText(FlxG.width / 2 - 235, kade_healthBarBG.y + 62, 0, "", 20);
+	// 整行宽度 + CENTER 对齐：文本长度随语言变化也始终在屏幕正中
+	// （原来 x = 宽/2 - 235 再 += 100 是写死的偏移，换个语言就歪到右边）
+	kade_scoreTxt = new FlxText(0, kade_healthBarBG.y + 62, FlxG.width, "", 20);
 	kade_scoreTxt.setFormat(Paths.font("vcr.ttf"), 16, FlxColor.WHITE, FlxTextAlign.CENTER, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
 	add(kade_scoreTxt);
-	kade_scoreTxt.x += 100;
 
 	kade_songPosBG = new FunkinSprite(0, 10).loadSprite(Paths.image('game/healthBar'));
 	kade_songPosBG.screenCenter(FlxAxes.X);
@@ -212,9 +222,14 @@ function update(elapsed)
 		kadeRanking = 'D';
 
 	if (totalAccuracyAmount == 0)
-		kade_scoreTxt.text = 'Score:$songScore | Combo Breaks:$misses | Accuracy:0 % | N/A';
+		kade_scoreTxt.text = hudText("HUD/Score", "Score") + ':' + songScore + ' | '
+			+ hudText("HUD/ComboBreaks", "Combo Breaks") + ':' + misses + ' | '
+			+ hudText("HUD/Accuracy", "Accuracy") + ':0 % | N/A';
 	else
-		kade_scoreTxt.text = 'Score:$songScore | Combo Breaks:$misses | Accuracy:${FlxMath.roundDecimal(accuracy * 100, 2)} % | $kadeFCRank $kadeRanking';
+		kade_scoreTxt.text = hudText("HUD/Score", "Score") + ':' + songScore + ' | '
+			+ hudText("HUD/ComboBreaks", "Combo Breaks") + ':' + misses + ' | '
+			+ hudText("HUD/Accuracy", "Accuracy") + ':' + FlxMath.roundDecimal(accuracy * 100, 2) + ' % | '
+			+ kadeFCRank + ' ' + kadeRanking;
 
 	camHUD.zoom = FlxMath.lerp(1, camHUD.zoom, 0.95);
 	camUIKade.zoom = FlxMath.lerp(1, camUIKade.zoom, 0.95);
