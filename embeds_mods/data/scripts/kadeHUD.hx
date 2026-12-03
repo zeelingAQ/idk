@@ -31,6 +31,11 @@ function create()
 	camUIKade.visible = false;
 	camUIKadeFPS.visible = false;
 
+	// 标签只在建 HUD 时取一次，别每帧都去查语言包
+	kadeScoreLbl = hudText("HUD/Score", "Score");
+	kadeBreaksLbl = hudText("HUD/ComboBreaks", "Combo Breaks");
+	kadeAccLbl = hudText("HUD/Accuracy", "Accuracy");
+
 // 取词兜底：缺译或没装语言包时回退英文，避免把 "HUD/Score" 这种 key 直接画到屏幕上
 function hudText(key:String, fallback:String):String
 {
@@ -145,6 +150,11 @@ function onPlayerHit(e)
 	}
 }
 
+var kadeScoreCache:String = '';
+var kadeScoreLbl:String = 'Score';
+var kadeBreaksLbl:String = 'Combo Breaks';
+var kadeAccLbl:String = 'Accuracy';
+
 function update(elapsed)
 {
 	if (!kadeUIactive)
@@ -221,15 +231,20 @@ function update(elapsed)
 	else if (kadeAccuracy < 60)
 		kadeRanking = 'D';
 
+	// 每帧都赋值 text 会让 FlxText 每帧重排一次整行（宽度 1280），这是 reconnect 卡顿的来源。
+	// 只有内容真的变了才写回。
+	var scoreLine:String = kadeScoreLbl + ':' + songScore + ' | ' + kadeBreaksLbl + ':' + misses + ' | ' + kadeAccLbl + ':';
+
 	if (totalAccuracyAmount == 0)
-		kade_scoreTxt.text = hudText("HUD/Score", "Score") + ':' + songScore + ' | '
-			+ hudText("HUD/ComboBreaks", "Combo Breaks") + ':' + misses + ' | '
-			+ hudText("HUD/Accuracy", "Accuracy") + ':0 % | N/A';
+		scoreLine += '0 % | N/A';
 	else
-		kade_scoreTxt.text = hudText("HUD/Score", "Score") + ':' + songScore + ' | '
-			+ hudText("HUD/ComboBreaks", "Combo Breaks") + ':' + misses + ' | '
-			+ hudText("HUD/Accuracy", "Accuracy") + ':' + FlxMath.roundDecimal(accuracy * 100, 2) + ' % | '
-			+ kadeFCRank + ' ' + kadeRanking;
+		scoreLine += FlxMath.roundDecimal(accuracy * 100, 2) + ' % | ' + kadeFCRank + ' ' + kadeRanking;
+
+	if (scoreLine != kadeScoreCache)
+	{
+		kadeScoreCache = scoreLine;
+		kade_scoreTxt.text = scoreLine;
+	}
 
 	camHUD.zoom = FlxMath.lerp(1, camHUD.zoom, 0.95);
 	camUIKade.zoom = FlxMath.lerp(1, camUIKade.zoom, 0.95);

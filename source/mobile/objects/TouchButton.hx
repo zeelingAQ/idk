@@ -275,6 +275,13 @@ class TypedTouchButton<T:FlxSprite> extends FlxSprite implements IFlxInput
 	{
 		super.update(elapsed);
 
+		// flixel 原生按钮的顺序是「先推进上一帧的输入状态，再检测本帧的新按下」。
+		// 这里原来把 input.update() 放在最后，等于本帧刚检测到的 JUST_PRESSED
+		// 在同一个 update 里就被降级成 PRESSED，外部（Controls 的 NOTE_x_P、
+		// 暂停/闪避键）在同一帧读到的是 false，快速点一下就会被吞掉。
+		// 改成原生顺序后，justPressed 有完整一帧的可见窗口。
+		input.update();
+
 		if (visible)
 		{
 			// Update the button, but only if at least either touches are enabled
@@ -289,8 +296,6 @@ class TypedTouchButton<T:FlxSprite> extends FlxSprite implements IFlxInput
 				lastStatus = status;
 			}
 		}
-
-		input.update();
 	}
 
 	function updateStatusAnimation():Void

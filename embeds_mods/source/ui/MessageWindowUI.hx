@@ -54,6 +54,11 @@ class MessageWindowUI extends FlxBasic
 				sharedBlur = new BlurFilter(0.0);
 			blur = sharedBlur;
 			blur.set(0.0);
+			// 同一个滤镜实例可能还挂在主相机上（上一个窗口没走到 destroy），先摘干净再加，
+			// 否则 filters 里会重复同一个滤镜，每帧跑多次全屏模糊
+			if (FlxG.camera.filters != null)
+				while (FlxG.camera.filters.indexOf(blur) != -1)
+					FlxG.camera.filters.remove(blur);
 			blur.apply(FlxG.camera);
 			FlxTween.num(0.0, 15, 0.50, {ease: FlxEase.expoOut}, function(num:Float)
 			{
@@ -376,7 +381,8 @@ class MessageWindowUI extends FlxBasic
 		group.destroy();
 
 		scrollTween.cancel();
-		if (Options.gameplayShaders)
+		// 不管着色器开关当前是什么，都摘掉，避免关掉着色器后滤镜还留在主相机上每帧空跑
+		if (blur != null && FlxG.camera.filters != null)
 			blur.remove(FlxG.camera);
 		FlxG.cameras.remove(messageCam);
 		FlxTween.cancelTweensOf(msgIcon);

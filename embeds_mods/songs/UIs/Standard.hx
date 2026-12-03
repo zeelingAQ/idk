@@ -271,27 +271,27 @@ function postUpdate(elapsed:Float)
 	camUI.scroll.x = camHUD.scroll.x;
 	camUI.scroll.y = camHUD.scroll.y;
 
-	score_curScoreTxt.text = padScore(songScore);
+	setTxtIfChanged(score_curScoreTxt, padScore(songScore));
 
 	if (useTargetScoreMech)
 	{
 		score_reqScoreTxt.visible = true;
 		score_reqScoreWarningTxt.visible = true;
-		score_reqScoreTxt.text = padScore(targetScore);
+		setTxtIfChanged(score_reqScoreTxt, padScore(targetScore));
 
 		if (targetScore > songScore)
 		{
-			score_reqScoreWarningTxt.text = '▼ ${targetScore - songScore}';
+			setTxtIfChanged(score_reqScoreWarningTxt, '▼ ${targetScore - songScore}');
 			score_reqScoreWarningTxt.color = 0xFF0000FF;
 		}
 		else if (songScore > targetScore)
 		{
-			score_reqScoreWarningTxt.text = '▲ ${(targetScore - songScore) * -1}';
+			setTxtIfChanged(score_reqScoreWarningTxt, '▲ ${(targetScore - songScore) * -1}');
 			score_reqScoreWarningTxt.color = 0xFFFF8000;
 		}
 		else
 		{
-			score_reqScoreWarningTxt.text = '- ${(targetScore - songScore)}';
+			setTxtIfChanged(score_reqScoreWarningTxt, '- ${(targetScore - songScore)}');
 			score_reqScoreWarningTxt.color = FlxColor.WHITE;
 		}
 	}
@@ -477,27 +477,37 @@ function padScore(target:String):String
 	return returnedString;
 }
 
+// 每帧重写 FlxText.text 会让 flixel 重排并重建整张贴图，值没变就别写
+function setTxtIfChanged(t:FlxText, v:Dynamic):Void
+{
+	if (t == null || v == null)
+		return;
+	var s:String = '' + v;
+	if (t.text != s)
+		t.text = s;
+}
+
 public function updateScoreText()
 {
 	if (useTargetScoreMech)
 	{
 		score_reqScoreTxt.visible = true;
 		score_reqScoreWarningTxt.visible = true;
-		score_reqScoreTxt.text = padScore(targetScore);
+		setTxtIfChanged(score_reqScoreTxt, padScore(targetScore));
 
 		if (targetScore > songScore)
 		{
-			score_reqScoreWarningTxt.text = '▼ ${targetScore - songScore}';
+			setTxtIfChanged(score_reqScoreWarningTxt, '▼ ${targetScore - songScore}');
 			score_reqScoreWarningTxt.color = 0xFF0033FF;
 		}
 		else if (songScore > targetScore)
 		{
-			score_reqScoreWarningTxt.text = '▲ ${(targetScore - songScore) * -1}';
+			setTxtIfChanged(score_reqScoreWarningTxt, '▲ ${(targetScore - songScore) * -1}');
 			score_reqScoreWarningTxt.color = 0xFFFF7700;
 		}
 		else
 		{
-			score_reqScoreWarningTxt.text = '- ${(targetScore - songScore)}';
+			setTxtIfChanged(score_reqScoreWarningTxt, '- ${(targetScore - songScore)}');
 			score_reqScoreWarningTxt.color = FlxColor.WHITE;
 		}
 	}
