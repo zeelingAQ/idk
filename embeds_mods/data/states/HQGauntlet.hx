@@ -276,7 +276,14 @@ function update(elapsed)
 {
 	if (canControl)
 	{
-		if (controls.UP_P || controls.DOWN_P)
+		// 手机上直接读按钮本身，绕开 Controls 的合成判断：
+		// 原来写 controls.UP_P || controls.DOWN_P，同时为真时永远 -1，方向会被另一个盖掉。
+		var touchUp:Bool = touchPad != null && touchPad.buttonUp != null && touchPad.buttonUp.justPressed;
+		var touchDown:Bool = touchPad != null && touchPad.buttonDown != null && touchPad.buttonDown.justPressed;
+
+		if (touchUp != touchDown)
+			changeSelection(touchUp ? -1 : 1);
+		else if (controls.UP_P != controls.DOWN_P)
 			changeSelection(controls.UP_P ? -1 : 1);
 
 		if (controls.ACCEPT)

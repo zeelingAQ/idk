@@ -12,6 +12,15 @@ var menuOptions:Array<String> = ['Resume', 'Restart', 'Settings', 'Quit'];
 var menu_Texts:Array<ButtonUI> = [];
 var megucaVideoPosition:Float = 0;
 
+// 取词兜底：缺译/没装语言包时回退英文，别把 Gameplay/Pause/Resume 这种 key 画到屏幕上
+function pauseText(key:String, fallback:String):String
+{
+	var v:String = i18n.tr('Gameplay/Pause/' + key);
+	if (v == null || v == '' || v == 'Gameplay/Pause/' + key)
+		return fallback;
+	return v;
+}
+
 function create(e)
 {
 	e.cancel();
@@ -38,7 +47,7 @@ function create(e)
 
 	for (i in 0...menuOptions.length)
 	{
-		var menu_Text = new FlxText(leftWindow.x + 20, leftWindow.y + 75 + (i * 50), leftWindow.width - (leftWindow.width * 0.025), menuOptions[i]);
+		var menu_Text = new FlxText(leftWindow.x + 20, leftWindow.y + 75 + (i * 50), leftWindow.width - (leftWindow.width * 0.025), pauseText(menuOptions[i], menuOptions[i]));
 		menu_Text.ID = i;
 		menu_Text.setFormat(Paths.font("arial.ttf"), 42, 0xFF880500, FlxTextAlign.LEFT);
 		add(menu_Text);
@@ -52,11 +61,12 @@ function create(e)
 	creditsText = new FlxText(leftWindow.x + 8, leftWindow.y + 570, leftWindow.width - (leftWindow.width * 0.025), '');
 	creditsText.setFormat(Paths.font("arial.ttf"), 18, 0xFF880500, FlxTextAlign.RIGHT);
 	add(creditsText);
-	creditsText.text += PlayState.SONG.meta.customValues.artists + ' - Art\n' + PlayState.SONG.meta.customValues.coders + ' - Code\n'
-		+ PlayState.SONG.meta.customValues.charters + ' - Chart';
+	creditsText.text += PlayState.SONG.meta.customValues.artists + ' - ' + pauseText('Credits/Art', 'Art') + '\n'
+		+ PlayState.SONG.meta.customValues.coders + ' - ' + pauseText('Credits/Code', 'Code') + '\n'
+		+ PlayState.SONG.meta.customValues.charters + ' - ' + pauseText('Credits/Chart', 'Chart');
 
 	seekHelp = new FlxText(leftWindow.x + 6, leftWindow.y + 590, leftWindow.width - (leftWindow.width * 0.025),
-		'Left/Right UI Directionals - Seek Video\nShift - Increase Seek Speed');
+		pauseText('SeekHelp', 'Left/Right UI Directionals - Seek Video\nShift - Increase Seek Speed'));
 	seekHelp.setFormat(Paths.font("arial.ttf"), 18, 0xFF880500, FlxTextAlign.LEFT);
 	add(seekHelp);
 

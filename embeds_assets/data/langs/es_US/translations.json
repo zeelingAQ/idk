@@ -207,6 +207,16 @@
 			"7": "¡No te castigues así, Sayaka! Hiciste tu mejor esfuerzo.",
 			"8": "(De repente, un corazón de manzana cae del cielo, golpeando a Girlfriend en la cabeza.)",
 			"9": "Wow, ¿TRES novatas nuevas? De verdad necesitabas una subida de ego desde la última vez, ¿verdad, Mami?"
+		},
+		"Name": {
+			"girlfriend": "Girlfriend",
+			"sayaka": "Sayaka Miki",
+			"mami": "Mami Tomoe",
+			"madoka": "Madoka Kaname",
+			"kyoko": "Kyoko Sakura",
+			"homura": "Homura Akemi",
+			"nagisa": "Nagisa Momoe",
+			"unknown": "???"
 		}
 	},
 	"Disclaimer": "Este mod contiene lo siguiente:\n\nSpoilers de\nPUELLA MAGI MADOKA MAGICA\n\nLuces Parpadeantes\n\nTemas Oscuros",
@@ -221,7 +231,22 @@
 	},
 	"Gallery": {
 		"Help": "Teclas UI - Mover / Q&E - Zoom",
-		"HelpFull": "Instrucciones:\nAceptar - Inspeccionar\nTeclas UI - Moverse\nQ&E - Zoom"
+		"HelpFull": "Instrucciones:\nAceptar - Inspeccionar\nTeclas UI - Moverse\nQ&E - Zoom",
+		"Catas": {
+			"Girlfriend": "Girlfriend",
+			"Sayaka": "Sayaka",
+			"Mami": "Mami",
+			"Madoka": "Madoka",
+			"Kyoko": "Kyoko",
+			"Homura": "Homura",
+			"Kyubey": "Kyubey",
+			"meguca": "Meguca",
+			"Promo": "Promo",
+			"Fanart": "Fanart",
+			"UI": "UI",
+			"Scrapped": "Descartes"
+		},
+		"By": "Por"
 	},
 	"GameJolt": {
 		"SignIn": {
@@ -262,7 +287,13 @@
 			"Quit": "Salir",
 			"Restart": "Reiniciar",
 			"Resume": "Continuar",
-			"Settings": "Ajustes"
+			"Settings": "Ajustes",
+			"SeekHelp": "Direccionales UI - Buscar video\nShift - Acelerar búsqueda",
+			"Credits": {
+				"Art": "Arte",
+				"Code": "Código",
+				"Chart": "Chart"
+			}
 		},
 		"Score": "Puntaje",
 		"ScoreMultiplier": "Multiplicador",
@@ -366,6 +397,7 @@
 		},
 		"Outdated": "La versión que tienes actualmente está obsoleta.\n¡Por favor descarga la versión más reciente del mod!",
 		"PressStart": "- Presiona Confirmar para Continuar -",
+		"PressStartDesktop": "- Presiona Confirmar para Continuar -",
 		"SelectDiff": "Selecciona una dificultad:",
 		"Settings": "Ajustes",
 		"Story": "Historia"
@@ -469,7 +501,8 @@
 		"Chinese": "Chino"
 	},
 	"Title": {
-		"PressConfirm": "Presiona Confirmar para Continuar"
+		"PressConfirm": "Presiona Confirmar para Continuar",
+		"PressConfirmDesktop": "Presiona Confirmar para Continuar"
 	},
 	"HUD": {
 		"Score": "Puntuación",
@@ -500,6 +533,23 @@
 			"哀しみも 歓びも ぎゅっと抱きしめて": "Abrazaré con fuerza la tristeza y la alegría.",
 			"眩しい思い出 道標にして": "Con recuerdos deslumbrantes como guía",
 			"今日もつたない愛を 歌っている": "Hoy también canto mi torpe amor."
+		}
+	},
+	"Meguca": {
+		"Posts": {
+			"Suffering": "ser Meguca es sufrir...",
+			"No": "No",
+			"no": "no",
+			"no.": "no.",
+			"Meguca": "Meguca",
+			"you must become meguca": "you must become meguca",
+			"pls become meguca": "pls become meguca",
+			"u must to becom Meguca": "u must to becom Meguca",
+			"u hav to becom Meguca": "u hav to becom Meguca",
+			"you hav to b Meguca": "you hav to b Meguca",
+			"i sayed no": "i sayed no",
+			"being Meguca is suffering...": "being Meguca is suffering...",
+			"i is Meguca too!": "i is Meguca too!"
 		}
 	}
 }

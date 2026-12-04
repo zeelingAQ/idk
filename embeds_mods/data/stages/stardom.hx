@@ -46,6 +46,32 @@ function update(elapsed:Float)
 	purity = 1;
 }
 
+
+// 歌词查词：key 一律用拼接构造。
+// 注意 Haxe 的单引号字符串不会插值，"Lyrics/Stardom/${jpLine}" 会被当作字面量 key，
+// 屏幕上就会出现 Lyrics/Stardom/${jpLine} 这种鬼东西。
+function lookupLyric(jpLine:String, enLine:String):String
+{
+	var tries:Array<String> = [];
+	if (jpLine != null)
+	{
+		tries.push('Lyrics/Stardom/' + jpLine);
+		tries.push('Lyrics/Stardom/' + StringTools.trim(jpLine));
+	}
+	if (enLine != null && enLine != '')
+		tries.push('Lyrics/Stardom/' + enLine);
+
+	for (key in tries)
+	{
+		if (key == 'Lyrics/Stardom/')
+			continue;
+		var v:String = i18n.tr(key);
+		if (v != null && v != '' && v != key)
+			return v;
+	}
+	return null;
+}
+
 function onEvent(e)
 {
 	var params:Array = e.event.params;
@@ -63,13 +89,11 @@ function onEvent(e)
 					lyricText.text = jpLine;
 				else
 				{
-					var line:String = i18n.tr("Lyrics/Stardom/${jpLine}");
-					if (line == null || line == '' || line == 'Lyrics/Stardom/${jpLine}')
-						line = enLine;
+					var line:String = lookupLyric(jpLine, enLine);
 
 					if (jpLine == '')
-						lyricText.text = line;
-					else if (line == '')
+						lyricText.text = (line == null ? enLine : line);
+					else if (line == null || line == '')
 						lyricText.text = jpLine;
 					else
 						lyricText.text = line + '\n' + jpLine;

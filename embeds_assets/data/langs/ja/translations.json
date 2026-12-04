@@ -207,6 +207,16 @@
 			"7": "自分を責めないで、さやか！できることはやったよ。",
 			"8": "（突然、りんごの芯が空から落ち、ガールフレンドの頭に当たる。）",
 			"9": "わあ、新人が三人も？前回から自尊心を満たしたかったのね、マミ？"
+		},
+		"Name": {
+			"girlfriend": "Girlfriend",
+			"sayaka": "美樹さやか",
+			"mami": "巴マミ",
+			"madoka": "鹿目まどか",
+			"kyoko": "佐倉杏子",
+			"homura": "暁美ほむら",
+			"nagisa": "百江なぎさ",
+			"unknown": "???"
 		}
 	},
 	"Disclaimer": "このMODには以下の内容が含まれます：\n\n魔法少女まどか☆マギカ\nネタバレ\n\n点滅光\n\nダークな内容",
@@ -221,7 +231,22 @@
 	},
 	"Gallery": {
 		"Help": "UI方向キー - 移動 / Q&E - ズーム",
-		"HelpFull": "操作：\n決定 - 拡大\nUI方向キー - 移動\nQ&E - ズーム"
+		"HelpFull": "操作：\n決定 - 拡大\nUI方向キー - 移動\nQ&E - ズーム",
+		"Catas": {
+			"Girlfriend": "Girlfriend",
+			"Sayaka": "さやか",
+			"Mami": "マミ",
+			"Madoka": "まどか",
+			"Kyoko": "杏子",
+			"Homura": "ほむら",
+			"Kyubey": "キュゥべえ",
+			"meguca": "Meguca",
+			"Promo": "プロモ",
+			"Fanart": "ファンアート",
+			"UI": "UI",
+			"Scrapped": "没案"
+		},
+		"By": "作者"
 	},
 	"GameJolt": {
 		"SignIn": {
@@ -262,7 +287,13 @@
 			"Quit": "終了",
 			"Restart": "リトライ",
 			"Resume": "再開",
-			"Settings": "設定"
+			"Settings": "設定",
+			"SeekHelp": "UI方向キー - 動画シーク\nShift - シーク速度アップ",
+			"Credits": {
+				"Art": "アート",
+				"Code": "コード",
+				"Chart": "譜面"
+			}
 		},
 		"Score": "スコア",
 		"ScoreMultiplier": "スコア倍率",
@@ -366,6 +397,7 @@
 		},
 		"Outdated": "現在のバージョンは最新ではありません。\n最新版のMODをダウンロードしてください！",
 		"PressStart": "- 決定で続行 -",
+		"PressStartDesktop": "- 決定で続行 -",
 		"SelectDiff": "難易度を選択：",
 		"Settings": "設定",
 		"Story": "ストーリー"
@@ -469,7 +501,8 @@
 		"Chinese": "中国語（簡体字）"
 	},
 	"Title": {
-		"PressConfirm": "決定で続行"
+		"PressConfirm": "決定で続行",
+		"PressConfirmDesktop": "決定で続行"
 	},
 	"HUD": {
 		"Score": "スコア",
@@ -500,6 +533,23 @@
 			"哀しみも 歓びも ぎゅっと抱きしめて": "哀しみも 歓びも ぎゅっと抱きしめて",
 			"眩しい思い出 道標にして": "眩しい思い出 道標にして",
 			"今日もつたない愛を 歌っている": "今日もつたない愛を 歌っている"
+		}
+	},
+	"Meguca": {
+		"Posts": {
+			"Suffering": "魔法少女でいるのはつらい……",
+			"No": "いや",
+			"no": "いや",
+			"no.": "いや。",
+			"Meguca": "Meguca",
+			"you must become meguca": "メグカにならなければ",
+			"pls become meguca": "お願い、メグカになって",
+			"u must to becom Meguca": "メグカになるしかない",
+			"u hav to becom Meguca": "メグカにならないと",
+			"you hav to b Meguca": "メグカになるんだ",
+			"i sayed no": "いやだと言った",
+			"being Meguca is suffering...": "メグカでいるのはつらい……",
+			"i is Meguca too!": "私もメグカ！"
 		}
 	}
 }

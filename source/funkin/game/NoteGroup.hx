@@ -18,6 +18,9 @@ class NoteGroup extends FlxTypedGroup<Note> {
 	 **/
 	public var limit:Float = Flags.DEFAULT_NOTE_MS_LIMIT;
 
+	/** 本帧实际被扫描的音符条数，用于自查扫描量是否随时间增长 */
+	public var lastLoopCount:Int = 0;
+
 	/**
 	 * Preallocates the members array with nulls, but if theres anything in the array already it clears it
 	 **/
@@ -51,13 +54,22 @@ class NoteGroup extends FlxTypedGroup<Note> {
 		return __forcedSongPos == null ? Conductor.songPosition : __forcedSongPos;
 
 	public override function update(elapsed:Float) {
+		lastLoopCount = 0;
 		i = length-1;
 		__loopSprite = null;
 		__time = __getSongPos() + limit;
 		while(i >= 0) {
 			__loopSprite = members[i--];
-			if (__loopSprite == null || !__loopSprite.exists || !__loopSprite.active) continue;
+			if (__loopSprite == null) continue;
+			if (!__loopSprite.exists) {
+				// 已经 destroy 却还留在数组里的音符：直接摘出去。
+				// 以前只是 continue，它们会永远占着位置，每帧仍被扫一遍 —— 打歌越久越明显。
+				remove(__loopSprite, true);
+				continue;
+			}
+			if (!__loopSprite.active) continue;
 			if (__loopSprite.strumTime > __time) break;
+			lastLoopCount++;
 			__loopSprite.update(elapsed);
 		}
 	}

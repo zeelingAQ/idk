@@ -5,6 +5,18 @@ import util.GenUtil;
 
 FlxG.sound.load(Paths.sound("meguca_kyubeydies"));
 FlxG.sound.load(Paths.sound("meguca_gfdies"));
+// 过场气泡文字是谱面 "Stage Event / Update Text" 塞进来的（params[1] 上方、params[2] 下方），
+// 不是烤在视频里的，所以可以按语言查词。
+function megaText(key:String, fallback:String):String
+{
+	if (key == null || key == '')
+		return key;
+	var v:String = i18n.tr('Meguca/Posts/' + key);
+	if (v == null || v == '' || v == 'Meguca/Posts/' + key)
+		return fallback;
+	return v;
+}
+
 function create()
 {
 	megucaBG_Color = new FunkinSprite(0, 0);
@@ -19,12 +31,15 @@ function create()
 	megucaBG_Overlay.scrollFactor.set(1.0, 1.0);
 	add(megucaBG_Overlay);
 
-	topPostText = new FlxText(1120, 15, 600, 'being Meguca is suffering...');
+	topPostText = new FlxText(1120, 15, 800, megaText('Suffering', 'being Meguca is suffering...'));
 	topPostText.setFormat(Paths.font("arial.ttf"), 12, 0xFF202938, FlxTextAlign.LEFT);
 	add(topPostText);
 	topPostText.scale.set(3.0, 3.0);
 
-	bottomPostText = new FlxText(-395, 538, 600, 'Meguca');
+	// 原先是 x=-395 宽 600、右对齐、scale 3。中文行比 "Meguca" 长，
+	// 一旦超过 600 就会被 FlxText 在盒子左边界裁掉（比如“纯度”只剩“度”）。
+	// 加宽到 900 并把 x 左移，保持右边缘不动。
+	bottomPostText = new FlxText(-1295, 538, 900, 'Meguca');
 	bottomPostText.setFormat(Paths.font("arial.ttf"), 12, 0xFF202938, FlxTextAlign.RIGHT);
 	add(bottomPostText);
 	bottomPostText.scale.set(3.0, 3.0);
@@ -92,8 +107,8 @@ function onEvent(e)
 				strumLines.members[2].characters[0].visible = false;
 
 			case "Update Text":
-				topPostText.text = params[1];
-				bottomPostText.text = params[2];
+				topPostText.text = megaText(params[1], params[1]);
+				bottomPostText.text = megaText(params[2], params[2]);
 
 			case "Play Sound":
 				FlxG.sound.play(Paths.sound("meguca_kyubeydies"));

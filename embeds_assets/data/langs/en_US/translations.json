@@ -207,6 +207,16 @@
 			"7": "Don’t beat yourself up, Sayaka! You did the best you could.",
 			"8": "(Suddenly, an apple core seemingly falls from the sky, hitting Girlfriend in the head.)",
 			"9": "Wow, THREE new rookies? Really needed an ego boost since last time, right, Mami?"
+		},
+		"Name": {
+			"girlfriend": "Girlfriend",
+			"sayaka": "Sayaka Miki",
+			"mami": "Mami Tomoe",
+			"madoka": "Madoka Kaname",
+			"kyoko": "Kyoko Sakura",
+			"homura": "Homura Akemi",
+			"nagisa": "Nagisa Momoe",
+			"unknown": "???"
 		}
 	},
 	"Disclaimer": "This mod contains the following:\n\nPUELLA MAGI MADOKA MAGICA\nSpoilers\n\nFlashing Lights\n\nDark Themes",
@@ -221,7 +231,22 @@
 	},
 	"Gallery": {
 		"Help": "UI Directionals - Move / Q&E - Zoom",
-		"HelpFull": "Instructions:\nAccept - Inspect\nUI Directionals - Move\nQ&E - Zoom"
+		"HelpFull": "Instructions:\nAccept - Inspect\nUI Directionals - Move\nQ&E - Zoom",
+		"Catas": {
+			"Girlfriend": "Girlfriend",
+			"Sayaka": "Sayaka",
+			"Mami": "Mami",
+			"Madoka": "Madoka",
+			"Kyoko": "Kyoko",
+			"Homura": "Homura",
+			"Kyubey": "Kyubey",
+			"meguca": "Meguca",
+			"Promo": "Promo",
+			"Fanart": "Fanart",
+			"UI": "UI",
+			"Scrapped": "Scrapped"
+		},
+		"By": "By"
 	},
 	"GameJolt": {
 		"SignIn": {
@@ -262,7 +287,13 @@
 			"Quit": "Quit",
 			"Restart": "Restart",
 			"Resume": "Resume",
-			"Settings": "Settings"
+			"Settings": "Settings",
+			"SeekHelp": "Left/Right UI Directionals - Seek Video\nShift - Increase Seek Speed",
+			"Credits": {
+				"Art": "Art",
+				"Code": "Code",
+				"Chart": "Chart"
+			}
 		},
 		"Score": "Score",
 		"ScoreMultiplier": "Score Multiplier",
@@ -366,6 +397,7 @@
 		},
 		"Outdated": "The current version you are running on is outdated.\nPlease download an updated version of the mod!",
 		"PressStart": "- Press Confirm to Continue -",
+		"PressStartDesktop": "- Press Confirm to Continue -",
 		"SelectDiff": "Select your difficulty:",
 		"Settings": "Settings",
 		"Story": "Story"
@@ -469,7 +501,8 @@
 		"Chinese": "Chinese"
 	},
 	"Title": {
-		"PressConfirm": "Press Confirm to Continue"
+		"PressConfirm": "Press Confirm to Continue",
+		"PressConfirmDesktop": "Press Confirm to Continue"
 	},
 	"HUD": {
 		"Score": "Score",
@@ -500,6 +533,23 @@
 			"哀しみも 歓びも ぎゅっと抱きしめて": "I will embrace both sadness and joy tightly.",
 			"眩しい思い出 道標にして": "With dazzling memories as a guidepost",
 			"今日もつたない愛を 歌っている": "Today too, I am singing about my humble love."
+		}
+	},
+	"Meguca": {
+		"Posts": {
+			"Suffering": "being Meguca is suffering...",
+			"No": "No",
+			"no": "no",
+			"no.": "no.",
+			"Meguca": "Meguca",
+			"you must become meguca": "you must become meguca",
+			"pls become meguca": "pls become meguca",
+			"u must to becom Meguca": "u must to becom Meguca",
+			"u hav to becom Meguca": "u hav to becom Meguca",
+			"you hav to b Meguca": "you hav to b Meguca",
+			"i sayed no": "i sayed no",
+			"being Meguca is suffering...": "being Meguca is suffering...",
+			"i is Meguca too!": "i is Meguca too!"
 		}
 	}
 }

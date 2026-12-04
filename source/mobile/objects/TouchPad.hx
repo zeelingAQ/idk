@@ -45,7 +45,7 @@ class TouchPad extends MobileInputManager
 			{
 				Reflect.setField(this, buttonData.button,
 					createButton(buttonData.x, buttonData.y, buttonData.graphic, getColorFromString(buttonData.color),
-						Reflect.getProperty(this, buttonData.button).IDs));
+						Reflect.field(this, buttonData.button).IDs));
 				add(Reflect.field(this, buttonData.button));
 			}
 		}
@@ -59,7 +59,7 @@ class TouchPad extends MobileInputManager
 			{
 				Reflect.setField(this, buttonData.button,
 					createButton(buttonData.x, buttonData.y, buttonData.graphic, getColorFromString(buttonData.color),
-						Reflect.getProperty(this, buttonData.button).IDs));
+						Reflect.field(this, buttonData.button).IDs));
 				add(Reflect.field(this, buttonData.button));
 			}
 		}

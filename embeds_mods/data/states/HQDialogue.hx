@@ -96,6 +96,27 @@ var currentEntry:Int = 0;
 var overlay:FlxSprite;
 
 FlxG.sound.load(Paths.sound("game/dialogue/next"));
+// 对话正文查词：key 用拼接构造。
+// 原来写成 'Dialogue/${translatedName}/${...}'，单引号不插值，整串被当成字面量 key，
+// 查不到就原样留下英文，看起来就是“过场没翻译”。
+function dialogueLine(song:String, line:String):String
+{
+	var key:String = 'Dialogue/' + song + '/' + line;
+	var v:String = i18n.tr(key);
+	if (v == null || v == '' || v == key)
+		return line;
+	return v;
+}
+
+// 名字条也要跟着语言走：缺译/没装语言包时回退英文。
+function speakerName(key:String, fallback:String):String
+{
+	var v:String = i18n.tr('Dialogue/Name/' + key);
+	if (v == null || v == '' || v == 'Dialogue/Name/' + key)
+		return fallback;
+	return v;
+}
+
 function create()
 {
 	camera = dialogueCam = new FlxCamera();
@@ -129,7 +150,7 @@ function create()
 		var messageData = {
 			name: dialogueJson.dialogue[i].name,
 			expression: dialogueJson.dialogue[i].expression,
-			text: i18n.tr('Dialogue/${translatedName}/${dialogueJson.dialogue[i].dialogue}'),
+			text: dialogueLine(translatedName, dialogueJson.dialogue[i].dialogue),
 			action: dialogueJson.dialogue[i].action,
 			params: dialogueJson.dialogue[i].params
 		}
@@ -896,42 +917,42 @@ function updateSpeakerText(newSpeaker:String)
 	switch (newSpeaker)
 	{
 		case 'girlfriend':
-			speakerText.text = 'Girlfriend';
+			speakerText.text = speakerName('girlfriend', 'Girlfriend');
 			speakerText.borderColor = 0xFFD00D2B;
 			speakerTextBackdrop.color = 0xFF98144F;
 
 		case 'sayaka':
-			speakerText.text = 'Sayaka Miki';
+			speakerText.text = speakerName('sayaka', 'Sayaka Miki');
 			speakerText.borderColor = 0xFF72AEDA;
 			speakerTextBackdrop.color = 0xFF465FB0;
 
 		case 'mami':
-			speakerText.text = 'Mami Tomoe';
+			speakerText.text = speakerName('mami', 'Mami Tomoe');
 			speakerText.borderColor = 0xFFFFEC76;
 			speakerTextBackdrop.color = 0xFFC49544;
 
 		case 'madoka':
-			speakerText.text = 'Madoka Kaname';
+			speakerText.text = speakerName('madoka', 'Madoka Kaname');
 			speakerText.borderColor = 0xFFFBA8BC;
 			speakerTextBackdrop.color = 0xFFA14E8C;
 
 		case 'kyoko':
-			speakerText.text = 'Kyoko Sakura';
+			speakerText.text = speakerName('kyoko', 'Kyoko Sakura');
 			speakerText.borderColor = 0xFFA83658;
 			speakerTextBackdrop.color = 0xFF75102E;
 
 		case 'homura':
-			speakerText.text = 'Homura Akemi';
+			speakerText.text = speakerName('homura', 'Homura Akemi');
 			speakerText.borderColor = 0xFF3A3A3A;
 			speakerTextBackdrop.color = 0xFF262626;
 
 		case 'nagisa':
-			speakerText.text = 'Nagisa Momoe';
+			speakerText.text = speakerName('nagisa', 'Nagisa Momoe');
 			speakerText.borderColor = 0xFFFFA6AC;
 			speakerTextBackdrop.color = 0xFFE05B70;
 
 		case 'unknown':
-			speakerText.text = '???';
+			speakerText.text = speakerName('unknown', '???');
 			speakerText.borderColor = 0xFF0D090D;
 			speakerTextBackdrop.color = 0xFF0D090D;
 	}
