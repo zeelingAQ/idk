@@ -413,6 +413,7 @@
 			"DownscrollPreference": "Note Scroll Option",
 			"FirstTimeSetup": "Setup Settings?",
 			"KeepFlashingLights": "Keep Flashing Lights?",
+			"MiddlescrollPreference": "Middlescroll",
 			"Language": "Select Language",
 			"QuitGauntlet": "Quit Gauntlet Mode?",
 			"RestartSongGauntlet": "Restart Song?",
@@ -426,11 +427,14 @@
 			"SyncGameJolt": "Sync Achievements?"
 		},
 		"KeepFlashingLights": "Some scenes has flashing lights, which may be uncomfortable for people with epilepsy.\nKEEP the flashing lights?",
+		"MiddlescrollPreference": "Move the arrows to the middle of the screen?",
 		"Language": "Select your language. ／ 言語を選択してください。\n请选择你的语言。 ／ Elige tu idioma.",
 		"Options": {
 			"Downscroll": "Downscroll",
 			"No": "No",
 			"Upscroll": "Upscroll",
+			"Sides": "Sides",
+			"Middle": "Middle",
 			"Yes": "Yes"
 		},
 		"QuitGauntlet": "Quit Gauntlet Mode?\nYour progress will not be saved.",

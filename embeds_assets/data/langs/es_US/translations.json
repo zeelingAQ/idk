@@ -413,6 +413,7 @@
 			"DownscrollPreference": "Opción de Scroll",
 			"FirstTimeSetup": "¿Configurar Ajustes?",
 			"KeepFlashingLights": "¿Mantener Luces Parpadeantes?",
+			"MiddlescrollPreference": "Flechas al centro",
 			"Language": "Selecciona Idioma",
 			"QuitGauntlet": "¿Salir del Modo Desafío?",
 			"RestartSongGauntlet": "¿Reiniciar Canción?",
@@ -426,11 +427,14 @@
 			"SyncGameJolt": "¿Sincronizar Logros?"
 		},
 		"KeepFlashingLights": "Algunas escenas contienen luces parpadeantes, lo que puede ser incómodo para personas con epilepsia.\n¿MANTENER las luecs parpadeantes?",
+		"MiddlescrollPreference": "¿Mover las flechas al centro de la pantalla?",
 		"Language": "Select your language. ／ 言語を選択してください。\n请选择你的语言。 ／ Elige tu idioma.",
 		"Options": {
 			"Downscroll": "Scroll Hacia Abajo",
 			"No": "No",
 			"Upscroll": "Scroll Hacia Arriba",
+			"Sides": "Lados",
+			"Middle": "Centro",
 			"Yes": "Si"
 		},
 		"QuitGauntlet": "¿Salir del Modo Desafío?\nTu progreso no se guardará.",

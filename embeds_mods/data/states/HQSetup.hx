@@ -161,8 +161,7 @@ function progressSetup()
 				messageWindow = new MessageWindowUI(messageData);
 				add(messageWindow);
 
-			#if desktop
-			case 3:
+			/* case 3:
 				var messageData = {
 					nameKey: 'SetControlScheme',
 					mainTextKey: 'SetControlScheme',
@@ -188,14 +187,9 @@ function progressSetup()
 					backAction: () -> {}
 				}
 				messageWindow = new MessageWindowUI(messageData);
-				add(messageWindow);
-			#else
-			case 3:
-				// 手机版没有实体按键，"设置按键方案"这一步直接跳过，编号保持不变
-				progressSetup();
-			#end
+				add(messageWindow); */
 
-			case 4:
+			case 3:
 				var messageData = {
 					nameKey: 'DownscrollPreference',
 					mainTextKey: 'DownscrollPreference',
@@ -223,26 +217,22 @@ function progressSetup()
 				}
 				messageWindow = new MessageWindowUI(messageData);
 				add(messageWindow);
-			case 5:
+			case 4:
 				var messageData = {
-					nameKey: 'Shaders',
-					mainTextKey: 'Shaders',
-					leftTextKey: 'No',
-					rightTextKey: 'Yes',
-					icon: 'info',
+					nameKey: 'MiddlescrollPreference',
+					mainTextKey: 'MiddlescrollPreference',
+					leftTextKey: 'Sides',
+					rightTextKey: 'Middle',
+					icon: 'warning',
 					type: 'twochoice',
 					leftAction: () ->
 					{
-						// No = 保留着色器：跟原版一样的辉光/模糊
-						Options.gameplayShaders = true;
-						Options.save();
+						Options.middleScroll = false;
 						progressSetup();
 					},
 					rightAction: () ->
 					{
-						// Yes = 关闭着色器：去掉 bloom/blur/adjustColor，抗锯齿与其它不变
-						Options.gameplayShaders = false;
-						Options.save();
+						Options.middleScroll = true;
 						progressSetup();
 					},
 					completedAction: () ->
@@ -255,7 +245,7 @@ function progressSetup()
 				}
 				messageWindow = new MessageWindowUI(messageData);
 				add(messageWindow);
-			case 6:
+			case 5:
 				FlxG.save.data.firstTimeSetupDone = true;
 				FlxG.save.flush();
 				FlxG.switchState(new ModState("HQIntro"));

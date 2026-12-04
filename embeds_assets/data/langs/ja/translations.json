@@ -413,6 +413,7 @@
 			"DownscrollPreference": "ノーツの向き",
 			"FirstTimeSetup": "初期設定",
 			"KeepFlashingLights": "点滅光を残す？",
+			"MiddlescrollPreference": "中央そろえ",
 			"Language": "言語を選択",
 			"QuitGauntlet": "チャレンジを中断？",
 			"RestartSongGauntlet": "曲をやり直す？",
@@ -426,11 +427,14 @@
 			"SyncGameJolt": "実績を同期？"
 		},
 		"KeepFlashingLights": "一部のシーンには点滅光があり、光過敏の方には負担になる場合があります。\n点滅光をそのままにしますか？",
+		"MiddlescrollPreference": "矢印を画面の中央に置きますか？",
 		"Language": "Select your language. ／ 言語を選択してください。\n请选择你的语言。 ／ Elige tu idioma.",
 		"Options": {
 			"Downscroll": "下スクロール",
 			"No": "いいえ",
 			"Upscroll": "上スクロール",
+			"Sides": "左右",
+			"Middle": "中央",
 			"Yes": "はい"
 		},
 		"QuitGauntlet": "チャレンジモードを中断しますか？\n進行状況は保存されません。",

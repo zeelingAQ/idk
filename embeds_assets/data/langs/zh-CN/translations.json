@@ -413,6 +413,7 @@
 			"DownscrollPreference": "音符滚动方向",
 			"FirstTimeSetup": "设置选项？",
 			"KeepFlashingLights": "保留闪烁灯光？",
+			"MiddlescrollPreference": "居中箭头",
 			"Language": "选择语言",
 			"QuitGauntlet": "退出挑战模式？",
 			"RestartSongGauntlet": "重新开始本曲？",
@@ -426,11 +427,14 @@
 			"SyncGameJolt": "同步成就？"
 		},
 		"KeepFlashingLights": "某些场景包含闪烁灯光，可能会让癫痫患者感到不适。\n是否保留闪烁灯光？",
+		"MiddlescrollPreference": "要把箭头放到屏幕中间吗？",
 		"Language": "Select your language. ／ 言語を選択してください。\n请选择你的语言。 ／ Elige tu idioma.",
 		"Options": {
 			"Downscroll": "向下滚动",
 			"No": "否",
 			"Upscroll": "向上滚动",
+			"Sides": "两侧",
+			"Middle": "居中",
 			"Yes": "是"
 		},
 		"QuitGauntlet": "退出挑战模式？\n你的进度不会被保存。",

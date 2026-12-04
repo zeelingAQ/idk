@@ -190,13 +190,6 @@ class TypedTouchButton<T:FlxSprite> extends FlxSprite implements IFlxInput
 	 */
 	var input:FlxInput<Int>;
 
-	// 一次按下只让第一个读到的人拿到 justPressed。
-	// 原因：TouchButton 的 input 状态和外部判定（Controls.NOTE_x_P / 菜单上下键）
-	// 不在同一个 update 顺序里，同一个 JUST_PRESSED 会被读到两次 ——
-	// 打歌时表现为一下点两个音符、菜单里上下跳两格。
-	var justPressedEdge:Bool = false;
-	var justPressedEdgeAge:Int = 0;
-
 	/**
 	 * The input currently pressing this button, if none, it's `null`. Needed to check for its release.
 	 */
@@ -282,6 +275,12 @@ class TypedTouchButton<T:FlxSprite> extends FlxSprite implements IFlxInput
 	{
 		super.update(elapsed);
 
+		// 先把输入状态推进一帧，再检测按压。
+		// 原来的顺序是先 updateButton()（可能 input.press()）再 input.update()，
+		// 同一帧内就把 JUST_PRESSED 推成 PRESSED，PlayState 下一帧读 justPressed 时已经是 false，
+		// 打歌时偶发漏拍就是这个原因。
+		input.update();
+
 		if (visible)
 		{
 			// Update the button, but only if at least either touches are enabled
@@ -294,20 +293,6 @@ class TypedTouchButton<T:FlxSprite> extends FlxSprite implements IFlxInput
 			{
 				updateStatusAnimation();
 				lastStatus = status;
-			}
-		}
-
-		input.update();
-
-		// 只保留两帧的寿命：正常情况当帧就会被判定消费掉；
-		// 如果两帧都没人读（暂停、切场景），直接丢弃，避免回来时凭空触发一次
-		if (justPressedEdge)
-		{
-			justPressedEdgeAge++;
-			if (justPressedEdgeAge >= 2)
-			{
-				justPressedEdge = false;
-				justPressedEdgeAge = 0;
 			}
 		}
 	}
@@ -368,14 +353,12 @@ class TypedTouchButton<T:FlxSprite> extends FlxSprite implements IFlxInput
 			if (checkInput(FlxG.mouse, button, button.justPressedPosition, camera))
 				overlap = true;
 			#else
-			for (touch in FlxG.touches.list) {
+			touchLoop: for (touch in FlxG.touches.list) {
 				final worldPos:FlxPoint = touch.getWorldPosition(camera, _point);
 
 				for (zone in deadZones) {
-					if (zone != null) {
-						if (zone.overlapsPoint(worldPos, true, camera))
-							return false;
-					}
+					if (zone != null && zone.overlapsPoint(worldPos, true, camera))
+						continue touchLoop;
 				}
 
 				if (checkInput(touch, touch, touch.justPressedPosition, camera))
@@ -477,8 +460,6 @@ class TypedTouchButton<T:FlxSprite> extends FlxSprite implements IFlxInput
 	{
 		status = TouchButton.PRESSED;
 		input.press();
-		justPressedEdge = true;
-		justPressedEdgeAge = 0;
 		onDown.fire(); // Order matters here, because onDown.fire() could cause a state change and destroy this object.
 	}
 
@@ -643,15 +624,7 @@ class TypedTouchButton<T:FlxSprite> extends FlxSprite implements IFlxInput
 		return input.pressed;
 
 	inline function get_justPressed():Bool
-	{
-		if (justPressedEdge)
-		{
-			justPressedEdge = false;
-			justPressedEdgeAge = 0;
-			return true;
-		}
-		return false;
-	}
+		return input.justPressed;
 }
 
 /** 
