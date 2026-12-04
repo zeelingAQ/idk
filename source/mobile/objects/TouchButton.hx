@@ -275,12 +275,6 @@ class TypedTouchButton<T:FlxSprite> extends FlxSprite implements IFlxInput
 	{
 		super.update(elapsed);
 
-		// 先把输入状态推进一帧，再检测按压。
-		// 原来的顺序是先 updateButton()（可能 input.press()）再 input.update()，
-		// 同一帧内就把 JUST_PRESSED 推成 PRESSED，PlayState 下一帧读 justPressed 时已经是 false，
-		// 打歌时偶发漏拍就是这个原因。
-		input.update();
-
 		if (visible)
 		{
 			// Update the button, but only if at least either touches are enabled
@@ -295,6 +289,8 @@ class TypedTouchButton<T:FlxSprite> extends FlxSprite implements IFlxInput
 				lastStatus = status;
 			}
 		}
+
+		input.update();
 	}
 
 	function updateStatusAnimation():Void
