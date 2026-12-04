@@ -8,8 +8,7 @@ import flixel.addons.display.FlxBackdrop;
 import openfl.display.BlendMode;
 import util.GenUtil;
 import funkin.backend.utils.DiscordUtil;
-// [PC-FIX] 桌面构建里 TouchUtil 被 #if TOUCH_CONTROLS 编译掉，import 会失败导致整脚本不加载
-// import mobile.funkin.backend.utils.TouchUtil;
+import mobile.funkin.backend.utils.TouchUtil;
 
 var start1Sound:FlxSound;
 var start2Sound:FlxSound;
@@ -22,7 +21,6 @@ var zoomTween:FlxTween;
 var whiteOverlay:FlxSprite;
 var canContinue:Bool = false;
 var transitioning:Bool = false;
-var titleShown:Bool = false;
 
 function create()
 {
@@ -55,7 +53,7 @@ function create()
 	pressStartBG.y = 900;
 	pressStartBG.velocity.set(25, 0);
 
-	pressStartPixelsTxt = new FlxText(0, 0, 0, i18n.tr('Title/PressConfirm'));
+	pressStartPixelsTxt = new FlxText(0, 0, 0, pressConfirmText());
 	pressStartPixelsTxt.setFormat(Paths.font("shingo.otf"), 32, FlxColor.BLACK, FlxTextAlign.CENTER);
 	pressStartPixelsTxt.drawFrame(true);
 
@@ -65,7 +63,7 @@ function create()
 	pressStartBGTxt.velocity.set(25, 0);
 	pressStartBGTxt.alpha = 0.5;
 
-	pressStartTxt = new FlxText(0, 908, 0, '- ' + i18n.tr('Title/PressConfirm') + ' -');
+	pressStartTxt = new FlxText(0, 908, 0, '- ' + pressConfirmText() + ' -');
 	pressStartTxt.setFormat(Paths.font("shingo.otf"), 42, FlxColor.WHITE, FlxTextAlign.CENTER, FlxTextBorderStyle.OUTLINE, 0x88000000);
 	pressStartTxt.borderSize = 2.5;
 	add(pressStartTxt);
@@ -96,16 +94,6 @@ function create()
 
 	FlxG.camera.zoom = 1.0;
 
-	// [PC-FIX] 兜底：若 start1Sound 的 onComplete 没回调（音频加载/播放失败），4 秒后强制出标题
-	new FlxTimer().start(4.0, function(tmr:FlxTimer)
-	{
-		if (!titleShown)
-		{
-			trace('[HQTitle] fallback showTitle - audio onComplete did not fire');
-			showTitle();
-		}
-	});
-
 	new FlxTimer().start(1.0, function(tmr:FlxTimer)
 	{
 		if (start1Sound == null)
@@ -117,7 +105,7 @@ function create()
 
 function update(elapsed:Float)
 {
-	if (canContinue && !transitioning && controls.ACCEPT)
+	if (canContinue && !transitioning && (controls.ACCEPT || TouchUtil.justPressed))
 	{
 		transitioning = true;
 		GenUtil.playUISound('confirm');
@@ -187,7 +175,6 @@ function startIntro()
 
 function showTitle()
 {
-	titleShown = true;
 	hqSpr.visible = true;
 	bg_Logo.visible = true;
 	FlxG.camera.angle = 0;
@@ -218,4 +205,24 @@ function showTitle()
 	});
 
 	FlxTween.tween(pressStartTxt, {alpha: 1.0}, 0.75, {ease: FlxEase.quadOut, startDelay: 1.5});
+}
+
+
+// 标题界面“按……继续”的文案：手机和电脑分开取词。
+// 手机上点屏幕，电脑上是按确认键；原版电脑版英文就是 Press Confirm to Continue。
+function pressConfirmText():String
+{
+	#if TOUCH_CONTROLS
+	return titleText('Title/PressConfirm', '点击屏幕进入');
+	#else
+	return titleText('Title/PressConfirmDesktop', 'Press Confirm to Continue');
+	#end
+}
+
+function titleText(key:String, fallback:String):String
+{
+	var txt:String = i18n.tr(key);
+	if (txt == null || txt == '' || txt == key)
+		return fallback;
+	return txt;
 }

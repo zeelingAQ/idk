@@ -1,4 +1,5 @@
 import util.GenUtil;
+import util.TextWrap;
 import flixel.addons.display.FlxBackdrop;
 import flixel.math.FlxRect;
 import flixel.text.FlxText.FlxTextBorderStyle;
@@ -8,7 +9,71 @@ import funkin.options.OptionsMenu;
 import openfl.display.BlendMode;
 import haxe.Json;
 import sys.io.File;
+import sys.FileSystem;
 import ui.LogEntryUI;
+import openfl.utils.Assets as OpenFlAssets;
+
+// 机制教学视频按语言取不同文件；找不到就回退英文原版
+// 注意：不要只信 FileSystem.exists —— 打包成 EXE/APK 后 assets 可能被镶进资源库，
+// 磁盘上没有实体文件，这时要用 OpenFL 的资源表判断。
+function videoFileExists(path:String):Bool
+{
+	#if sys
+	if (FileSystem.exists(path))
+		return true;
+	#end
+	if (OpenFlAssets.exists(path))
+		return true;
+	return false;
+}
+
+function mechVideoSuffix():String
+{
+	var lang:String = Options.language;
+	if (lang == 'zh-CN' || lang == 'zh_CN' || lang == 'zh-Hans' || lang == 'zh-Hant' || lang == 'zh')
+		return '_zh';
+	if (lang == 'ja' || lang == 'ja_JP' || lang == 'jp')
+		return '_ja';
+	return '';
+}
+
+function mechVideoPath(base:String, forceBase:Bool = false):String
+{
+	if (forceBase)
+		return Paths.video(base);
+
+	var suffix:String = mechVideoSuffix();
+	if (suffix == '')
+		return Paths.video(base);
+
+	var localized:String = Paths.video(base + suffix);
+	if (videoFileExists(localized))
+		return localized;
+
+	return Paths.video(base);
+}
+
+// 本地化视频加载失败的兜底：0.5 秒内没拿到视频格式就换回英文原版
+var mechVideoReady:Bool = false;
+var mechVideoFallbackDone:Bool = false;
+
+function loadMechVideo(base:String):Void
+{
+	mechVideoReady = false;
+	mechVideoFallbackDone = false;
+
+	mechVideo.load(mechVideoPath(base));
+
+	FlxTimer.wait(0.5, function(_):Void
+	{
+		if (!mechVideoReady && !mechVideoFallbackDone)
+		{
+			mechVideoFallbackDone = true;
+			trace('[HQDialogue] 本地化视频没打开，回退英文原版: ' + base);
+			mechVideo.load(mechVideoPath(base, true));
+		}
+	});
+}
 
 // i wanna rewrite this entire thing but i dont wanna delay the mod anymore :/
 
@@ -31,6 +96,27 @@ var currentEntry:Int = 0;
 var overlay:FlxSprite;
 
 FlxG.sound.load(Paths.sound("game/dialogue/next"));
+// 对话正文查词：key 用拼接构造。
+// 原来写成 'Dialogue/${translatedName}/${...}'，单引号不插值，整串被当成字面量 key，
+// 查不到就原样留下英文，看起来就是“过场没翻译”。
+function dialogueLine(song:String, line:String):String
+{
+	var key:String = 'Dialogue/' + song + '/' + line;
+	var v:String = i18n.tr(key);
+	if (v == null || v == '' || v == key)
+		return line;
+	return v;
+}
+
+// 名字条也要跟着语言走：缺译/没装语言包时回退英文。
+function speakerName(key:String, fallback:String):String
+{
+	var v:String = i18n.tr('Dialogue/Name/' + key);
+	if (v == null || v == '' || v == 'Dialogue/Name/' + key)
+		return fallback;
+	return v;
+}
+
 function create()
 {
 	camera = dialogueCam = new FlxCamera();
@@ -64,7 +150,7 @@ function create()
 		var messageData = {
 			name: dialogueJson.dialogue[i].name,
 			expression: dialogueJson.dialogue[i].expression,
-			text: i18n.tr('Dialogue/${translatedName}/${dialogueJson.dialogue[i].dialogue}'),
+			text: dialogueLine(translatedName, dialogueJson.dialogue[i].dialogue),
 			action: dialogueJson.dialogue[i].action,
 			params: dialogueJson.dialogue[i].params
 		}
@@ -87,6 +173,7 @@ function create()
 			mechVideo.antialiasing = true;
 			mechVideo.bitmap.onFormatSetup.add(function():Void
 			{
+				mechVideoReady = true;
 				if (mechVideo.bitmap != null && mechVideo.bitmap.bitmapData != null)
 				{
 					final scale:Float = Math.min((FlxG.width / mechVideo.bitmap.bitmapData.width) * 1.0,
@@ -97,7 +184,7 @@ function create()
 					mechVideo.screenCenter();
 				}
 			});
-			mechVideo.load(Paths.video("kyoko_mech"));
+			loadMechVideo("kyoko_mech");
 			mechVideo.bitmap.onEndReached.add(() ->
 			{
 				mechVideo.stop();
@@ -118,6 +205,7 @@ function create()
 			mechVideo.antialiasing = true;
 			mechVideo.bitmap.onFormatSetup.add(function():Void
 			{
+				mechVideoReady = true;
 				if (mechVideo.bitmap != null && mechVideo.bitmap.bitmapData != null)
 				{
 					final scale:Float = Math.min((FlxG.width / mechVideo.bitmap.bitmapData.width) * 1.0,
@@ -128,7 +216,7 @@ function create()
 					mechVideo.screenCenter();
 				}
 			});
-			mechVideo.load(Paths.video("homura_mechscreen"));
+			loadMechVideo("homura_mechscreen");
 			mechVideo.bitmap.onEndReached.add(() ->
 			{
 				mechVideo.stop();
@@ -668,7 +756,11 @@ function progressDialogue()
 			if (pushPortrait && curDialogue.name != 'girlfriend' && curDialogue.name != '')
 				adjustPortrait('add', curDialogue.name, null);
 
-			dialogueText.resetText(curDialogue.text);
+			// 中日文按标点断行，避免标点被挤到下一行、末行只剩一两个字；英文/西语保持官方原样
+			var txt:String = curDialogue.text;
+			if (Options.language == 'zh-CN' || Options.language == 'ja')
+				txt = TextWrap.wrap(txt, dialogueText, dialogueText.width);
+			dialogueText.resetText(txt);
 			dialogueText.start(0.015);
 			updateSpeakerText(curDialogue.name);
 			adjustPortrait('light', curDialogue.name, null);
@@ -825,42 +917,42 @@ function updateSpeakerText(newSpeaker:String)
 	switch (newSpeaker)
 	{
 		case 'girlfriend':
-			speakerText.text = 'Girlfriend';
+			speakerText.text = speakerName('girlfriend', 'Girlfriend');
 			speakerText.borderColor = 0xFFD00D2B;
 			speakerTextBackdrop.color = 0xFF98144F;
 
 		case 'sayaka':
-			speakerText.text = 'Sayaka Miki';
+			speakerText.text = speakerName('sayaka', 'Sayaka Miki');
 			speakerText.borderColor = 0xFF72AEDA;
 			speakerTextBackdrop.color = 0xFF465FB0;
 
 		case 'mami':
-			speakerText.text = 'Mami Tomoe';
+			speakerText.text = speakerName('mami', 'Mami Tomoe');
 			speakerText.borderColor = 0xFFFFEC76;
 			speakerTextBackdrop.color = 0xFFC49544;
 
 		case 'madoka':
-			speakerText.text = 'Madoka Kaname';
+			speakerText.text = speakerName('madoka', 'Madoka Kaname');
 			speakerText.borderColor = 0xFFFBA8BC;
 			speakerTextBackdrop.color = 0xFFA14E8C;
 
 		case 'kyoko':
-			speakerText.text = 'Kyoko Sakura';
+			speakerText.text = speakerName('kyoko', 'Kyoko Sakura');
 			speakerText.borderColor = 0xFFA83658;
 			speakerTextBackdrop.color = 0xFF75102E;
 
 		case 'homura':
-			speakerText.text = 'Homura Akemi';
+			speakerText.text = speakerName('homura', 'Homura Akemi');
 			speakerText.borderColor = 0xFF3A3A3A;
 			speakerTextBackdrop.color = 0xFF262626;
 
 		case 'nagisa':
-			speakerText.text = 'Nagisa Momoe';
+			speakerText.text = speakerName('nagisa', 'Nagisa Momoe');
 			speakerText.borderColor = 0xFFFFA6AC;
 			speakerTextBackdrop.color = 0xFFE05B70;
 
 		case 'unknown':
-			speakerText.text = '???';
+			speakerText.text = speakerName('unknown', '???');
 			speakerText.borderColor = 0xFF0D090D;
 			speakerTextBackdrop.color = 0xFF0D090D;
 	}

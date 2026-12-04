@@ -5,6 +5,18 @@ import util.GenUtil;
 
 FlxG.sound.load(Paths.sound("meguca_kyubeydies"));
 FlxG.sound.load(Paths.sound("meguca_gfdies"));
+// 过场气泡文字是谱面 "Stage Event / Update Text" 塞进来的（params[1] 上方、params[2] 下方），
+// 不是烤在视频里的，所以可以按语言查词。
+function megaText(key:String, fallback:String):String
+{
+	if (key == null || key == '')
+		return key;
+	var v:String = i18n.tr('Meguca/Posts/' + key);
+	if (v == null || v == '' || v == 'Meguca/Posts/' + key)
+		return fallback;
+	return v;
+}
+
 function create()
 {
 	megucaBG_Color = new FunkinSprite(0, 0);
@@ -19,12 +31,15 @@ function create()
 	megucaBG_Overlay.scrollFactor.set(1.0, 1.0);
 	add(megucaBG_Overlay);
 
-	topPostText = new FlxText(1120, 15, 600, 'being Meguca is suffering...');
+	topPostText = new FlxText(1120, 15, 800, megaText('Suffering', 'being Meguca is suffering...'));
 	topPostText.setFormat(Paths.font("arial.ttf"), 12, 0xFF202938, FlxTextAlign.LEFT);
 	add(topPostText);
 	topPostText.scale.set(3.0, 3.0);
 
-	bottomPostText = new FlxText(-395, 538, 600, 'Meguca');
+	// 原先是 x=-395 宽 600、右对齐、scale 3。中文行比 "Meguca" 长，
+	// 一旦超过 600 就会被 FlxText 在盒子左边界裁掉（比如“纯度”只剩“度”）。
+	// 加宽到 900 并把 x 左移，保持右边缘不动。
+	bottomPostText = new FlxText(-1295, 538, 900, 'Meguca');
 	bottomPostText.setFormat(Paths.font("arial.ttf"), 12, 0xFF202938, FlxTextAlign.RIGHT);
 	add(bottomPostText);
 	bottomPostText.scale.set(3.0, 3.0);
@@ -66,6 +81,18 @@ var totalElapsed:Float = 0.0;
 function update(elapsed:Float)
 {
 	totalElapsed += elapsed;
+
+	// 原来每次命中都会 new FlxTimer + 立刻重排一整段 3 倍缩放的长文本，按键多时就是一顿一顿的
+	if (postTextDirty)
+	{
+		postTextCooldown -= elapsed;
+		if (postTextCooldown <= 0.0)
+		{
+			postTextDirty = false;
+			postTextCooldown = 0.05;
+			refreshPostText();
+		}
+	}
 }
 
 function onEvent(e)
@@ -80,8 +107,8 @@ function onEvent(e)
 				strumLines.members[2].characters[0].visible = false;
 
 			case "Update Text":
-				topPostText.text = params[1];
-				bottomPostText.text = params[2];
+				topPostText.text = megaText(params[1], params[1]);
+				bottomPostText.text = megaText(params[2], params[2]);
 
 			case "Play Sound":
 				FlxG.sound.play(Paths.sound("meguca_kyubeydies"));
@@ -144,11 +171,38 @@ function updateGFText()
 			fcRank = 'Clear';
 	}
 
-	new FlxTimer().start(0.0001, function(tmr:FlxTimer)
+	pendingFCRank = fcRank;
+	postTextDirty = true;
+	postTextCooldown = 0.0;
+}
+
+var pendingFCRank:String = 'N/A';
+var postTextDirty:Bool = false;
+var postTextCooldown:Float = 0.0;
+var postTextLast:String = '';
+
+function refreshPostText()
+{
+	if (bottomPostText == null || pendingFCRank == null)
+		return;
+
+	var str:String = i18n.tr("HUD/MegucaToo") + '\n'
+		+ i18n.tr("HUD/Purity") + ': ${FlxMath.roundDecimal(purity * 100, 0)}%\n'
+		+ i18n.tr("HUD/Score") + ': ${songScore}\n'
+		+ i18n.tr("HUD/TargetScore") + ': ${targetScore}\n'
+		+ i18n.tr("HUD/Multiplier") + ': ${GenUtil.padMultiplier(comboMulti)}\n'
+		+ i18n.tr("HUD/Breaks") + ': ${misses}\n'
+		+ i18n.tr("HUD/Accuracy") + ': ${FlxMath.roundDecimal(accuracy * 100, 2)}% [${curRating.rating}]\n'
+		+ i18n.tr("HUD/FCRank") + ': ${pendingFCRank}';
+
+	if (str != postTextLast)
 	{
-		bottomPostText.text = 'i is Meguca too!\nPurity: ${FlxMath.roundDecimal(purity * 100, 0)}%\nScore: ${songScore}\nTarget Score: ${targetScore}\nMultiplier: ${GenUtil.padMultiplier(comboMulti)}\nBreaks: ${misses}\nAccuracy: ${FlxMath.roundDecimal(accuracy * 100, 2)}% [${curRating.rating}]\nFC Rank: ${fcRank}';
+		postTextLast = str;
+		bottomPostText.text = str;
+	}
+
+	if (bottomPostText.y != 636)
 		bottomPostText.y = 636;
-	});
 }
 
 function onGamePause(e)

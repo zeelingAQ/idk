@@ -525,6 +525,10 @@ function update(elapsed:Float)
 						if (option.selected && option.data.type == 'float')
 							option.selection((controls.LEFT ? -0.1 : 0.1));
 					}
+
+					// 原来这里不重置 holdTime，超过 0.5 秒后每帧都会调一次 selection（数值瞬间冲到上限）
+					// 改成按住后约 60ms 走一格
+					holdTime = 0.44;
 				}
 			}
 			else
@@ -692,22 +696,47 @@ function confirmSelection()
 								signedIntoGJ = false;
 							}
 
-							Options.__save.erase();
-							Options.__save.flush();
-							FlxG.save.flush();
+							// 清档：每一步单独兜住。关键点——FlxG.save.flush() 必须无条件执行。
+							// 原来三步写在同一个 try 里，erase() 一旦抛错，后面的 flush 就被同一个 catch 跳过，
+							// 上面的 firstTimeSetupDone/seeIntro 只改了内存、没有落盘；这时再手动关进程，
+							// 重启后就跟没清过一样（初次设置不重来、开场语音照旧）。
+							try { Options.__save.erase(); } catch (e:Any) trace('DestroySaveData options erase: $e');
+							try { Options.__save.flush(); } catch (e:Any) trace('DestroySaveData options flush: $e');
 
-							FunkinSave.save.erase();
-							FunkinSave.highscores.clear();
-							FunkinSave.flush();
-							FlxG.save.flush();
+							try
+							{
+								if (FunkinSave.save != null) FunkinSave.save.erase();
+								if (FunkinSave.highscores != null) FunkinSave.highscores.clear();
+								FunkinSave.flush();
+							}
+							catch (e:Any) trace('DestroySaveData funkinsave: $e');
 
-							Sys.exit();
+							try { FlxG.save.flush(); } catch (e:Any) trace('DestroySaveData flixel save flush: $e');
+
+							// 先把确认窗拆掉：它本身挂着一块独立相机（着色器关着时也在），
+							// 原来是在这些还没拆的时候直接 Sys.exit，桌面版会卡在退出清理上、窗口就是不关。
+							if (messageWindow != null)
+							{
+								messageWindow.destroy();
+								messageWindow = null;
+							}
+
+							#if desktop
+							// 等一帧让拆窗生效再退，不在回调里当场退
+							new FlxTimer().start(0.2, function(_) Sys.exit(0));
+							#else
+							// 安卓/网页上 Sys.exit 不保证生效，直接重启游戏回到初始状态
+							FlxG.resetGame();
+							#end
 						},
 						completedAction: () ->
 						{
 							GenUtil.playUISound('confirm');
-							messageWindow.destroy();
-							messageWindow = null;
+							if (messageWindow != null)
+							{
+								messageWindow.destroy();
+								messageWindow = null;
+							}
 							new FlxTimer().start(0.1, function(_) {
 							    canControl = true;
 							});

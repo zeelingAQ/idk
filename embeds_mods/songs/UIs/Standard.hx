@@ -271,27 +271,27 @@ function postUpdate(elapsed:Float)
 	camUI.scroll.x = camHUD.scroll.x;
 	camUI.scroll.y = camHUD.scroll.y;
 
-	score_curScoreTxt.text = padScore(songScore);
+	setTxtIfChanged(score_curScoreTxt, padScore(songScore));
 
 	if (useTargetScoreMech)
 	{
 		score_reqScoreTxt.visible = true;
 		score_reqScoreWarningTxt.visible = true;
-		score_reqScoreTxt.text = padScore(targetScore);
+		setTxtIfChanged(score_reqScoreTxt, padScore(targetScore));
 
 		if (targetScore > songScore)
 		{
-			score_reqScoreWarningTxt.text = '▼ ${targetScore - songScore}';
+			setTxtIfChanged(score_reqScoreWarningTxt, '▼ ${targetScore - songScore}');
 			score_reqScoreWarningTxt.color = 0xFF0000FF;
 		}
 		else if (songScore > targetScore)
 		{
-			score_reqScoreWarningTxt.text = '▲ ${(targetScore - songScore) * -1}';
+			setTxtIfChanged(score_reqScoreWarningTxt, '▲ ${(targetScore - songScore) * -1}');
 			score_reqScoreWarningTxt.color = 0xFFFF8000;
 		}
 		else
 		{
-			score_reqScoreWarningTxt.text = '- ${(targetScore - songScore)}';
+			setTxtIfChanged(score_reqScoreWarningTxt, '- ${(targetScore - songScore)}');
 			score_reqScoreWarningTxt.color = FlxColor.WHITE;
 		}
 	}
@@ -359,9 +359,22 @@ function checkStatExistance(statToBeMade:String):Bool
 {
 	var statExists:Bool = false;
 
+	// 原来拿显示文本(已经过 i18n 翻译)去和英文内部名比对：中文/日文下永远不相等，
+	// 于是每次被击都新建一个 StatTextUI（含 1 个 CustomShader 编译 + 2 个文本重建），面板也会一直叠加。
+	// 这里改成把内部名翻成当前语言的标签再比。
+	var label:String = switch (statToBeMade)
+	{
+		case 'Atks. Sustained': i18n.tr('Gameplay/AttacksSustained');
+		case 'Breaks': i18n.tr('Gameplay/Breaks');
+		case 'Accuracy': i18n.tr('Gameplay/Accuracy');
+		case 'FC Rank': i18n.tr('Gameplay/FCRank');
+		case 'Score': i18n.tr('Gameplay/Score');
+		default: statToBeMade;
+	}
+
 	for (stat in statTxtGrp)
 	{
-		if (stat.headerTxt.text == statToBeMade)
+		if (stat != null && stat.headerTxt != null && stat.headerTxt.text == label)
 			statExists = true;
 	}
 
@@ -464,27 +477,37 @@ function padScore(target:String):String
 	return returnedString;
 }
 
+// 每帧重写 FlxText.text 会让 flixel 重排并重建整张贴图，值没变就别写
+function setTxtIfChanged(t:FlxText, v:Dynamic):Void
+{
+	if (t == null || v == null)
+		return;
+	var s:String = '' + v;
+	if (t.text != s)
+		t.text = s;
+}
+
 public function updateScoreText()
 {
 	if (useTargetScoreMech)
 	{
 		score_reqScoreTxt.visible = true;
 		score_reqScoreWarningTxt.visible = true;
-		score_reqScoreTxt.text = padScore(targetScore);
+		setTxtIfChanged(score_reqScoreTxt, padScore(targetScore));
 
 		if (targetScore > songScore)
 		{
-			score_reqScoreWarningTxt.text = '▼ ${targetScore - songScore}';
+			setTxtIfChanged(score_reqScoreWarningTxt, '▼ ${targetScore - songScore}');
 			score_reqScoreWarningTxt.color = 0xFF0033FF;
 		}
 		else if (songScore > targetScore)
 		{
-			score_reqScoreWarningTxt.text = '▲ ${(targetScore - songScore) * -1}';
+			setTxtIfChanged(score_reqScoreWarningTxt, '▲ ${(targetScore - songScore) * -1}');
 			score_reqScoreWarningTxt.color = 0xFFFF7700;
 		}
 		else
 		{
-			score_reqScoreWarningTxt.text = '- ${(targetScore - songScore)}';
+			setTxtIfChanged(score_reqScoreWarningTxt, '- ${(targetScore - songScore)}');
 			score_reqScoreWarningTxt.color = FlxColor.WHITE;
 		}
 	}

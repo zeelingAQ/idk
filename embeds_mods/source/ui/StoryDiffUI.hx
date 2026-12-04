@@ -4,7 +4,9 @@ import flixel.text.FlxText.FlxTextBorderStyle;
 import funkin.backend.system.Control;
 import BlurFilter;
 import ui.ButtonUI;
+#if TOUCH_CONTROLS
 import mobile.objects.TouchPad;
+#end
 import flixel.util.FlxDestroyUtil;
 
 class StoryDiffUI extends FlxBasic
@@ -23,7 +25,9 @@ class StoryDiffUI extends FlxBasic
 
 	var curSel:String = '';
 	
+	#if TOUCH_CONTROLS
 	var touchPad:TouchPad;
+	#end
 
 	public function new(theData:Dynamic)
 	{
@@ -86,7 +90,9 @@ class StoryDiffUI extends FlxBasic
 		GenUtil.playUISound('open');
 		
 		addTouchPad('LEFT_RIGHT', 'A_B');
-	    touchPad.cameras = [storyDiffCam];
+	#if TOUCH_CONTROLS
+	if (touchPad != null) touchPad.cameras = [storyDiffCam];
+	#end
 	}
 
 	public override function update(elapsed)

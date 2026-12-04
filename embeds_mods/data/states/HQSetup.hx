@@ -161,7 +161,8 @@ function progressSetup()
 				messageWindow = new MessageWindowUI(messageData);
 				add(messageWindow);
 
-			/* case 3:
+			#if desktop
+			case 3:
 				var messageData = {
 					nameKey: 'SetControlScheme',
 					mainTextKey: 'SetControlScheme',
@@ -187,9 +188,14 @@ function progressSetup()
 					backAction: () -> {}
 				}
 				messageWindow = new MessageWindowUI(messageData);
-				add(messageWindow); */
-
+				add(messageWindow);
+			#else
 			case 3:
+				// 手机版没有实体按键，"设置按键方案"这一步直接跳过，编号保持不变
+				progressSetup();
+			#end
+
+			case 4:
 				var messageData = {
 					nameKey: 'DownscrollPreference',
 					mainTextKey: 'DownscrollPreference',
@@ -217,7 +223,69 @@ function progressSetup()
 				}
 				messageWindow = new MessageWindowUI(messageData);
 				add(messageWindow);
-			case 4:
+			case 5:
+				var messageData = {
+					nameKey: 'Shaders',
+					mainTextKey: 'Shaders',
+					leftTextKey: 'No',
+					rightTextKey: 'Yes',
+					icon: 'info',
+					type: 'twochoice',
+					leftAction: () ->
+					{
+						// No = 保留着色器：跟原版一样的辉光/模糊
+						Options.gameplayShaders = true;
+						Options.save();
+						progressSetup();
+					},
+					rightAction: () ->
+					{
+						// Yes = 关闭着色器：去掉 bloom/blur/adjustColor，抗锯齿与其它不变
+						Options.gameplayShaders = false;
+						Options.save();
+						progressSetup();
+					},
+					completedAction: () ->
+					{
+						GenUtil.playUISound('confirm');
+						messageWindow.destroy();
+						messageWindow = null;
+					},
+					backAction: () -> {}
+				}
+				messageWindow = new MessageWindowUI(messageData);
+				add(messageWindow);
+			case 6:
+				var messageData = {
+					nameKey: 'MiddlescrollPreference',
+					mainTextKey: 'MiddlescrollPreference',
+					leftTextKey: 'Sides',
+					rightTextKey: 'Middle',
+					icon: 'warning',
+					type: 'twochoice',
+					leftAction: () ->
+					{
+						Options.middleScroll = false;
+						Options.save();
+						progressSetup();
+					},
+					rightAction: () ->
+					{
+						Options.middleScroll = true;
+						Options.save();
+						progressSetup();
+					},
+					completedAction: () ->
+					{
+						GenUtil.playUISound('confirm');
+						messageWindow.destroy();
+						messageWindow = null;
+					},
+					backAction: () -> {}
+				}
+				messageWindow = new MessageWindowUI(messageData);
+				add(messageWindow);
+			case 7:
 				FlxG.save.data.firstTimeSetupDone = true;
 				FlxG.save.flush();
 				FlxG.switchState(new ModState("HQIntro"));

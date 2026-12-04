@@ -194,6 +194,7 @@ class TypedTouchButton<T:FlxSprite> extends FlxSprite implements IFlxInput
 	 * The input currently pressing this button, if none, it's `null`. Needed to check for its release.
 	 */
 	var currentInput:IFlxInput;
+	var pendingRelease:Bool = false;
 
 	var lastStatus = -1;
 
@@ -290,6 +291,11 @@ class TypedTouchButton<T:FlxSprite> extends FlxSprite implements IFlxInput
 			}
 		}
 
+		// 兜底：跟踪的那根手指早就离开屏幕了却还没释放（滑出按钮后松手、多指交替），
+		// 补一次释放，免得 input 一直停在 PRESSED。
+		if (!pendingRelease && currentInput != null && !currentInput.pressed)
+			onUpHandler();
+
 		input.update();
 	}
 
@@ -330,12 +336,28 @@ class TypedTouchButton<T:FlxSprite> extends FlxSprite implements IFlxInput
 	 */
 	function updateButton():Void
 	{
+		// 先了结上一根手指的释放。必须放在 checkTouchOverlap() 之前：
+		// 否则「旧手指抬起 + 新手指按下」落在同一帧时，currentInput 已经被换成新手指，
+		// 旧的那次按下永远悬在 PRESSED，这条轨道之后就读不到 justPressed 了。
+		if (pendingRelease)
+		{
+			pendingRelease = false;
+			onUpHandler();
+		}
+		else if (currentInput != null && currentInput.justReleased)
+		{
+			// 按下和抬起落在同一帧（快速点按，或者掉帧的时候）：FlxInput 会在同一次 update() 里
+			// 把 JUST_PRESSED 直接压成 JUST_RELEASED，这一下就被整个吞掉，按键毫无反应。
+			// 推迟一帧再释放，让 PlayState 至少能读到一次 justPressed。
+			if (currentInput.justPressed)
+				pendingRelease = true;
+			else
+				onUpHandler();
+		}
+
 		var overlapFound = checkTouchOverlap();
 
-		if (currentInput != null && currentInput.justReleased && overlapFound)
-			onUpHandler();
-
-		if (status != TouchButton.NORMAL && (!overlapFound || (currentInput != null && currentInput.justReleased)))
+		if (status != TouchButton.NORMAL && !overlapFound)
 			onOutHandler();
 	}
 
@@ -352,12 +374,16 @@ class TypedTouchButton<T:FlxSprite> extends FlxSprite implements IFlxInput
 			for (touch in FlxG.touches.list) {
 				final worldPos:FlxPoint = touch.getWorldPosition(camera, _point);
 
+				var blocked:Bool = false;
 				for (zone in deadZones) {
-					if (zone != null) {
-						if (zone.overlapsPoint(worldPos, true, camera))
-							return false;
+					if (zone != null && zone.overlapsPoint(worldPos, true, camera)) {
+						blocked = true;
+						break;
 					}
 				}
+
+				if (blocked)
+					continue;
 
 				if (checkInput(touch, touch, touch.justPressedPosition, camera))
 					overlap = true;
@@ -374,7 +400,10 @@ class TypedTouchButton<T:FlxSprite> extends FlxSprite implements IFlxInput
 			&& justPressedPosition.distanceTo(pointer.getScreenPosition(FlxPoint.weak())) > maxInputMovement
 			&& input == currentInput)
 		{
+			// 拖动超限判废：原来只清掉 currentInput，按钮的 input 还停在 PRESSED，
+			// 这里一并安排释放，免得这条轨道之后读不到 justPressed。
 			currentInput = null;
+			pendingRelease = true;
 		}
 		else if (overlapsPoint(pointer.getWorldPosition(camera, _point), true, camera))
 		{
@@ -392,6 +421,10 @@ class TypedTouchButton<T:FlxSprite> extends FlxSprite implements IFlxInput
 	{
 		if (input.justPressed)
 		{
+			// 同一次按下在相邻两帧都会读到 justPressed，避免重复触发 onDown
+			if (input == currentInput && status == TouchButton.PRESSED)
+				return;
+
 			currentInput = input;
 			onDownHandler();
 		}

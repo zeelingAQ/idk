@@ -29,7 +29,7 @@ class ClearConditionUI extends FlxBasic
 		add(cond_icon);
 		cond_icon.playAnim('empty', true);
 
-		message = new FlxText(back.x + 65, back.y, back.width, i18n.tr('Gameplay/Condition/$condition', ["num" => requiredComboCount]));
+		message = new FlxText(back.x + 65, back.y, back.width - 65, i18n.tr('Gameplay/Condition/$condition', ["num" => requiredComboCount]));
 		message.setFormat(Paths.font("shingo.otf"), 24, FlxColor.WHITE, FlxTextAlign.LEFT, FlxTextBorderStyle.OUTLINE, 0x88000000);
 		message.borderSize = 3.0;
 		group.add(message);

@@ -207,9 +207,19 @@
 			"7": "别自责了，沙耶香！你已经拼尽全力了。",
 			"8": "（突然，一个苹果核仿佛从天而降，砸在了 Girlfriend 的头上。）",
 			"9": "哇，三个新来的菜鸟？自从上次之后你真的很需要别人来擡高一下你的身价对吧，麻美？"
+		},
+		"Name": {
+			"girlfriend": "Girlfriend",
+			"sayaka": "美树沙耶香",
+			"mami": "巴麻美",
+			"madoka": "鹿目圆",
+			"kyoko": "佐仓杏子",
+			"homura": "晓美焰",
+			"nagisa": "百江渚",
+			"unknown": "???"
 		}
 	},
-	"Disclaimer": "本模组包含以下内容：\n\n《神圣五节奏》（PUELLA MAGI MADOKA MAGICA）\n剧透\n\n闪烁灯光\n\n黑暗主题",
+	"Disclaimer": "本模组包含以下内容：\n\n《神圣五重奏》（含剧透）\nPUELLA MAGI MADOKA MAGICA\n\n闪烁灯光\n\n黑暗主题",
 	"Freeplay": {
 		"ComposedBy": "作曲：",
 		"Locked": "[已锁定]",
@@ -221,7 +231,22 @@
 	},
 	"Gallery": {
 		"Help": "方向键（UI）- 移动 / Q 与 E - 缩放",
-		"HelpFull": "操作说明：\n接受键 - 查看\n方向键（UI）- 移动\nQ 与 E - 缩放"
+		"HelpFull": "操作说明：\n接受键 - 查看\n方向键（UI）- 移动\nQ 与 E - 缩放",
+		"Catas": {
+			"Girlfriend": "Girlfriend",
+			"Sayaka": "沙耶香",
+			"Mami": "麻美",
+			"Madoka": "圆",
+			"Kyoko": "杏子",
+			"Homura": "焰",
+			"Kyubey": "丘比",
+			"meguca": "Meguca",
+			"Promo": "宣传图",
+			"Fanart": "同人图",
+			"UI": "界面",
+			"Scrapped": "废稿"
+		},
+		"By": "作者"
 	},
 	"GameJolt": {
 		"SignIn": {
@@ -262,7 +287,13 @@
 			"Quit": "退出",
 			"Restart": "重新开始",
 			"Resume": "继续",
-			"Settings": "设置"
+			"Settings": "设置",
+			"SeekHelp": "方向键（UI）- 拖动视频进度\nShift - 加快拖动",
+			"Credits": {
+				"Art": "美术",
+				"Code": "程序",
+				"Chart": "谱面"
+			}
 		},
 		"Score": "分数",
 		"ScoreMultiplier": "分数倍率",
@@ -366,19 +397,23 @@
 		},
 		"Outdated": "你目前运行的版本已过时。\n请下载本模组的更新版本！",
 		"PressStart": "- 点击屏幕进入 -",
+		"PressStartDesktop": "- 按回车键继续 -",
 		"SelectDiff": "选择你的难度：",
 		"Settings": "设置",
 		"Story": "故事模式"
 	},
 	"Message": {
+		"Shaders": "是否关闭着色器？选 Yes 关闭后去掉辉光与模糊，运行更流畅；选 No 保留，画面与原版一致。",
 		"DeleteData": "要删除你的存盘数据吗？\n此操作无法复原。",
 		"DownscrollPreference": "你想使用哪种滚动方向？",
 		"FirstTimeSetup": "这似乎是你第一次打开本模组。\n要不要快速设置一些重要选项？",
 		"Header": {
+			"Shaders": "着色器",
 			"DeleteData": "删除存盘数据？",
 			"DownscrollPreference": "音符滚动方向",
 			"FirstTimeSetup": "设置选项？",
 			"KeepFlashingLights": "保留闪烁灯光？",
+			"MiddlescrollPreference": "居中箭头",
 			"Language": "选择语言",
 			"QuitGauntlet": "退出挑战模式？",
 			"RestartSongGauntlet": "重新开始本曲？",
@@ -392,11 +427,14 @@
 			"SyncGameJolt": "同步成就？"
 		},
 		"KeepFlashingLights": "某些场景包含闪烁灯光，可能会让癫痫患者感到不适。\n是否保留闪烁灯光？",
+		"MiddlescrollPreference": "要把箭头放到屏幕中间吗？",
 		"Language": "Select your language. ／ 言語を選択してください。\n请选择你的语言。 ／ Elige tu idioma.",
 		"Options": {
 			"Downscroll": "向下滚动",
 			"No": "否",
 			"Upscroll": "向上滚动",
+			"Sides": "两侧",
+			"Middle": "居中",
 			"Yes": "是"
 		},
 		"QuitGauntlet": "退出挑战模式？\n你的进度不会被保存。",
@@ -467,6 +505,55 @@
 		"Chinese": "简体中文"
 	},
 	"Title": {
-		"PressConfirm": "点击屏幕进入"
+		"PressConfirm": "点击屏幕进入",
+		"PressConfirmDesktop": "按回车键继续"
+	},
+	"HUD": {
+		"Score": "分数",
+		"ComboBreaks": "断连",
+		"Accuracy": "准确率",
+		"Purity": "纯度",
+		"TargetScore": "目标分数",
+		"Multiplier": "倍率",
+		"Breaks": "断连次数",
+		"FCRank": "全连等级",
+		"MegucaToo": "我也是个Meguca！"
+	},
+	"Lyrics": {
+		"Stardom": {
+			"信じていいよ": "你可以相信我",
+			"この歌は あなたを照らす光": "这首歌，是照亮你的光",
+			"何のために": "我为何而生？",
+			"何のために 産まれ落ちたのか": "我为何而降生于此？",
+			"こんなにも 短い夢を彷徨ってた": "我在这般短暂的梦中徘徊",
+			"誰のためにれ落ちたのか": "为了谁，",
+			"誰のためにれ落ちたのか こぼれ落ちたキセキを": "为了谁，那洒落的奇迹",
+			"追いかけて ここまで来たの？": "追着那溢落的奇迹，一路走到这里吗？",
+			"夜明けを見上げて": "我仰望黎明",
+			"嘘が本当の姿に変わる前に": "在谎言化作真实之前",
+			"願う ミライ": "祈愿我们的未来，",
+			"祈る 歌声よ さぁ響け": "我祈祷，让歌声响彻四方",
+			"暗闇はきっと 幼い自分の心": "那片黑暗，定是我稚嫩的心",
+			"哀しみも 歓びも ぎゅっと抱きしめて": "悲伤与喜悦，我都紧紧拥抱",
+			"眩しい思い出 道標にして": "以耀眼的回忆为路标",
+			"今日もつたない愛を 歌っている": "今天也歌唱着我那笨拙的爱"
+		}
+	},
+	"Meguca": {
+		"Posts": {
+			"Suffering": "身为魔法少女，真是煎熬……",
+			"No": "不",
+			"no": "不",
+			"no.": "不。",
+			"Meguca": "Meguca",
+			"you must become meguca": "你必须成为 Meguca",
+			"pls become meguca": "求你了，成为 Meguca 吧",
+			"u must to becom Meguca": "你必须变成 Meguca",
+			"u hav to becom Meguca": "你得变成 Meguca",
+			"you hav to b Meguca": "你非变成 Meguca 不可",
+			"i sayed no": "我说了不",
+			"being Meguca is suffering...": "当 Meguca 真是煎熬……",
+			"i is Meguca too!": "我也是 Meguca！"
+		}
 	}
 }

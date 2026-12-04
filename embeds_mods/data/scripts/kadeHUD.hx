@@ -15,6 +15,16 @@ var kadeSongPos:Float = 0;
 var kadeHealth:Float = 1.0;
 var originalDebugMode:Int = Framerate.debugMode;
 
+// 取词兜底：缺译或没装语言包时回退英文，避免把 "HUD/Score" 这种 key 直接画到屏幕上
+function hudText(key:String, fallback:String):String
+{
+	var s:String = i18n.tr(key);
+	if (s == null || s == '' || s == key)
+		return fallback;
+	return s;
+}
+
+
 function create()
 {
 	kadeSongLength = FlxG.sound.music.length;
@@ -30,6 +40,11 @@ function create()
 
 	camUIKade.visible = false;
 	camUIKadeFPS.visible = false;
+
+	// 标签只在建 HUD 时取一次，别每帧都去查语言包
+	kadeScoreLbl = hudText("HUD/Score", "Score");
+	kadeBreaksLbl = hudText("HUD/ComboBreaks", "Combo Breaks");
+	kadeAccLbl = hudText("HUD/Accuracy", "Accuracy");
 
 	kade_healthBarBG = new FunkinSprite(0, FlxG.height * 0.925).loadSprite(Paths.image('game/healthBar'));
 	kade_healthBarBG.screenCenter(FlxAxes.X);
@@ -59,10 +74,11 @@ function create()
 	if (Options.downscroll)
 		kade_watermark.y = 5;
 
-	kade_scoreTxt = new FlxText(FlxG.width / 2 - 235, kade_healthBarBG.y + 62, 0, "", 20);
+	// 整行宽度 + CENTER 对齐：文本长度随语言变化也始终在屏幕正中
+	// （原来 x = 宽/2 - 235 再 += 100 是写死的偏移，换个语言就歪到右边）
+	kade_scoreTxt = new FlxText(0, kade_healthBarBG.y + 62, FlxG.width, "", 20);
 	kade_scoreTxt.setFormat(Paths.font("vcr.ttf"), 16, FlxColor.WHITE, FlxTextAlign.CENTER, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
 	add(kade_scoreTxt);
-	kade_scoreTxt.x += 100;
 
 	kade_songPosBG = new FunkinSprite(0, 10).loadSprite(Paths.image('game/healthBar'));
 	kade_songPosBG.screenCenter(FlxAxes.X);
@@ -134,6 +150,11 @@ function onPlayerHit(e)
 		displayCombo(e);
 	}
 }
+
+var kadeScoreCache:String = '';
+var kadeScoreLbl:String = 'Score';
+var kadeBreaksLbl:String = 'Combo Breaks';
+var kadeAccLbl:String = 'Accuracy';
 
 function update(elapsed)
 {
@@ -211,10 +232,20 @@ function update(elapsed)
 	else if (kadeAccuracy < 60)
 		kadeRanking = 'D';
 
+	// 每帧都赋值 text 会让 FlxText 每帧重排一次整行（宽度 1280），这是 reconnect 卡顿的来源。
+	// 只有内容真的变了才写回。
+	var scoreLine:String = kadeScoreLbl + ':' + songScore + ' | ' + kadeBreaksLbl + ':' + misses + ' | ' + kadeAccLbl + ':';
+
 	if (totalAccuracyAmount == 0)
-		kade_scoreTxt.text = 'Score:$songScore | Combo Breaks:$misses | Accuracy:0 % | N/A';
+		scoreLine += '0 % | N/A';
 	else
-		kade_scoreTxt.text = 'Score:$songScore | Combo Breaks:$misses | Accuracy:${FlxMath.roundDecimal(accuracy * 100, 2)} % | $kadeFCRank $kadeRanking';
+		scoreLine += FlxMath.roundDecimal(accuracy * 100, 2) + ' % | ' + kadeFCRank + ' ' + kadeRanking;
+
+	if (scoreLine != kadeScoreCache)
+	{
+		kadeScoreCache = scoreLine;
+		kade_scoreTxt.text = scoreLine;
+	}
 
 	camHUD.zoom = FlxMath.lerp(1, camHUD.zoom, 0.95);
 	camUIKade.zoom = FlxMath.lerp(1, camUIKade.zoom, 0.95);

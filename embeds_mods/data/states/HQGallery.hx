@@ -6,6 +6,7 @@ import BlurFilter;
 import util.GenUtil;
 import funkin.backend.utils.DiscordUtil;
 import ui.achievement.AchievementUnlockNoticeUI;
+import funkin.menus.MainMenuState;
 
 var bg:FunkinSprite;
 var frame:FunkinSprite;
@@ -63,6 +64,7 @@ var catas:Array<String> = [
 ];
 
 var waitNextFrame:Bool = false;
+var kadeBackHeld:Bool = false;
 
 // Workaround since HScript doesn't support typedefs!
 var artworks = [];
@@ -163,7 +165,7 @@ function create()
 		catabg.ID = i;
 		cataGroup.add(catabg).cameras = [camCataGroup];
 
-		cataText = new FlxText(0, 0, catabg.width, catas[i]);
+		cataText = new FlxText(0, 0, catabg.width, galleryText('Catas/' + catas[i], catas[i]));
 		cataText.ID = i;
 		cataText.setFormat(Paths.font("kaisho-S.otf"), 56, FlxColor.WHITE, FlxTextAlign.CENTER, FlxTextBorderStyle.OUTLINE, 0x88000000);
 		cataText.borderSize = 2.5;
@@ -204,11 +206,19 @@ function postCreate()
 
 function update(elapsed:Float)
 {
-	if (controls.BACK && isSelectingCata)
+	// 边沿触发：BACK 是持续状态，按住/长按会被连续判定；
+	// ESC 直接兜底，避免菜单里改键后 BACK 没绑到任何键时“退出键失灵”。
+	var backHeldNow:Bool = controls.BACK || FlxG.keys.justPressed.ESCAPE;
+	var backPressed:Bool = backHeldNow && !kadeBackHeld;
+	kadeBackHeld = backHeldNow;
+
+	if (backPressed && isSelectingCata)
 	{
+		GenUtil.playUISound('back');
 		FlxG.switchState(new MainMenuState());
+		return;
 	}
-	else if (controls.BACK)
+	else if (backPressed)
 	{
 		GenUtil.playUISound('back');
 		isSelectingCata = true;
@@ -389,6 +399,14 @@ function switchCata(playSound:Bool)
 	}
 }
 
+function galleryText(key:String, fallback:String):String
+{
+	var v:String = i18n.tr('Gallery/' + key);
+	if (v == null || v == '' || v == 'Gallery/' + key)
+		return fallback;
+	return v;
+}
+
 function loadCata()
 {
 	curSelected = 0;
@@ -442,8 +460,8 @@ function switchArt(?amount:Int = 0)
 		nextTween = FlxTween.tween(next, {x: next.x - 25}, 0.5, {ease: FlxEase.expoOut});
 	}
 
-	artText.text = artworks[curSelected].artshort + '\nBy: ' + artworks[curSelected].artist;
-	helpText.text = artworks[curSelected].art + ' / By: ' + artworks[curSelected].artist + '\n${i18n.tr('Gallery/Help')}';
+	artText.text = artworks[curSelected].artshort + '\n' + galleryText('By', 'By') + ': ' + artworks[curSelected].artist;
+	helpText.text = artworks[curSelected].art + ' / ' + galleryText('By', 'By') + ': ' + artworks[curSelected].artist + '\n${i18n.tr('Gallery/Help')}';
 }
 
 function loadCataImages(cata:Int)

@@ -75,6 +75,8 @@ function preStateSwitch()
 
 		initData = true;
 
+		#if desktop
+		// [PC-ONLY] 桌面窗口缩放 + 初始音量；安卓端不执行
 		var window = Application.current.window;
 
 		var screenWidth = window.display.bounds.width;
@@ -274,6 +276,7 @@ function postStateSwitch()
 	Flags.DEFAULT_MENU_MUSIC = "menu";
 	Flags.DISABLE_LANGUAGES = true;
 	Flags.DEFAULT_PAUSE_SCRIPT = 'data/states/HQPause';
+	Flags.DEFAULT_GITAROO = false;
 	if (Options.devMode)
 		Framerate.codenameBuildField.text = 'Vs Holy Quintet / ' + '(v$thisVersionNumber) / ' + Flags.COMMIT_MESSAGE;
 	else

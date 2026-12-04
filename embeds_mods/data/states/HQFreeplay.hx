@@ -121,7 +121,7 @@ function create()
 	bg_BtmBanner.velocity.set(-5, 0);
 	bg_BtmBanner.y = FlxG.height - bg_BtmBanner.height;
 
-	helpTxt = new FlxText(bg_BtmBanner.x + 15, bg_BtmBanner.y + 22, FlxG.width,
+	helpTxt = new FlxText(bg_BtmBanner.x + 15, bg_BtmBanner.y + 22, FlxG.width - 30,
 		'L - ${i18n.tr('Gauntlet/ModeSelector/Leaderboards')} \nR - ${i18n.tr('Freeplay/Random')}');
 	helpTxt.setFormat(Paths.font("shingo.otf"), 32, FlxColor.WHITE, FlxTextAlign.LEFT, FlxTextBorderStyle.OUTLINE, 0xFF0D090D);
 	helpTxt.borderSize = 3.0;

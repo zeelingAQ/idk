@@ -66,6 +66,15 @@ class StatTextUI extends FlxBasic
 		headerTxt.text = i18n.tr('Gameplay/$keyString');
 	}
 
+	function setStatText(v:Dynamic):Void
+	{
+		if (v == null || statTxt == null)
+			return;
+		var s:String = '' + v;
+		if (statTxt.text != s)
+			statTxt.text = s;
+	}
+
 	public override function update(elapsed)
 	{
 		super.update(elapsed);
@@ -104,34 +113,34 @@ class StatTextUI extends FlxBasic
 		switch (stat)
 		{
 			case 'Breaks':
-				statTxt.text = psi.misses;
+				setStatText(psi.misses);
 			case 'Accuracy':
 				if (psi.totalAccuracyAmount == 0)
-					statTxt.text = 'N/A';
+					setStatText('N/A');
 				else
-					statTxt.text = '${FlxMath.roundDecimal(psi.accuracy * 100, 2)}% [${psi.curRating.rating}]';
+					setStatText('${FlxMath.roundDecimal(psi.accuracy * 100, 2)}% [${psi.curRating.rating}]');
 			case 'FC Rank':
 				if (psi.totalAccuracyAmount == 0)
-					statTxt.text = 'N/A';
+					setStatText('N/A');
 				else
 				{
 					if (psi.hits.get('sick') >= 1 && psi.hits.get('good') == 0 && psi.hits.get('bad') == 0 && psi.hits.get('shit') == 0 && psi.misses == 0)
-						statTxt.text = 'MFC';
+						setStatText('MFC');
 					else if (psi.hits.get('good') >= 1 && psi.hits.get('bad') == 0 && psi.hits.get('shit') == 0 && psi.misses == 0)
-						statTxt.text = 'GFC';
+						setStatText('GFC');
 					else if (psi.hits.get('bad') >= 1 && psi.hits.get('shit') == 0 && psi.misses == 0)
-						statTxt.text = 'FC';
+						setStatText('FC');
 					else if (psi.hits.get('shit') >= 1 && psi.misses == 0)
-						statTxt.text = 'FC';
+						setStatText('FC');
 					else if (psi.misses >= 1 && psi.misses <= 9)
-						statTxt.text = 'SDCB';
+						setStatText('SDCB');
 					else if (psi.misses >= 10)
-						statTxt.text = 'Clear';
+						setStatText('Clear');
 				}
 			case 'Score Multiplier':
-				statTxt.text = FlxMath.roundDecimal(comboMulti, 2) + 'x';
+				setStatText(FlxMath.roundDecimal(comboMulti, 2) + 'x');
 			case 'Atks. Sustained':
-				statTxt.text = atksSustained;
+				setStatText(atksSustained);
 		}
 	}
 

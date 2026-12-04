@@ -46,6 +46,32 @@ function update(elapsed:Float)
 	purity = 1;
 }
 
+
+// 歌词查词：key 一律用拼接构造。
+// 注意 Haxe 的单引号字符串不会插值，"Lyrics/Stardom/${jpLine}" 会被当作字面量 key，
+// 屏幕上就会出现 Lyrics/Stardom/${jpLine} 这种鬼东西。
+function lookupLyric(jpLine:String, enLine:String):String
+{
+	var tries:Array<String> = [];
+	if (jpLine != null)
+	{
+		tries.push('Lyrics/Stardom/' + jpLine);
+		tries.push('Lyrics/Stardom/' + StringTools.trim(jpLine));
+	}
+	if (enLine != null && enLine != '')
+		tries.push('Lyrics/Stardom/' + enLine);
+
+	for (key in tries)
+	{
+		if (key == 'Lyrics/Stardom/')
+			continue;
+		var v:String = i18n.tr(key);
+		if (v != null && v != '' && v != key)
+			return v;
+	}
+	return null;
+}
+
 function onEvent(e)
 {
 	var params:Array = e.event.params;
@@ -54,7 +80,24 @@ function onEvent(e)
 		switch (params[0])
 		{
 			case "Lyric":
-				lyricText.text = params[1] + '\n' + params[2];
+				// 歌词事件参数：params[1] = 英文原文，params[2] = 日文原文
+				// 显示规则：日文原文 + 当前语言的译文；当前语言就是日文时只显示一行（不重复）
+				var enLine:String = (params[1] == null) ? '' : '' + params[1];
+				var jpLine:String = (params[2] == null) ? '' : '' + params[2];
+
+				if (Options.language == 'ja')
+					lyricText.text = jpLine;
+				else
+				{
+					var line:String = lookupLyric(jpLine, enLine);
+
+					if (jpLine == '')
+						lyricText.text = (line == null ? enLine : line);
+					else if (line == null || line == '')
+						lyricText.text = jpLine;
+					else
+						lyricText.text = line + '\n' + jpLine;
+				}
 
 			case "Crossfade":
 				for (spr in bgs)
