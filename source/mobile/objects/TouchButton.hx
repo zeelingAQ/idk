@@ -353,13 +353,19 @@ class TypedTouchButton<T:FlxSprite> extends FlxSprite implements IFlxInput
 			if (checkInput(FlxG.mouse, button, button.justPressedPosition, camera))
 				overlap = true;
 			#else
-			touchLoop: for (touch in FlxG.touches.list) {
+			for (touch in FlxG.touches.list) {
 				final worldPos:FlxPoint = touch.getWorldPosition(camera, _point);
 
+				var blocked:Bool = false;
 				for (zone in deadZones) {
-					if (zone != null && zone.overlapsPoint(worldPos, true, camera))
-						continue touchLoop;
+					if (zone != null && zone.overlapsPoint(worldPos, true, camera)) {
+						blocked = true;
+						break;
+					}
 				}
+
+				if (blocked)
+					continue;
 
 				if (checkInput(touch, touch, touch.justPressedPosition, camera))
 					overlap = true;
