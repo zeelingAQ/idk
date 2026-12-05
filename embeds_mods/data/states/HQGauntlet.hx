@@ -278,8 +278,14 @@ function update(elapsed)
 	{
 		// 手机上直接读按钮本身，绕开 Controls 的合成判断：
 		// 原来写 controls.UP_P || controls.DOWN_P，同时为真时永远 -1，方向会被另一个盖掉。
+		#if TOUCH_CONTROLS
 		var touchUp:Bool = touchPad != null && touchPad.buttonUp != null && touchPad.buttonUp.justPressed;
 		var touchDown:Bool = touchPad != null && touchPad.buttonDown != null && touchPad.buttonDown.justPressed;
+		#else
+		// 桌面没有 touchPad 字段，给 false
+		var touchUp:Bool = false;
+		var touchDown:Bool = false;
+		#end
 
 		if (touchUp != touchDown)
 			changeSelection(touchUp ? -1 : 1);
