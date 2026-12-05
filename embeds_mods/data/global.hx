@@ -276,7 +276,6 @@ function postStateSwitch()
 	Flags.DEFAULT_MENU_MUSIC = "menu";
 	Flags.DISABLE_LANGUAGES = true;
 	Flags.DEFAULT_PAUSE_SCRIPT = 'data/states/HQPause';
-	Flags.DEFAULT_GITAROO = false;
 	if (Options.devMode)
 		Framerate.codenameBuildField.text = 'Vs Holy Quintet / ' + '(v$thisVersionNumber) / ' + Flags.COMMIT_MESSAGE;
 	else
