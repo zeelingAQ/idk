@@ -29,6 +29,18 @@ class MobileOptions extends TreeMenuScreen
 
 		#if TOUCH_CONTROLS
 		add(new ArrayOption(getNameID('extraHints'), getDescID('extraHints'), ['NONE', 'SINGLE', 'DOUBLE'], ["None", "Single", "Double"], 'extraHints'));
+		add(new ArrayOption('方向键样式（默认 / 十字键）', '默认是上下左右四个分开的按键；选“十字键”就是手机常见的十字方向键。设置界面里按手机上的 C 键可以拖动按键位置。',
+			['ARROWS', 'CROSS'], ['默认（四向箭头）', '十字键'], 'padStyle', (value:String) ->
+		{
+			Options.padStyle = value;
+			Options.save();
+			var state = MusicBeatState.getState();
+			if (state.touchPad != null)
+			{
+				state.removeTouchPad();
+				state.addTouchPad('UP_DOWN', 'A_B_C');
+			}
+		}));
 		add(new NumOption(getNameID('hitboxAlpha'), getDescID('hitboxAlpha'), 0.0, 1.0, 0.1, "hitboxAlpha"));
 		add(new Checkbox(getNameID('oldPadTexture'), getDescID('oldPadTexture'), "oldPadTexture", () ->
 		{

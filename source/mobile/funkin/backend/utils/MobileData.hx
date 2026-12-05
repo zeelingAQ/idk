@@ -36,6 +36,76 @@ class MobileData
 		#end
 	}
 
+	/** 按当前样式把布局名换成对应的十字键版本，其它布局原样不动 */
+	public static function resolveDPadMode(mode:String):String
+	{
+		if (Options.padStyle != 'CROSS')
+			return mode;
+
+		return switch (mode)
+		{
+			case 'LEFT_FULL': 'LEFT_CROSS';
+			case 'RIGHT_FULL': 'RIGHT_CROSS';
+			default: mode;
+		}
+	}
+
+	static function padKey(touchPad:TouchPad):String
+		return '${touchPad.curDPadMode}|${touchPad.curActionMode}';
+
+	/** 把在编辑器里拖好的位置存下来（按布局+按键组区分） */
+	public static function savePadPositions(touchPad:TouchPad):Void
+	{
+		if (save.data.padPos == null)
+			save.data.padPos = {};
+
+		var list:Array<Dynamic> = [];
+		for (button in touchPad)
+		{
+			if (!Std.isOfType(button, TouchButton))
+				continue;
+			list.push({x: button.x, y: button.y});
+		}
+		Reflect.setField(save.data.padPos, padKey(touchPad), list);
+		save.flush();
+	}
+
+	/** 把存下来的位置套回新创建出来的 TouchPad */
+	public static function applyPadPositions(touchPad:TouchPad):Void
+	{
+		if (save.data.padPos == null)
+			return;
+
+		var list:Dynamic = Reflect.field(save.data.padPos, padKey(touchPad));
+		if (list == null)
+			return;
+
+		var index:Int = 0;
+		for (button in touchPad)
+		{
+			if (!Std.isOfType(button, TouchButton))
+				continue;
+			var item:Dynamic = Reflect.field(list, Std.string(index));
+			if (item != null)
+			{
+				button.x = item.x;
+				button.y = item.y;
+			}
+			index++;
+		}
+	}
+
+	public static function hasCustomPadPositions(touchPad:TouchPad):Bool
+		return save.data.padPos != null && Reflect.field(save.data.padPos, padKey(touchPad)) != null;
+
+	public static function resetPadPositions(touchPad:TouchPad):Void
+	{
+		if (save.data.padPos == null)
+			return;
+		Reflect.deleteField(save.data.padPos, padKey(touchPad));
+		save.flush();
+	}
+
 	public static function clearTouchPadData()
 	{
 		dpadModes.clear();

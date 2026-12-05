@@ -78,6 +78,8 @@ class Options
 	public static var hitboxAlpha:Float = FlxG.onMobile ? 0.6 : 0;
 	public static var oldPadTexture:Bool = false;
 	public static var touchPadAlpha:Float = FlxG.onMobile ? 0.6 : 0;
+	// 方向键样式：ARROWS = 默认四向箭头，CROSS = 十字键
+	public static var padStyle:String = 'ARROWS';
 
 	/**
 	 * EDITORS SETTINGS

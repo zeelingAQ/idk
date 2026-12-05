@@ -15,6 +15,10 @@ typedef OptionCategory = {
 	var ?touchPadModes:Array<String>;
 }
 
+#if TOUCH_CONTROLS
+import mobile.funkin.backend.system.TouchPadEditor;
+#end
+
 class OptionsMenu extends TreeMenu {
 	public static var mainOptions:Array<OptionCategory> = [
 		{  // name and desc are actually the translations ids!  - Nex
@@ -113,7 +117,7 @@ class OptionsMenu extends TreeMenu {
 		}
 		
 		#if TOUCH_CONTROLS
-		addTouchPad('UP_DOWN', 'A_B');
+		addTouchPad('UP_DOWN', 'A_B_C');
 		addTouchPadCamera();
 		#end
 	}
@@ -133,6 +137,21 @@ class OptionsMenu extends TreeMenu {
 			if (first.curSelected >= first.length) first.changeSelection(0, true);
 		}
 	}
+
+	#if TOUCH_CONTROLS
+	override function update(elapsed:Float) {
+		super.update(elapsed);
+
+		if (!persistentUpdate || touchPad == null) return;
+
+		if ((touchPad.buttonC != null && touchPad.buttonC.justPressed) || FlxG.keys.justPressed.C) {
+			openSubState(new TouchPadEditor(touchPad.curDPadMode, touchPad.curActionMode));
+			persistentUpdate = false;
+			persistentDraw = true;
+			touchPad.visible = false;
+		}
+	}
+	#end
 
 	public function updateBG() {
 		var scaleX:Float = FlxG.width / bg.width;
