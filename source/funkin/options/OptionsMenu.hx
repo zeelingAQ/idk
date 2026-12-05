@@ -5,6 +5,9 @@ import flixel.util.typeLimit.OneOfThree;
 import funkin.editors.ui.UIState;
 import funkin.options.categories.*;
 import funkin.options.type.*;
+#if TOUCH_CONTROLS
+import mobile.funkin.backend.system.TouchPadEditor;
+#end
 
 typedef OptionCategory = {
 	var name:String;
@@ -14,10 +17,6 @@ typedef OptionCategory = {
 	var ?suffix:String;
 	var ?touchPadModes:Array<String>;
 }
-
-#if TOUCH_CONTROLS
-import mobile.funkin.backend.system.TouchPadEditor;
-#end
 
 class OptionsMenu extends TreeMenu {
 	public static var mainOptions:Array<OptionCategory> = [
