@@ -31,18 +31,19 @@ function create()
 	megucaBG_Overlay.scrollFactor.set(1.0, 1.0);
 	add(megucaBG_Overlay);
 
-	topPostText = new FlxText(1120, 15, 800, megaText('Suffering', 'being Meguca is suffering...'));
-	topPostText.setFormat(Paths.font("arial.ttf"), 12, 0xFF202938, FlxTextAlign.LEFT);
+	// 原来是 12px 字体再整体放大 3 倍：字先是按 12px 画进一张小画布，再被拉大 3 倍，
+	// 笔画和字距都会被放大成模糊又对不齐的样子。改成直接用 36px 画、盒子也乘 3，
+	// 位置、行高、右边缘都和放大版完全一致，只是不再放大位图。
+	topPostText = new FlxText(1120, 15, 2400, megaText('Suffering', 'being Meguca is suffering...'));
+	topPostText.setFormat(Paths.font("arial.ttf"), 36, 0xFF202938, FlxTextAlign.LEFT);
 	add(topPostText);
-	topPostText.scale.set(3.0, 3.0);
 
 	// 原先是 x=-395 宽 600、右对齐、scale 3。中文行比 "Meguca" 长，
 	// 一旦超过 600 就会被 FlxText 在盒子左边界裁掉（比如“纯度”只剩“度”）。
 	// 加宽到 900 并把 x 左移，保持右边缘不动。
-	bottomPostText = new FlxText(-1295, 538, 900, 'Meguca');
-	bottomPostText.setFormat(Paths.font("arial.ttf"), 12, 0xFF202938, FlxTextAlign.RIGHT);
+	bottomPostText = new FlxText(-1295, 538, 2700, 'Meguca');
+	bottomPostText.setFormat(Paths.font("arial.ttf"), 36, 0xFF202938, FlxTextAlign.RIGHT);
 	add(bottomPostText);
-	bottomPostText.scale.set(3.0, 3.0);
 
 	bf.visible = false;
 }

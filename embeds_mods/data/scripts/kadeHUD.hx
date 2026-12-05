@@ -68,7 +68,7 @@ function create()
 	}
 
 	kade_watermark = new FlxText(4, kade_healthBarBG.y + 62, 0, '$curSong - ${PlayState.difficulty} | KE 1.5.4', 16);
-	kade_watermark.setFormat(Paths.font("vcr.ttf"), 16, FlxColor.WHITE, FlxTextAlign.RIGHT, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
+	kade_watermark.setFormat(Paths.font("arial.ttf"), 16, FlxColor.WHITE, FlxTextAlign.RIGHT, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
 	kade_watermark.scrollFactor.set();
 	add(kade_watermark);
 	if (Options.downscroll)
@@ -77,7 +77,7 @@ function create()
 	// 整行宽度 + CENTER 对齐：文本长度随语言变化也始终在屏幕正中
 	// （原来 x = 宽/2 - 235 再 += 100 是写死的偏移，换个语言就歪到右边）
 	kade_scoreTxt = new FlxText(0, kade_healthBarBG.y + 62, FlxG.width, "", 20);
-	kade_scoreTxt.setFormat(Paths.font("vcr.ttf"), 16, FlxColor.WHITE, FlxTextAlign.CENTER, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
+	kade_scoreTxt.setFormat(Paths.font("arial.ttf"), 16, FlxColor.WHITE, FlxTextAlign.CENTER, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
 	add(kade_scoreTxt);
 
 	kade_songPosBG = new FunkinSprite(0, 10).loadSprite(Paths.image('game/healthBar'));
@@ -98,7 +98,7 @@ function create()
 	add(kade_songPosBar);
 
 	kade_songPosName = new FlxText(kade_songPosBG.x + (kade_songPosBG.width / 2), kade_songPosBG.y, 0, curSong, 16);
-	kade_songPosName.setFormat(Paths.font("vcr.ttf"), 16, FlxColor.WHITE, FlxTextAlign.RIGHT, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
+	kade_songPosName.setFormat(Paths.font("arial.ttf"), 16, FlxColor.WHITE, FlxTextAlign.RIGHT, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
 	kade_songPosName.scrollFactor.set();
 	add(kade_songPosName);
 	if (Options.downScroll)

@@ -512,7 +512,7 @@
 		"Score": "分数",
 		"ComboBreaks": "断连",
 		"Accuracy": "准确率",
-		"Purity": "纯度",
+		"Purity": "精准度",
 		"TargetScore": "目标分数",
 		"Multiplier": "倍率",
 		"Breaks": "断连次数",
