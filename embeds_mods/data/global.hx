@@ -89,8 +89,6 @@ function preStateSwitch()
 		var screenWidth = window.display.bounds.width;
 		var screenHeight = window.display.bounds.height;
 
-		#if desktop
-		// [PC-ONLY] 桌面窗口缩放 + 初始音量；安卓端不执行
 		if (screenWidth <= 1920 || screenHeight <= 1080)
 		{
 			window.width = screenWidth / 1.5;
