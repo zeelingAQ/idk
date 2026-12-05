@@ -941,6 +941,12 @@ class PlayState extends MusicBeatState
 		addTouchPad('NONE', 'P');
 		addTouchPadCamera();
 		#end
+		// 只有闪避曲（vexation）才给一个闪避键：手机上 Controls.DODGE 读的是 EXTRA_1
+		if (SONG != null && SONG.meta != null && SONG.meta.name != null && SONG.meta.name.toLowerCase() == 'vexation')
+		{
+			addTouchPad('NONE', 'DODGE');
+			addTouchPadCamera();
+		}
 		hitbox.visible = false;
 		#end
 		
