@@ -40,12 +40,14 @@ class CrossPadVisual extends FlxSpriteGroup
 	public function applyAlpha(a:Float):Void
 	{
 		padAlpha = a;
-		alpha = (a <= 0.05) ? 0.00001 : 1;
-		for (btn in keys)
+		// 组 alpha 保持 1：set_alpha 会按比例乘到子对象上，跟按键亮度打架
+		var v:Float = (a <= 0.05) ? 0.00001 : a;
+		for (key in keys.keys())
 		{
+			var btn = keys.get(key);
 			if (btn == null) continue;
 			btn.parentAlpha = a;
-			btn.alpha = a;
+			btn.alpha = v;
 		}
 	}
 
