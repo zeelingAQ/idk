@@ -341,6 +341,22 @@ var mobileSettingsList = [
 		parentValue: 'hitboxPos'
 	},
 	{
+		nameKey: 'PadStyle',
+		descriptionKey: 'Placeholder Text',
+		type: 'choice',
+		defaultValue: 'ARROWS',
+		parentValue: 'padStyle',
+		choices: ['ARROWS', 'CROSS'],
+		choiceNames: ['PadStyleArrows', 'PadStyleCross']
+	},
+	{
+		nameKey: 'EditPadPositions',
+		descriptionKey: 'Placeholder Text',
+		type: 'action',
+		defaultValue: '',
+		parentValue: ''
+	},
+	{
 		nameKey: 'OldPadTexture',
 		descriptionKey: 'Placeholder Text',
 		type: 'bool',
@@ -443,9 +459,10 @@ function create()
 		languageSettings.push(option);
 	}
 
+	// 行动端项现在有 6 个，行距压到 88 才不顶出屏幕
 	for (i in 0...mobileSettingsList.length)
 	{
-		var option = new SettingOptionUI(580 + (i * 35), 180 + (i * 100), mobileSettingsList[i]);
+		var option = new SettingOptionUI(580 + (i * 22), 170 + (i * 88), mobileSettingsList[i]);
 		option.ID = i;
 		add(option);
 		mobileSettings.push(option);
@@ -509,6 +526,8 @@ function update(elapsed:Float)
 						option.selection((controls.LEFT ? -0.1 : 0.1));
 					if (option.selected && option.data.type == 'bool')
 						option.selection(0);
+					if (option.selected && option.data.type == 'choice')
+						option.selection((controls.LEFT ? -1 : 1));
 				}
 			}
 
@@ -641,6 +660,10 @@ function confirmSelection()
 					targetControlOption = option;
 					promptKeyChange();
 				});
+			}
+			if (option.selected && option.data.type == 'action')
+			{
+				openTouchPadEditor();
 			}
 			if (option.selected && (option.data.type == 'deleteData'))
 			{

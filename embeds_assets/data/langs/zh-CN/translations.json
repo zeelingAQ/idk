@@ -502,7 +502,11 @@
 		"UpNote": "上方向音符",
 		"UpUI": "上方向 UI",
 		"VisitWebsite": "造访官网",
-		"Chinese": "简体中文"
+		"Chinese": "简体中文",
+		"PadStyle": "方向键样式",
+		"EditPadPositions": "按键位置",
+		"PadStyleArrows": "默认",
+		"PadStyleCross": "十字键"
 	},
 	"Title": {
 		"PressConfirm": "点击屏幕进入",

@@ -17,6 +17,7 @@ import funkin.options.PlayerSettings;
 import mobile.funkin.backend.utils.MobileData;
 import mobile.objects.Hitbox;
 import mobile.objects.TouchPad;
+import mobile.funkin.backend.system.TouchPadEditor;
 import flixel.FlxCamera;
 import flixel.util.FlxDestroyUtil;
 #end
@@ -137,6 +138,16 @@ class MusicBeatState extends FlxState implements IBeatCancellableReceiver
 		touchPad = new TouchPad(mode, Action);
 		MobileData.applyPadPositions(touchPad);
 		add(touchPad);
+		#end
+	}
+
+	/** 打开触屏按键位置编辑器（HQ 设置界面里的“按键位置”会调它） */
+	public function openTouchPadEditor():Void
+	{
+		#if TOUCH_CONTROLS
+		var mode:String = (touchPad != null ? touchPad.curDPadMode : 'LEFT_FULL');
+		var action:String = (touchPad != null ? touchPad.curActionMode : 'A_B');
+		openSubState(new TouchPadEditor(mode, action));
 		#end
 	}
 

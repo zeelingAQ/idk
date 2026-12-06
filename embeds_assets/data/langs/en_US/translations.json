@@ -502,7 +502,11 @@
 		"UpNote": "Up Note",
 		"UpUI": "Up UI",
 		"VisitWebsite": "Visit Website",
-		"Chinese": "Chinese"
+		"Chinese": "Chinese",
+		"PadStyle": "D-Pad Style",
+		"EditPadPositions": "Button Positions",
+		"PadStyleArrows": "Arrows",
+		"PadStyleCross": "Cross"
 	},
 	"Title": {
 		"PressConfirm": "Press Confirm to Continue",
