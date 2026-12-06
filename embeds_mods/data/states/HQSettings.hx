@@ -649,6 +649,11 @@ function confirmSelection()
 			}
 			if (option.selected && option.data.type == 'openCrossEditor')
 			{
+				canControl = false;
+				mobile.funkin.backend.system.CrossPadEditor.onClose = function()
+				{
+					canControl = true;
+				};
 				openCrossPadEditor();
 			}
 			if (option.selected && (option.data.type == 'deleteData'))

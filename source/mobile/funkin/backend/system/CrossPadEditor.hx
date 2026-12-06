@@ -18,6 +18,9 @@ import mobile.funkin.backend.utils.MobileData;
  */
 class CrossPadEditor extends MusicBeatSubstate
 {
+	/** 关掉编辑器时通知设置界面恢复操作 */
+	public static var onClose:Void->Void = null;
+
 	static final DIRS:Array<String> = ['UP', 'DOWN', 'LEFT', 'RIGHT', 'EXTRA_1'];
 	static final NAMES:Array<String> = ['上', '下', '左', '右', '闪避'];
 
@@ -47,9 +50,16 @@ class CrossPadEditor extends MusicBeatSubstate
 			posY.set(d, p[1]);
 		}
 
-		bg = new FlxSprite().makeGraphic(FlxG.width, FlxG.height, 0xFF000000);
-		bg.alpha = 0.55;
+		bg = new FlxSprite().makeGraphic(FlxG.width, FlxG.height, 0xFF120F16);
+		bg.alpha = 1;
 		add(bg);
+
+		// 设置页那套触屏按键先藏起来，避免和这里抢点击
+		var parentState = Std.downcast(FlxG.state, MusicBeatState);
+		if (parentState != null && parentState.touchPad != null)
+			parentState.touchPad.visible = false;
+
+		addHitboxRefs();
 
 		title = new FlxText(48, 60, FlxG.width - 96, 'PAD CUSTOM');
 		title.setFormat(Paths.font('shingo.otf'), 44, FlxColor.WHITE, LEFT, OUTLINE, 0xFF0D090D);
@@ -76,6 +86,37 @@ class CrossPadEditor extends MusicBeatSubstate
 
 		buildSprites();
 		refreshRows();
+	}
+
+	/** 画四条判定列（钢琴键）作参照 */
+	function addHitboxRefs():Void
+	{
+		final colors:Array<Int> = [0xFFC24B99, 0xFF00FFFF, 0xFF12FA05, 0xFFF9393F];
+		final names:Array<String> = ['左', '下', '上', '右'];
+		final top:Int = (Options.hitboxPos ? Std.int(FlxG.height / 4) * 3 : 0);
+		final h:Int = (Options.hitboxPos ? Std.int(FlxG.height / 4) : FlxG.height);
+		final w:Int = Std.int(FlxG.width / 4);
+
+		for (i in 0...4)
+		{
+			var col = new FlxSprite(i * w, top);
+			col.makeGraphic(w, h, colors[i], true);
+			col.alpha = 0.10;
+			col.scrollFactor.set();
+			add(col);
+
+			var border = new FlxSprite(i * w, top);
+			border.makeGraphic(w, h, 0x00000000, true);
+			flixel.util.FlxSpriteUtil.drawRect(border, 1, 1, w - 2, h - 2, 0x00000000, colors[i], 3);
+			border.alpha = 0.55;
+			border.scrollFactor.set();
+			add(border);
+
+			var label = new FlxText(i * w + 12, top + 10, w - 24, names[i] + '键');
+			label.setFormat(Paths.font('shingo.otf'), 24, colors[i], LEFT, OUTLINE, 0xFF0D090D);
+			label.borderSize = 2;
+			add(label);
+		}
 	}
 
 	function modeName():String
@@ -233,6 +274,18 @@ class CrossPadEditor extends MusicBeatSubstate
 
 		if (FlxG.mouse.justReleased)
 			dragKey = null;
+	}
+
+	override function close():Void
+	{
+		var parentState = Std.downcast(FlxG.state, MusicBeatState);
+		if (parentState != null && parentState.touchPad != null)
+			parentState.touchPad.visible = true;
+
+		if (onClose != null)
+			onClose();
+
+		super.close();
 	}
 
 	function saveAll():Void
