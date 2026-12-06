@@ -104,7 +104,7 @@ class CrossPadEditor extends MusicBeatSubstate
 
 		final hintStr:String = (Options.playMode == 0
 			? '当前是钢琴键模式：四条整列点击区（固定），闪避键只在闪避曲出现。要摆十字键请在设置里改成十字键'
-			: '点住任意一个键拖动它 · 点空白处最近的键会挪过去 · 闪避键只在闪避曲出现');
+			: '按住哪个键就拖哪个键（点在键上才算，空白处不响应）· 闪避键只在闪避曲出现');
 
 		hintTxt = new FlxText(48, 104, FlxG.width - 120, hintStr, 24);
 		hintTxt.setFormat(Paths.font('shingo.otf'), 24, FlxColor.WHITE, LEFT, OUTLINE, 0xFF0D090D);
@@ -313,26 +313,16 @@ class CrossPadEditor extends MusicBeatSubstate
 				return;
 			}
 
-			var best:String = null;
-			var bestDist:Float = 99999;
+			// 必须真的按在某个键身上才算，空白处点了什么都不做
 			for (d in DIRS)
 			{
-				final dx = p.x - posX.get(d);
-				final dy = p.y - posY.get(d);
-				final dist = Math.sqrt(dx * dx + dy * dy);
-				if (dist < bestDist)
+				final hs = keySize(d) * 0.5;
+				if (Math.abs(p.x - posX.get(d)) <= hs && Math.abs(p.y - posY.get(d)) <= hs)
 				{
-					bestDist = dist;
-					best = d;
+					dragKey = d;
+					last.set(p.x, p.y);
+					break;
 				}
-			}
-
-			if (best != null)
-			{
-				dragKey = best;
-				if (bestDist > keySize(best) * 0.55)
-					moveKey(best, p.x, p.y); // 点空白：最近的键挪过来
-				last.set(p.x, p.y);
 			}
 			return;
 		}
