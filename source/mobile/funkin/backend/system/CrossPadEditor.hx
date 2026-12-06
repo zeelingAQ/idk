@@ -258,8 +258,8 @@ class CrossPadEditor extends MusicBeatSubstate
 			return;
 		}
 
-		if (Options.playMode != 0)
-			handleDrag();
+		// 不管哪种模式，右上角的 A/B 都必须能点；只有十字键模式才允许拖键
+		handleInput(Options.playMode != 0);
 
 		if (FlxG.keys.justPressed.ENTER)
 			doSave();
@@ -295,7 +295,7 @@ class CrossPadEditor extends MusicBeatSubstate
 		return false;
 	}
 
-	function handleDrag():Void
+	function handleInput(allowDrag:Bool):Void
 	{
 		if (!anyPressed())
 		{
@@ -318,6 +318,9 @@ class CrossPadEditor extends MusicBeatSubstate
 				doReset();
 				return;
 			}
+
+			if (!allowDrag)
+				return;
 
 			// 必须真的按在某个键身上才算，空白处点了什么都不做
 			for (d in DIRS)
