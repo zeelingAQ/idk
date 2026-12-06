@@ -1,0 +1,11 @@
+{
+  "buttons": [
+    {
+      "button": "buttonExtra_1",
+      "graphic": "extra_1",
+      "x": 1950,
+      "y": 600,
+      "color": "0xFFFFFFFF"
+    }
+  ]
+}
