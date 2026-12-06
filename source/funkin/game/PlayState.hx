@@ -947,7 +947,8 @@ class PlayState extends MusicBeatState
 			addTouchPad('NONE', 'DODGE');
 			addTouchPadCamera();
 		}
-		hitbox.visible = false;
+		// 「十字键」模式要看见十字，其余模式判定区仍然隐身（只在按下时闪一下）
+		hitbox.visible = (Options.padStyle == 'CROSS');
 		#end
 		
 		super.create();

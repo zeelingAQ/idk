@@ -6,6 +6,9 @@ import openfl.display.Shape;
 import flixel.graphics.FlxGraphic;
 import flixel.util.FlxSignal.FlxTypedSignal;
 import openfl.geom.Matrix;
+import openfl.utils.Assets;
+import flixel.FlxSprite;
+import flixel.util.FlxColor;
 
 /**
  * A zone with 4 hint's (A hitbox).
@@ -45,7 +48,12 @@ class Hitbox extends MobileInputManager
 				storedButtonsIDs.set(button, Reflect.getProperty(field, 'IDs'));
 		}
 
-		switch (extraMode)
+		// 设置里选了「十字键」：打歌时四个方向并成手机常见的十字方向键
+		if (Options.padStyle == 'CROSS')
+		{
+			buildCrossPad();
+		}
+		else switch (extraMode)
 		{
 			case "NONE":
 				if (!funkin.game.PlayState.qqqeb)
@@ -95,6 +103,76 @@ class Hitbox extends MobileInputManager
 	}
 
 	/**
+	 * 十字方向键：四个方向聚成十字形，输入 ID 仍然是 HITBOX_*，
+	 * 所以按下就等同于点原来的判定列，打歌判定逻辑完全不用改。
+	 */
+	function buildCrossPad():Void
+	{
+		final S:Int = 128;
+		final gap:Int = 2;
+		final cx:Int = 184;
+		final cy:Int = 514;
+
+		buttonUp = createHint(cx - Std.int(S / 2), cy - S - gap, S, S, 0xFF12FA05, false);
+		buttonDown = createHint(cx - Std.int(S / 2), cy + gap, S, S, 0xFF00FFFF, false);
+		buttonLeft = createHint(cx - S - gap, cy - Std.int(S / 2), S, S, 0xFFC24B99, false);
+		buttonRight = createHint(cx + gap, cy - Std.int(S / 2), S, S, 0xFFF9393F, false);
+		add(buttonLeft);
+		add(buttonDown);
+		add(buttonUp);
+		add(buttonRight);
+
+		addCrossGraphic('up', cx - Std.int(S / 2), cy - S - gap, S);
+		addCrossGraphic('down', cx - Std.int(S / 2), cy + gap, S);
+		addCrossGraphic('left', cx - S - gap, cy - Std.int(S / 2), S);
+		addCrossGraphic('right', cx + gap, cy - Std.int(S / 2), S);
+
+		// 闪避曲里那条整宽的附加键照旧保留
+		if (funkin.game.PlayState.qqqeb)
+			add(buttonExtra = createHint(0, offsetFir, FlxG.width, Std.int(FlxG.height / 4), 0xFF0066FF));
+	}
+
+	function addCrossGraphic(dir:String, x:Float, y:Float, size:Int):Void
+	{
+		var file:String = 'UP';
+		var color:FlxColor = 0xFF12FA05;
+		switch (dir)
+		{
+			case 'down':
+				file = 'DOWN';
+				color = 0xFF00FFFF;
+			case 'left':
+				file = 'LEFT';
+				color = 0xFFC24B99;
+			case 'right':
+				file = 'RIGHT';
+				color = 0xFFF9393F;
+		}
+
+		var bmd:BitmapData = null;
+		final path = 'assets/mobile/images/touchpad/${file}.png';
+		try
+		{
+			bmd = Assets.getBitmapData(path);
+		}
+		catch (e:Dynamic)
+		{
+			bmd = null;
+		}
+		if (bmd == null)
+			return;
+
+		var spr = new FlxSprite(x, y).loadGraphic(bmd);
+		spr.setGraphicSize(size, size);
+		spr.updateHitbox();
+		spr.color = color;
+		spr.alpha = Options.touchPadAlpha;
+		spr.antialiasing = Options.antialiasing;
+		spr.scrollFactor.set();
+		add(spr);
+	}
+
+	/**
 	 * Clean up memory.
 	 */
 	override function destroy()
@@ -111,14 +189,14 @@ class Hitbox extends MobileInputManager
 		}
 	}
 
-	public function createHint(X:Float, Y:Float, Width:Int, Height:Int, Color:Int = 0xFFFFFF):TouchButton
+	public function createHint(X:Float, Y:Float, Width:Int, Height:Int, Color:Int = 0xFFFFFF, ?flash:Bool = true):TouchButton
 	{
 		var hint = new TouchButton(X, Y);
 		hint.statusAlphas = [];
 		hint.statusIndicatorType = NONE;
 		hint.loadGraphic(createHintGraphic(Width, Height));
 
-		if (Options.hitboxType != 'hidden')
+		if (flash && Options.hitboxType != 'hidden')
 		{
 			var hintTween:FlxTween = null;
 
