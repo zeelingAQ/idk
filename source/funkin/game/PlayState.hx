@@ -1,5 +1,6 @@
 package funkin.game;
 
+import flixel.FlxSprite;
 import flixel.FlxState;
 import flixel.FlxSubState;
 import flixel.graphics.FlxGraphic;
@@ -937,6 +938,9 @@ class PlayState extends MusicBeatState
 
 		#if TOUCH_CONTROLS
 		addHitbox();
+		// 十字键模式：判定区本身是隐形的，外观单独画一层
+		if (Options.padStyle == 'CROSS')
+			addCrossPadGraphics();
 		#if !android
 		addTouchPad('NONE', 'P');
 		addTouchPadCamera();
@@ -1803,6 +1807,38 @@ class PlayState extends MusicBeatState
 	/**
 	 * Ends the song.
 	 */
+
+	#if TOUCH_CONTROLS
+	/** 打歌时的十字方向键外观：4 个箭头紧贴成十字，输入仍由 Hitbox 的十字判定区负责 */
+	function addCrossPadGraphics():Void
+	{
+		final S:Int = 128;
+		final gap:Int = 2;
+		final cx:Int = 184;
+		final cy:Int = 514;
+
+		makeCrossSprite('UP', 0xFF12FA05, cx - Std.int(S / 2), cy - S - gap, S);
+		makeCrossSprite('DOWN', 0xFF00FFFF, cx - Std.int(S / 2), cy + gap, S);
+		makeCrossSprite('LEFT', 0xFFC24B99, cx - S - gap, cy - Std.int(S / 2), S);
+		makeCrossSprite('RIGHT', 0xFFF9393F, cx + gap, cy - Std.int(S / 2), S);
+	}
+
+	function makeCrossSprite(file:String, color:FlxColor, x:Float, y:Float, size:Int):Void
+	{
+		var bmd = openfl.utils.Assets.getBitmapData('assets/mobile/images/touchpad/${file}.png');
+		var spr = new FlxSprite(x, y).loadGraphic(bmd);
+		spr.setGraphicSize(size, size);
+		spr.updateHitbox();
+		spr.color = color;
+		spr.alpha = Options.touchPadAlpha;
+		spr.antialiasing = Options.antialiasing;
+		spr.scrollFactor.set();
+		if (hitbox != null && hitbox.hboxCam != null)
+			spr.cameras = [hitbox.hboxCam];
+		add(spr);
+	}
+	#end
+
 	public function endSong():Void
 	{
 		if (gameAndCharsEvent("onSongEnd", new CancellableEvent()).cancelled) return;

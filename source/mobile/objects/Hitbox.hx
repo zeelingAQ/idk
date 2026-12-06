@@ -122,54 +122,9 @@ class Hitbox extends MobileInputManager
 		add(buttonUp);
 		add(buttonRight);
 
-		addCrossGraphic('up', cx - Std.int(S / 2), cy - S - gap, S);
-		addCrossGraphic('down', cx - Std.int(S / 2), cy + gap, S);
-		addCrossGraphic('left', cx - S - gap, cy - Std.int(S / 2), S);
-		addCrossGraphic('right', cx + gap, cy - Std.int(S / 2), S);
-
 		// 闪避曲里那条整宽的附加键照旧保留
 		if (funkin.game.PlayState.qqqeb)
 			add(buttonExtra = createHint(0, offsetFir, FlxG.width, Std.int(FlxG.height / 4), 0xFF0066FF));
-	}
-
-	function addCrossGraphic(dir:String, x:Float, y:Float, size:Int):Void
-	{
-		var file:String = 'UP';
-		var color:FlxColor = 0xFF12FA05;
-		switch (dir)
-		{
-			case 'down':
-				file = 'DOWN';
-				color = 0xFF00FFFF;
-			case 'left':
-				file = 'LEFT';
-				color = 0xFFC24B99;
-			case 'right':
-				file = 'RIGHT';
-				color = 0xFFF9393F;
-		}
-
-		var bmd:BitmapData = null;
-		final path = 'assets/mobile/images/touchpad/${file}.png';
-		try
-		{
-			bmd = Assets.getBitmapData(path);
-		}
-		catch (e:Dynamic)
-		{
-			bmd = null;
-		}
-		if (bmd == null)
-			return;
-
-		var spr = new FlxSprite(x, y).loadGraphic(bmd);
-		spr.setGraphicSize(size, size);
-		spr.updateHitbox();
-		spr.color = color;
-		spr.alpha = Options.touchPadAlpha;
-		spr.antialiasing = Options.antialiasing;
-		spr.scrollFactor.set();
-		add(spr);
 	}
 
 	/**
