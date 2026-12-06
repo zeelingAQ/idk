@@ -137,7 +137,7 @@ class MusicBeatState extends FlxState implements IBeatCancellableReceiver
 		// 拖过的位置在这里套回去
 		touchPad = new TouchPad(DPad, Action);
 		// 「打歌按键透明度」只管打歌里的键，菜单/设置界面这套按钮固定不透明
-		touchPad.alpha = (FlxG.state is funkin.game.PlayState) ? Options.touchPadAlpha : 0.6;
+		touchPad.alpha = (FlxG.state is funkin.game.PlayState) ? Options.touchPadAlpha : Options.uiPadAlpha;
 		MobileData.applyPadPositions(touchPad);
 		add(touchPad);
 		#end

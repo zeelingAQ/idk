@@ -78,7 +78,9 @@ class Options
 	public static var hitboxAlpha:Float = FlxG.onMobile ? 0.6 : 0;
 	public static var oldPadTexture:Bool = false;
 	public static var touchPadAlpha:Float = FlxG.onMobile ? 0.6 : 0;
-	// 打歌操作方式：0 = 判定框（整列点击），1 = 十字键在左，2 = 十字键在右
+	// 菜单/设置界面那套触屏按钮的透明度
+	public static var uiPadAlpha:Float = 0.6;
+	// 打歌操作方式：0 = 琴键（整列点击），1 = 十字键在左
 	public static var playMode:Int = 0;
 	// 十字键中心位置，-1 表示没自定义过
 	public static var crossPadX:Float = -1;

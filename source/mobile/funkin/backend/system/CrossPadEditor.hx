@@ -73,6 +73,9 @@ class CrossPadEditor extends MusicBeatSubstate
 		bg.scrollFactor.set();
 		add(bg);
 
+		group = new FlxGroup();
+		add(group);
+
 		// 设置页那套触屏按键先藏起来，避免和这里抢点击
 		var parentState = Std.downcast(FlxG.state, MusicBeatState);
 		if (parentState != null && parentState.touchPad != null)
@@ -103,16 +106,13 @@ class CrossPadEditor extends MusicBeatSubstate
 		add(btnResetTxt);
 
 		final hintStr:String = (Options.playMode == 0
-			? '当前是钢琴键模式：四条整列点击区（固定），闪避键只在闪避曲出现。要摆十字键请在设置里改成十字键'
+			? '当前是琴键模式：四条整列点击区（固定），闪避键只在闪避曲出现。要摆十字键请在设置里改成十字键'
 			: '按住哪个键就拖哪个键（点在键上才算，空白处不响应）· 闪避键只在闪避曲出现');
 
 		hintTxt = new FlxText(48, 104, FlxG.width - 120, hintStr, 24);
 		hintTxt.setFormat(Paths.font('shingo.otf'), 24, FlxColor.WHITE, LEFT, OUTLINE, 0xFF0D090D);
 		hintTxt.borderSize = 2;
 		add(hintTxt);
-
-		group = new FlxGroup();
-		add(group);
 
 		if (Options.playMode == 0)
 		{
@@ -248,7 +248,13 @@ class CrossPadEditor extends MusicBeatSubstate
 
 		if (FlxG.keys.justPressed.ESCAPE)
 		{
-			doReset();
+			doSave();
+			return;
+		}
+
+		if (controls.BACK)
+		{
+			doSave();
 			return;
 		}
 

@@ -325,6 +325,15 @@ var mobileSettingsList = [
 		upperLimit: 1
 	},
 	{
+		nameKey: 'UiPadAlpha',
+		descriptionKey: 'Placeholder Text',
+		type: 'float',
+		defaultValue: false,
+		parentValue: 'uiPadAlpha',
+		lowerLimit: 0.1,
+		upperLimit: 1
+	},
+	{
 		nameKey: 'PlayMode',
 		descriptionKey: 'Placeholder Text',
 		type: 'intchoice',
