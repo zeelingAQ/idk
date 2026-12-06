@@ -38,6 +38,7 @@ class CrossPadEditor extends MusicBeatSubstate
 	var btnResetTxt:FlxText;
 
 	var dragKey:String = null;
+	var btnLatch:String = null;
 	var last:FlxPoint = new FlxPoint();
 
 	public function new()
@@ -300,50 +301,53 @@ class CrossPadEditor extends MusicBeatSubstate
 		if (!anyPressed())
 		{
 			dragKey = null;
+			btnLatch = null;
 			return;
 		}
 
-		final presses = pressedPoints(true);
-		if (presses.length > 0 && dragKey == null)
-		{
-			final p = presses[0];
-
-			if (inside(p, btnSave))
-			{
-				doSave();
-				return;
-			}
-			if (inside(p, btnReset))
-			{
-				doReset();
-				return;
-			}
-
-			if (!allowDrag)
-				return;
-
-			// 必须真的按在某个键身上才算，空白处点了什么都不做
-			for (d in DIRS)
-			{
-				final hs = keySize(d) * 0.5;
-				if (Math.abs(p.x - posX.get(d)) <= hs && Math.abs(p.y - posY.get(d)) <= hs)
-				{
-					dragKey = d;
-					last.set(p.x, p.y);
-					break;
-				}
-			}
+		final presses = pressedPoints(false);
+		if (presses.length == 0)
 			return;
-		}
 
-		if (dragKey != null)
+		// 一次按下只处理一次，按住不算连点
+		if (btnLatch != null || dragKey != null)
 		{
-			final moving = pressedPoints(false);
-			if (moving.length > 0)
+			if (dragKey != null)
 			{
-				final p = moving[0];
+				final p = presses[0];
 				moveKey(dragKey, posX.get(dragKey) + (p.x - last.x), posY.get(dragKey) + (p.y - last.y));
 				last.set(p.x, p.y);
+			}
+			return;
+		}
+
+		final p = presses[0];
+
+		if (inside(p, btnSave))
+		{
+			btnLatch = 'save';
+			doSave();
+			return;
+		}
+		if (inside(p, btnReset))
+		{
+			btnLatch = 'reset';
+			doReset();
+			return;
+		}
+
+		if (!allowDrag)
+			return;
+
+		// 必须真的按在某个键身上才算，空白处点了什么都不做
+		for (d in DIRS)
+		{
+			final hs = keySize(d) * 0.5;
+			if (Math.abs(p.x - posX.get(d)) <= hs && Math.abs(p.y - posY.get(d)) <= hs)
+			{
+				dragKey = d;
+				last.set(p.x, p.y);
+				break;
 			}
 		}
 	}
