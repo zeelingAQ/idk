@@ -56,25 +56,25 @@ class MobileData
 		return FlxG.height - 150;
 	}
 
-	/** 某个键的默认中心点（按打歌操作方式与整体中心推算） */
+	/** 某个键的默认中心点：直接照搬界面那套 LEFT_FULL 的摆位（左下 2×2 菱形），闪避键放右下角跟 B 键同位 */
 	public static function defaultCrossKeyCenter(dir:String):Array<Float>
 	{
-		final cx:Float = crossCenterX();
-		final cy:Float = crossCenterY();
-		final d:Float = CROSS_DIST;
+		// UI 按键的 JSON 坐标是左上角，这里换算成中心点
+		final w:Float = 132 * 1.5;
+		final h:Float = 125 * 1.5;
 		return switch (dir)
 		{
-			case 'UP': [cx, cy - d];
-			case 'DOWN': [cx, cy + d];
-			case 'LEFT': [cx - d, cy];
-			case 'RIGHT': [cx + d, cy];
-			default: [cx + d + CROSS_SIZE * 0.62 + 90, cy];
+			case 'UP': [147 + w / 2, 607.5 + h / 2];
+			case 'LEFT': [0 + w / 2, 750 + h / 2];
+			case 'RIGHT': [294 + w / 2, 750 + h / 2];
+			case 'DOWN': [147 + w / 2, 894 + h / 2];
+			default: [1548 + w / 2, 894 + h / 2];
 		};
 	}
 
 	/** 某个键实际用的中心点（拖过就用拖的） */
 	/** 存档版本：以前的“点空白吸键”会把键吸到手指底下，老坐标一律作废 */
-	static var CROSS_SAVE_VER:Int = 2;
+	static var CROSS_SAVE_VER:Int = 3;
 	static var _verChecked:Bool = false;
 
 	static function checkCrossKeysVersion():Void
