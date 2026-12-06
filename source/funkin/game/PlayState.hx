@@ -1488,8 +1488,8 @@ class PlayState extends MusicBeatState
 		{
 			if (crossPadVisual.visible != hitbox.visible)
 				crossPadVisual.visible = hitbox.visible;
-			if (crossPadVisual.alpha != Options.touchPadAlpha)
-				crossPadVisual.alpha = Options.touchPadAlpha;
+			if (crossPadVisual.padAlpha != Options.touchPadAlpha)
+				crossPadVisual.applyAlpha(Options.touchPadAlpha);
 		}
 		#end
 

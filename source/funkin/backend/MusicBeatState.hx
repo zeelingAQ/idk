@@ -153,7 +153,9 @@ class MusicBeatState extends FlxState implements IBeatCancellableReceiver
 		if (st.touchPad != null)
 			st.touchPad.alpha = (st is funkin.game.PlayState) ? Options.touchPadAlpha : Options.uiPadAlpha;
 		if (st.crossPadVisual != null)
-			st.crossPadVisual.alpha = Options.touchPadAlpha;
+			st.crossPadVisual.applyAlpha(Options.touchPadAlpha);
+		if (st.hitbox != null)
+			st.hitbox.applyPadAlpha(Options.touchPadAlpha);
 		#end
 	}
 

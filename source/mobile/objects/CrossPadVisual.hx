@@ -16,17 +16,37 @@ class CrossPadVisual extends FlxSpriteGroup
 {
 	var keys:Map<String, TouchButton> = [];
 
+	/** 当前套用的透明度，PlayState 只在值变的时候调 applyAlpha */
+	public var padAlpha:Float = 1;
+
 	public function new(?cam:FlxCamera, ?hb:Hitbox)
 	{
 		super(0, 0);
 		scrollFactor.set();
 		build();
-		alpha = Options.touchPadAlpha;
+		applyAlpha(Options.touchPadAlpha);
 		visible = false;
 		if (cam != null)
 			cameras = [cam];
 		if (hb != null)
 			bind(hb);
+	}
+
+	/**
+	 * 直接写每个按钮自己的 alpha。
+	 * 不靠 FlxSpriteGroup 的组 alpha：组 alpha 是按比例改子对象，按键状态切亮度会把比例冲掉，
+	 * 表现就是「滑块调了没反应／一按就变回不透明」。
+	 */
+	public function applyAlpha(a:Float):Void
+	{
+		padAlpha = a;
+		alpha = (a <= 0.05) ? 0.00001 : 1;
+		for (btn in keys)
+		{
+			if (btn == null) continue;
+			btn.parentAlpha = a;
+			btn.alpha = a;
+		}
 	}
 
 	/** 判定区按下 → 外观按钮进 PRESSED；松开 → NORMAL，跟 UI 按键同一套状态机 */

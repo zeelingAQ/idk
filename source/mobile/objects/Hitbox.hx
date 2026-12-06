@@ -29,6 +29,12 @@ class Hitbox extends MobileInputManager
 	public var buttonExtra2:TouchButton = new TouchButton(0, 0, [MobileInputID.EXTRA_2]);
 
 	public var instance:MobileInputManager;
+
+	/**
+	 * 打歌按键透明度（钢琴键那四列底板/闪光都按这个值走）。
+	 * 十字键模式走 CrossPadVisual，不经过这里。
+	**/
+	public var padAlpha:Float = 0.6;
 	public var onButtonDown:FlxTypedSignal<TouchButton->Void> = new FlxTypedSignal<TouchButton->Void>();
 	public var onButtonUp:FlxTypedSignal<TouchButton->Void> = new FlxTypedSignal<TouchButton->Void>();
 
@@ -40,6 +46,8 @@ class Hitbox extends MobileInputManager
 	public function new(?extraMode:String = "NONE")
 	{
 		super();
+
+		padAlpha = Options.touchPadAlpha;
 
 		for (button in Reflect.fields(this))
 		{
@@ -169,7 +177,9 @@ class Hitbox extends MobileInputManager
 				if (hintTween != null)
 					hintTween.cancel();
 
-				hintTween = FlxTween.tween(hint, {alpha: Options.touchPadAlpha}, Options.touchPadAlpha / 100, {
+				// 以前时长写的是 alpha/100（0.6 就是 6 毫秒），闪一下根本看不见，滑块也就显得没用。
+				// 现在固定 0.12 秒淡到设定透明度，松手 0.22 秒回到底板亮度。
+				hintTween = FlxTween.tween(hint, {alpha: padAlpha}, 0.12, {
 					ease: FlxEase.circInOut,
 					onComplete: (twn:FlxTween) -> hintTween = null
 				});
@@ -182,7 +192,7 @@ class Hitbox extends MobileInputManager
 				if (hintTween != null)
 					hintTween.cancel();
 
-				hintTween = FlxTween.tween(hint, {alpha: 0.00001}, Options.touchPadAlpha / 10, {
+				hintTween = FlxTween.tween(hint, {alpha: restAlpha()}, 0.22, {
 					ease: FlxEase.circInOut,
 					onComplete: (twn:FlxTween) -> hintTween = null
 				});
@@ -196,7 +206,7 @@ class Hitbox extends MobileInputManager
 
 		hint.immovable = hint.multiTouch = true;
 		hint.solid = hint.moves = false;
-		hint.alpha = 0.00001;
+		hint.alpha = restAlpha();
 		hint.canChangeLabelAlpha = true;
 		hint.antialiasing = Options.antialiasing;
 		hint.color = Color;
@@ -204,6 +214,22 @@ class Hitbox extends MobileInputManager
 		hint.ignoreDrawDebug = true;
 		#end
 		return hint;
+	}
+
+	/** 钢琴键的“底色”亮度：跟着透明度滑块走，滑到最低就彻底隐藏 */
+	inline function restAlpha():Float
+		return (Options.hitboxType == 'hidden' || padAlpha <= 0.11) ? 0.00001 : padAlpha * 0.18;
+
+	/** 设置里拖动「打歌按键透明度」时立刻套到这四列上（十字键自己那套由 CrossPadVisual 处理） */
+	public function applyPadAlpha(a:Float):Void
+	{
+		padAlpha = a;
+		for (btn in [buttonLeft, buttonDown, buttonUp, buttonRight, buttonExtra, buttonExtra2])
+		{
+			if (btn == null || btn.statusIndicatorType != NONE)
+				continue;
+			btn.alpha = restAlpha();
+		}
 	}
 
 	private function createHintGraphic(Width:Int, Height:Int):FlxGraphic
