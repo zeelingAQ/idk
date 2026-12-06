@@ -46,9 +46,6 @@ class TouchButton extends TypedTouchButton<FlxSprite>
 	**/
 	public var bounds:FlxSprite = new FlxSprite();
 
-	/** 纯外观按钮：不自己扫触摸，状态由外部驱动（十字键外观就是这样用，省掉每帧的重叠检测） */
-	public var noInput:Bool = false;
-
 	/**
 	 * Creates a new `TouchButton` object
 	 * and a callback function on the UI thread.
@@ -104,6 +101,9 @@ class TypedTouchButton<T:FlxSprite> extends FlxSprite implements IFlxInput
 	 * Default is ['normal', 'highlight', 'pressed'].
 	 */
 	public var statusAnimations:Array<String> = ['normal', 'highlight', 'pressed'];
+
+	/** 纯外观按钮：不自己扫触摸，状态由外部驱动（十字键外观就这么用，省掉每帧的重叠检测） */
+	public var noInput:Bool = false;
 
 	/**
 	 * Whether you can press the button simply by releasing the touch button over it (default).
