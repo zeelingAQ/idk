@@ -22,7 +22,7 @@ class CrossPadEditor extends MusicBeatSubstate
 	/** 关掉编辑器时通知设置界面恢复操作 */
 	public static var onClose:Void->Void = null;
 
-	static final DIRS:Array<String> = ['UP', 'DOWN', 'LEFT', 'RIGHT', 'EXTRA_1'];
+	static final DIRS:Array<String> = ['UP', 'DOWN', 'LEFT', 'RIGHT'];
 
 	var posX:Map<String, Float> = new Map();
 	var posY:Map<String, Float> = new Map();
@@ -78,8 +78,6 @@ class CrossPadEditor extends MusicBeatSubstate
 		if (parentState != null && parentState.touchPad != null)
 			parentState.touchPad.visible = false;
 
-		if (Options.playMode == 0)
-			addHitboxRefs();
 
 		title = new FlxText(48, 40, FlxG.width - 96, 'PAD CUSTOM');
 		title.setFormat(Paths.font('shingo.otf'), 40, FlxColor.WHITE, LEFT, OUTLINE, 0xFF0D090D);
@@ -113,52 +111,6 @@ class CrossPadEditor extends MusicBeatSubstate
 		add(group);
 
 		buildSprites();
-	}
-
-	/** 画四条判定列（钢琴键）作参照 */
-	function addHitboxRefs():Void
-	{
-		final colors:Array<Int> = [0xFFC24B99, 0xFF00FFFF, 0xFF12FA05, 0xFFF9393F];
-		final names:Array<String> = ['左', '下', '上', '右'];
-		final top:Int = (Options.hitboxPos ? Std.int(FlxG.height / 4) * 3 : 0);
-		final h:Int = (Options.hitboxPos ? Std.int(FlxG.height / 4) : FlxG.height);
-		final w:Int = Std.int(FlxG.width / 4);
-
-		for (i in 0...4)
-		{
-			var col = new FlxSprite(i * w, top);
-			col.makeGraphic(w, h, colors[i], true);
-			col.alpha = 0.08;
-			col.scrollFactor.set();
-			add(col);
-
-			var border = new FlxSprite(i * w, top);
-			border.makeGraphic(w, h, colors[i], true);
-			border.alpha = 0.55;
-			border.scrollFactor.set();
-			add(border);
-
-			var inner = new FlxSprite(i * w + 3, top + 3);
-			inner.makeGraphic(w - 6, h - 6, 0xFF120F16, true);
-			inner.scrollFactor.set();
-			add(inner);
-
-			var label = new FlxText(i * w + 12, top + 10, w - 24, names[i] + '键');
-			label.setFormat(Paths.font('shingo.otf'), 24, colors[i], LEFT, OUTLINE, 0xFF0D090D);
-			label.borderSize = 2;
-			add(label);
-		}
-	}
-
-	function keySize(dir:String):Int
-		return (dir == 'EXTRA_1' ? Std.int(MobileData.CROSS_SIZE * 0.9) : MobileData.CROSS_SIZE);
-
-	function buildSprites():Void
-	{
-		group.clear();
-
-		for (d in DIRS)
-			drawKey(d, posX.get(d), posY.get(d), keySize(d));
 	}
 
 	function colorOf(dir:String):Int
