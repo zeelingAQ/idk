@@ -17,6 +17,8 @@ var barFill = null;
 var barTip = null;
 var shimmer = null;
 var glow = null;
+var glow2 = null;
+var shownP:Float = 0;
 var barW:Float = 0;
 var barH:Float = 8;
 
@@ -129,13 +131,22 @@ function buildLoadingUI()
 	glow = new FlxSprite();
 	glow.frames = kyubey_spr.frames;
 	glow.frame = kyubey_spr.frame;
-	glow.setPosition(kyubey_spr.x + 10, kyubey_spr.y + 6);
 	glow.scrollFactor.set(0, 0);
 	glow.color = 0xFFE45C8C;
 	glow.alpha = 0.28;
-	glow.scale.set(kyubey_spr.scale.x * 1.12, kyubey_spr.scale.y * 1.12);
+	glow.scale.set(kyubey_spr.scale.x, kyubey_spr.scale.y);
 	add(glow);
 	glow.animation.play('run');
+
+	glow2 = new FlxSprite();
+	glow2.frames = kyubey_spr.frames;
+	glow2.frame = kyubey_spr.frame;
+	glow2.scrollFactor.set(0, 0);
+	glow2.color = 0xFFB03A78;
+	glow2.alpha = 0.14;
+	glow2.scale.set(kyubey_spr.scale.x * 0.95, kyubey_spr.scale.y * 0.95);
+	add(glow2);
+	glow2.animation.play('run');
 
 	// 进度条：深底 + 粉填充 + 右端亮点 + 一道扫光
 	barW = sw * 0.6;
@@ -167,6 +178,7 @@ function buildLoadingUI()
 	for (st in botBorder) st.alpha = 0;
 	kyubey_spr.alpha = 0;
 	glow.alpha = 0;
+	glow2.alpha = 0;
 	barBG.alpha = 0;
 	barFill.alpha = 0;
 	barTip.alpha = 0;
@@ -210,11 +222,14 @@ function update(elapsed:Float)
 			if (st.x > FlxG.width) st.x -= span;
 		}
 
-		barFill.scale.x = p;
-		barTip.x = barBG.x + barW * p - 2;
+		// 进度条平滑追上去，别一帧跳到底
+		shownP += (p - shownP) * Math.min(1, elapsed * 10);
+
+		barFill.scale.x = shownP;
+		barTip.x = barBG.x + barW * shownP - 2;
 		barTip.alpha = 0.55 + 0.45 * Math.abs(Math.sin(elapsedTotal * 6));
 
-		var filled:Float = barW * p;
+		var filled:Float = barW * shownP;
 		if (filled > 90)
 			shimmer.x = barBG.x + (elapsedTotal * 260) % (filled - 70);
 		else
@@ -227,8 +242,14 @@ function update(elapsed:Float)
 		if (glow != null)
 		{
 			glow.frame = kyubey_spr.frame;
-			glow.setPosition(kyubey_spr.x + 12, kyubey_spr.y + 7);
-			glow.alpha = 0.2 + p * 0.25;
+			glow.setPosition(kyubey_spr.x - 34, kyubey_spr.y + 6);
+			glow.alpha = 0.22 + p * 0.28;
+		}
+		if (glow2 != null)
+		{
+			glow2.frame = kyubey_spr.frame;
+			glow2.setPosition(kyubey_spr.x - 66, kyubey_spr.y + 12);
+			glow2.alpha = 0.1 + p * 0.16;
 		}
 	}
 
@@ -256,6 +277,7 @@ function startFadeOut()
 		FlxTween.tween(bgDim, {alpha: 0.0}, 0.22, {ease: FlxEase.sineIn});
 		for (st in botBorder) FlxTween.tween(st, {alpha: 0.0}, 0.22, {ease: FlxEase.sineIn});
 		FlxTween.tween(glow, {alpha: 0.0}, 0.22, {ease: FlxEase.sineIn});
+		FlxTween.tween(glow2, {alpha: 0.0}, 0.22, {ease: FlxEase.sineIn});
 	}
 
 	// 丘比收尾：往右冲出去

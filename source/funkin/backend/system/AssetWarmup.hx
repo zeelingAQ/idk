@@ -5,42 +5,42 @@ import funkin.backend.assets.Paths;
 import funkin.game.PlayState;
 
 /**
- * 进打歌前的“预热”：把这一首会用到的贴图提前解码进 FlxG.bitmap。
+ * 进打歌前的“预热”：把这一首会用到的图集提前解出来，塞进 Paths 的帧表里。
  * 每次只做一张，由转场界面按帧调用，避免一帧解一堆图把帧数顶掉。
  * 只用主线程，不碰线程池——解码/上传都不会跨线程出问题。
  */
 class AssetWarmup
 {
-	public var paths:Array<String> = [];
+	public var keys:Array<String> = [];
 
 	var index:Int = 0;
 
-	public function new(paths:Array<String>)
+	public function new(keys:Array<String>)
 	{
-		this.paths = paths;
+		this.keys = keys;
 	}
 
 	// 用普通方法而不是属性：hscript 里 Reflect.field 取不到 getter 属性
 	public function getTotal():Int
-		return paths.length;
+		return keys.length;
 
 	public function getProgress():Float
 	{
-		if (paths.length == 0) return 1;
-		return index / paths.length;
+		if (keys.length == 0) return 1;
+		return index / keys.length;
 	}
 
 	public function isDone():Bool
-		return index >= paths.length;
+		return index >= keys.length;
 
-	/** 解一张，解码结果直接进 FlxG.bitmap，后面 loadGraphic 会命中 */
+	/** 解一处图集（含 sparrow / 多图 / animate 判断），结果留在 Paths.tempFramesCache */
 	public function step():Void
 	{
 		if (isDone()) return;
-		final p:String = paths[index++];
+		final key:String = keys[index++];
 		try
 		{
-			FlxG.bitmap.add(p);
+			Paths.getFrames(key);
 		}
 		catch (e:Dynamic)
 		{
@@ -48,19 +48,19 @@ class AssetWarmup
 		}
 	}
 
-	inline static function push(list:Array<String>, p:String):Void
+	inline static function push(list:Array<String>, key:String):Void
 	{
-		if (p == null || list.contains(p)) return;
-		if (openfl.utils.Assets.exists(p)) list.push(p);
+		if (key == null || key == '' || list.contains(key)) return;
+		if (Paths.framesExists(key)) list.push(key);
 	}
 
-	/** 收集当前曲目会用到的图：HUD 通用件 + 每个 strumLine 的角色图集 */
+	/** 收集当前曲目会用到的图集：箭头 + HUD + 每个 strumLine 的角色 */
 	public static function forSong():Array<String>
 	{
 		final out:Array<String> = [];
 
-		for (k in ['game/healthBar', 'game/healthBarBG'])
-			push(out, Paths.image(k));
+		push(out, 'game/healthBar');
+		push(out, 'game/notes/default');
 
 		final song = PlayState.SONG;
 		if (song != null)
@@ -76,9 +76,7 @@ class AssetWarmup
 					for (cn in chars)
 					{
 						if (cn == null || cn == '') continue;
-						push(out, Paths.getPath('images/characters/$cn.png'));
-						push(out, Paths.getPath('images/characters/$cn/spritemap.png'));
-						push(out, Paths.getPath('images/characters/$cn/1.png'));
+						push(out, 'characters/$cn');
 					}
 				}
 			}

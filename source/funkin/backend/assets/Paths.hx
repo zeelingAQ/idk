@@ -20,6 +20,8 @@ class Paths
 
 	public static function init() {
 		FlxG.signals.preStateSwitch.add(function() {
+			// 加载界面刚把帧表预热好，这一下再清就等于白干（角色/箭头图集又要重新解析一遍）
+			if (funkin.backend.MusicBeatState.skipTransIn) return;
 			tempFramesCache.clear();
 		});
 	}
@@ -232,6 +234,7 @@ class Paths
 			else
 				tempFramesCache.remove(key);
 		}
+		if (tempFramesCache.count() > 256) tempFramesCache.clear();
 		return tempFramesCache[key] = loadFrames(assetsPath ? key : Paths.image(key, library, true, ext), false, null, false, ext, animateSettings);
 	}
 
