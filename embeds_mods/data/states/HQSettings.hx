@@ -334,25 +334,18 @@ var mobileSettingsList = [
 		upperLimit: 1
 	},
 	{
-		nameKey: 'HitboxPos',
+		nameKey: 'PlayMode',
 		descriptionKey: 'Placeholder Text',
-		type: 'bool',
-		defaultValue: true,
-		parentValue: 'hitboxPos'
+		type: 'intchoice',
+		defaultValue: 0,
+		parentValue: 'playMode',
+		choices: [0, 1, 2],
+		choiceNames: ['PlayModeHitbox', 'PlayModeLeft', 'PlayModeRight']
 	},
 	{
-		nameKey: 'PadStyle',
+		nameKey: 'PadCustomize',
 		descriptionKey: 'Placeholder Text',
-		type: 'choice',
-		defaultValue: 'ARROWS',
-		parentValue: 'padStyle',
-		choices: ['ARROWS', 'CROSS'],
-		choiceNames: ['PadStyleArrows', 'PadStyleCross']
-	},
-	{
-		nameKey: 'EditPadPositions',
-		descriptionKey: 'Placeholder Text',
-		type: 'action',
+		type: 'openCrossEditor',
 		defaultValue: '',
 		parentValue: ''
 	},
@@ -528,6 +521,8 @@ function update(elapsed:Float)
 						option.selection(0);
 					if (option.selected && option.data.type == 'choice')
 						option.selection((controls.LEFT ? -1 : 1));
+					if (option.selected && option.data.type == 'intchoice')
+						option.selection((controls.LEFT ? -1 : 1));
 				}
 			}
 
@@ -661,9 +656,9 @@ function confirmSelection()
 					promptKeyChange();
 				});
 			}
-			if (option.selected && option.data.type == 'action')
+			if (option.selected && option.data.type == 'openCrossEditor')
 			{
-				openTouchPadEditor();
+				openCrossPadEditor();
 			}
 			if (option.selected && (option.data.type == 'deleteData'))
 			{

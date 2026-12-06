@@ -506,7 +506,12 @@
 		"PadStyle": "方向キーの種類",
 		"EditPadPositions": "ボタンの位置",
 		"PadStyleArrows": "通常",
-		"PadStyleCross": "十字キー"
+		"PadStyleCross": "十字キー",
+		"PlayMode": "プレイ操作",
+		"PadCustomize": "キー配置",
+		"PlayModeHitbox": "判定枠（標準）",
+		"PlayModeLeft": "十字キー・左",
+		"PlayModeRight": "十字キー・右"
 	},
 	"Title": {
 		"PressConfirm": "決定で続行",

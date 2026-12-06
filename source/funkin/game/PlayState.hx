@@ -939,7 +939,7 @@ class PlayState extends MusicBeatState
 		#if TOUCH_CONTROLS
 		addHitbox();
 		// 十字键模式：判定区本身是隐形的，外观单独画一层
-		if (Options.padStyle == 'CROSS')
+		if (Options.playMode > 0)
 			addCrossPadGraphics();
 		#if !android
 		addTouchPad('NONE', 'P');
@@ -952,7 +952,7 @@ class PlayState extends MusicBeatState
 			addTouchPadCamera();
 		}
 		// 「十字键」模式要看见十字，其余模式判定区仍然隐身（只在按下时闪一下）
-		hitbox.visible = (Options.padStyle == 'CROSS');
+		hitbox.visible = (Options.playMode > 0);
 		#end
 		
 		super.create();
@@ -1809,33 +1809,65 @@ class PlayState extends MusicBeatState
 	 */
 
 	#if TOUCH_CONTROLS
-	/** 打歌时的十字方向键外观：4 个箭头紧贴成十字，输入仍由 Hitbox 的十字判定区负责 */
+	/** 打歌时的方向键外观：用触屏图集里的底圈 + 箭头拼成十字，输入由 Hitbox 的十字判定区负责 */
+	static final CROSS_DIRS:Array<Array<String>> = [
+		['UP', '0xFF12FA05'],
+		['DOWN', '0xFF00FFFF'],
+		['LEFT', '0xFFC24B99'],
+		['RIGHT', '0xFFF9393F']
+	];
+
 	function addCrossPadGraphics():Void
 	{
 		final S:Int = 128;
-		final gap:Int = 2;
-		final cx:Int = 184;
-		final cy:Int = 514;
+		final D:Int = Std.int(S * 0.55);
+		final cx:Float = mobile.funkin.backend.utils.MobileData.crossCenterX();
+		final cy:Float = mobile.funkin.backend.utils.MobileData.crossCenterY();
 
-		makeCrossSprite('UP', 0xFF12FA05, cx - Std.int(S / 2), cy - S - gap, S);
-		makeCrossSprite('DOWN', 0xFF00FFFF, cx - Std.int(S / 2), cy + gap, S);
-		makeCrossSprite('LEFT', 0xFFC24B99, cx - S - gap, cy - Std.int(S / 2), S);
-		makeCrossSprite('RIGHT', 0xFFF9393F, cx + gap, cy - Std.int(S / 2), S);
+		var offsets:Array<Array<Float>> = [
+			[0, -D],
+			[0, D],
+			[-D, 0],
+			[D, 0]
+		];
+
+		for (i in 0...CROSS_DIRS.length)
+		{
+			makeCrossSprite(CROSS_DIRS[i][0], Std.parseInt(CROSS_DIRS[i][1]), cx + offsets[i][0] - S / 2, cy + offsets[i][1] - S / 2, S);
+		}
 	}
 
-	function makeCrossSprite(file:String, color:FlxColor, x:Float, y:Float, size:Int):Void
+	function makeCrossSprite(file:String, color:Int, x:Float, y:Float, size:Int):Void
 	{
-		var bmd = openfl.utils.Assets.getBitmapData('assets/mobile/images/touchpad/${file}.png');
-		var spr = new FlxSprite(x, y).loadGraphic(bmd);
-		spr.setGraphicSize(size, size);
-		spr.updateHitbox();
-		spr.color = color;
-		spr.alpha = Options.touchPadAlpha;
-		spr.antialiasing = Options.antialiasing;
-		spr.scrollFactor.set();
-		if (hboxCam != null)
-			spr.cameras = [hboxCam];
-		add(spr);
+		final bgPath = 'assets/mobile/images/touchpad/bg.png';
+		final arrowPath = 'assets/mobile/images/touchpad/${file}.png';
+
+		if (openfl.utils.Assets.exists(bgPath))
+		{
+			var ring = new FlxSprite(x - size * 0.22, y - size * 0.22);
+			ring.loadGraphic(openfl.utils.Assets.getBitmapData(bgPath));
+			ring.setGraphicSize(Std.int(size * 1.45), Std.int(size * 1.45));
+			ring.updateHitbox();
+			ring.color = color;
+			ring.alpha = Options.touchPadAlpha * 0.75;
+			ring.antialiasing = Options.antialiasing;
+			ring.scrollFactor.set();
+			if (hboxCam != null) ring.cameras = [hboxCam];
+			add(ring);
+		}
+
+		if (!openfl.utils.Assets.exists(arrowPath))
+			return;
+
+		var arrow = new FlxSprite(x, y).loadGraphic(openfl.utils.Assets.getBitmapData(arrowPath));
+		arrow.setGraphicSize(size, size);
+		arrow.updateHitbox();
+		arrow.color = color;
+		arrow.alpha = Options.touchPadAlpha;
+		arrow.antialiasing = Options.antialiasing;
+		arrow.scrollFactor.set();
+		if (hboxCam != null) arrow.cameras = [hboxCam];
+		add(arrow);
 	}
 	#end
 

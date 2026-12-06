@@ -36,18 +36,19 @@ class MobileData
 		#end
 	}
 
-	/** 按当前样式把布局名换成对应的十字键版本，其它布局原样不动 */
-	public static function resolveDPadMode(mode:String):String
+	/** 打歌十字键：中心点（没自定义过就按左右模式给默认位置） */
+	public static function crossCenterX():Float
 	{
-		if (Options.padStyle != 'CROSS')
-			return mode;
+		if (Options.crossPadX >= 0)
+			return Options.crossPadX;
+		return (Options.playMode == 2 ? FlxG.width - 150 : 150);
+	}
 
-		return switch (mode)
-		{
-			case 'LEFT_FULL': 'LEFT_CROSS';
-			case 'RIGHT_FULL': 'RIGHT_CROSS';
-			default: mode;
-		}
+	public static function crossCenterY():Float
+	{
+		if (Options.crossPadY >= 0)
+			return Options.crossPadY;
+		return FlxG.height - 150;
 	}
 
 	static function padKey(touchPad:TouchPad):String

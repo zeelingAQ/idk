@@ -18,6 +18,7 @@ import mobile.funkin.backend.utils.MobileData;
 import mobile.objects.Hitbox;
 import mobile.objects.TouchPad;
 import mobile.funkin.backend.system.TouchPadEditor;
+import mobile.funkin.backend.system.CrossPadEditor;
 import flixel.FlxCamera;
 import flixel.util.FlxDestroyUtil;
 #end
@@ -133,11 +134,18 @@ class MusicBeatState extends FlxState implements IBeatCancellableReceiver
 	public function addTouchPad(DPad:String, Action:String)
 	{
 		#if TOUCH_CONTROLS
-		// 设置里切了“十字键”就用十字键布局；拖过的位置在这里套回去
-		var mode:String = MobileData.resolveDPadMode(DPad);
-		touchPad = new TouchPad(mode, Action);
+		// 拖过的位置在这里套回去
+		touchPad = new TouchPad(DPad, Action);
 		MobileData.applyPadPositions(touchPad);
 		add(touchPad);
+		#end
+	}
+
+	/** 打开打歌十字键的位置编辑器（HQ 设置界面「按键自定义」调它） */
+	public function openCrossPadEditor():Void
+	{
+		#if TOUCH_CONTROLS
+		openSubState(new CrossPadEditor());
 		#end
 	}
 

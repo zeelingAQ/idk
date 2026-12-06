@@ -187,7 +187,6 @@ class TouchPadEditor extends MusicBeatSubstate
 	function saveAndClose():Void
 	{
 		MobileData.savePadPositions(pad);
-		Options.padStyle = (LAYOUTS[layoutIndex].indexOf('CROSS') >= 0 ? 'CROSS' : 'ARROWS');
 		Options.save();
 		FlxG.sound.play(Paths.sound('menu/confirm'));
 

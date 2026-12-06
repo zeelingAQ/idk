@@ -124,9 +124,8 @@ class MusicBeatSubstate extends FlxSubState implements IBeatCancellableReceiver
 	public function addTouchPad(DPad:String, Action:String)
 	{
 		#if TOUCH_CONTROLS
-		// 设置里切了“十字键”就用十字键布局；拖过的位置在这里套回去
-		var mode:String = MobileData.resolveDPadMode(DPad);
-		touchPad = new TouchPad(mode, Action);
+		// 拖过的位置在这里套回去
+		touchPad = new TouchPad(DPad, Action);
 		MobileData.applyPadPositions(touchPad);
 		add(touchPad);
 		#end

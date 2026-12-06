@@ -59,6 +59,16 @@ class SettingOptionUI extends FlxBasic
 				option_Setting.setFormat(Paths.font("shingo.otf"), 42, FlxColor.WHITE, FlxTextAlign.RIGHT, FlxTextBorderStyle.OUTLINE, 0xFF0D090D);
 				option_Setting.borderSize = 2.0;
 				group.add(option_Setting);
+			case 'intchoice':
+				option_Setting = new FlxText(75, 35, option_BG.width - 150, formatCurOption());
+				option_Setting.setFormat(Paths.font("shingo.otf"), 42, FlxColor.WHITE, FlxTextAlign.RIGHT, FlxTextBorderStyle.OUTLINE, 0xFF0D090D);
+				option_Setting.borderSize = 2.0;
+				group.add(option_Setting);
+			case 'openCrossEditor':
+				option_Setting = new FlxText(75, 35, option_BG.width - 150, formatCurOption());
+				option_Setting.setFormat(Paths.font("shingo.otf"), 42, FlxColor.WHITE, FlxTextAlign.RIGHT, FlxTextBorderStyle.OUTLINE, 0xFF0D090D);
+				option_Setting.borderSize = 2.0;
+				group.add(option_Setting);
 			case 'action':
 				option_Setting = new FlxText(75, 35, option_BG.width - 150, formatCurOption());
 				option_Setting.setFormat(Paths.font("shingo.otf"), 42, FlxColor.WHITE, FlxTextAlign.RIGHT, FlxTextBorderStyle.OUTLINE, 0xFF0D090D);
@@ -169,7 +179,7 @@ class SettingOptionUI extends FlxBasic
 
 	public function selection(change:Int)
 	{
-		if (data.type == 'action')
+		if (data.type == 'action' || data.type == 'openCrossEditor')
 			return;
 
 		var currentValue = Reflect.field(Options, data.parentValue);
@@ -184,6 +194,15 @@ class SettingOptionUI extends FlxBasic
 					index = 0;
 				index = (index + (change >= 0 ? 1 : -1) + choices.length) % choices.length;
 				currentValue = choices[index];
+				GenUtil.playUISound('move');
+			}
+			case 'intchoice':
+			{
+				var index = data.choices.indexOf(currentValue);
+				if (index < 0)
+					index = 0;
+				index = (index + (change >= 0 ? 1 : -1) + data.choices.length) % data.choices.length;
+				currentValue = data.choices[index];
 				GenUtil.playUISound('move');
 			}
 			case 'bool':
@@ -285,6 +304,15 @@ class SettingOptionUI extends FlxBasic
 					index = 0;
 				returnedString = '< ' + i18n.tr('Settings/' + data.choiceNames[index]) + ' >';
 			}
+			case 'intchoice':
+			{
+				var index = data.choices.indexOf(currentValue);
+				if (index < 0)
+					index = 0;
+				returnedString = '< ' + i18n.tr('Settings/' + data.choiceNames[index]) + ' >';
+			}
+			case 'openCrossEditor':
+				returnedString = '›';
 			case 'action':
 				returnedString = '›';
 			case 'language':

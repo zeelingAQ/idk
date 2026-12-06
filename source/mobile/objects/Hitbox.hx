@@ -49,7 +49,7 @@ class Hitbox extends MobileInputManager
 		}
 
 		// 设置里选了「十字键」：打歌时四个方向并成手机常见的十字方向键
-		if (Options.padStyle == 'CROSS')
+		if (Options.playMode > 0)
 		{
 			buildCrossPad();
 		}
@@ -109,14 +109,14 @@ class Hitbox extends MobileInputManager
 	function buildCrossPad():Void
 	{
 		final S:Int = 128;
-		final gap:Int = 2;
-		final cx:Int = 184;
-		final cy:Int = 514;
+		final D:Int = Std.int(S * 0.55);
+		final cx:Float = MobileData.crossCenterX();
+		final cy:Float = MobileData.crossCenterY();
 
-		buttonUp = createHint(cx - Std.int(S / 2), cy - S - gap, S, S, 0xFF12FA05, false);
-		buttonDown = createHint(cx - Std.int(S / 2), cy + gap, S, S, 0xFF00FFFF, false);
-		buttonLeft = createHint(cx - S - gap, cy - Std.int(S / 2), S, S, 0xFFC24B99, false);
-		buttonRight = createHint(cx + gap, cy - Std.int(S / 2), S, S, 0xFFF9393F, false);
+		buttonUp = createHint(cx - S / 2, cy - D - S / 2, S, S, 0xFF12FA05, false);
+		buttonDown = createHint(cx - S / 2, cy + D - S / 2, S, S, 0xFF00FFFF, false);
+		buttonLeft = createHint(cx - D - S / 2, cy - S / 2, S, S, 0xFFC24B99, false);
+		buttonRight = createHint(cx + D - S / 2, cy - S / 2, S, S, 0xFFF9393F, false);
 		add(buttonLeft);
 		add(buttonDown);
 		add(buttonUp);

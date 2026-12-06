@@ -506,7 +506,12 @@
 		"PadStyle": "方向键样式",
 		"EditPadPositions": "按键位置",
 		"PadStyleArrows": "默认",
-		"PadStyleCross": "十字键"
+		"PadStyleCross": "十字键",
+		"PlayMode": "打歌操作方式",
+		"PadCustomize": "按键自定义",
+		"PlayModeHitbox": "判定框（默认）",
+		"PlayModeLeft": "十字键 · 左",
+		"PlayModeRight": "十字键 · 右"
 	},
 	"Title": {
 		"PressConfirm": "点击屏幕进入",

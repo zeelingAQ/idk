@@ -506,7 +506,12 @@
 		"PadStyle": "D-Pad Style",
 		"EditPadPositions": "Button Positions",
 		"PadStyleArrows": "Arrows",
-		"PadStyleCross": "Cross"
+		"PadStyleCross": "Cross",
+		"PlayMode": "Play Mode",
+		"PadCustomize": "Pad Customize",
+		"PlayModeHitbox": "Hitbox (Default)",
+		"PlayModeLeft": "D-Pad · Left",
+		"PlayModeRight": "D-Pad · Right"
 	},
 	"Title": {
 		"PressConfirm": "Press Confirm to Continue",
