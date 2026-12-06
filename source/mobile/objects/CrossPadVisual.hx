@@ -9,7 +9,9 @@ import flixel.group.FlxSpriteGroup;
  */
 class CrossPadVisual extends FlxSpriteGroup
 {
-	public function new(?cam:FlxCamera)
+	var keys:Map<String, Array<FlxSprite>> = [];
+
+	public function new(?cam:FlxCamera, ?hb:Hitbox)
 	{
 		super(0, 0);
 		scrollFactor.set();
@@ -18,6 +20,38 @@ class CrossPadVisual extends FlxSpriteGroup
 		visible = false;
 		if (cam != null)
 			cameras = [cam];
+		if (hb != null)
+			bind(hb);
+	}
+
+	/** 按下/松开只切图集自带的按下帧，不缩放、不改透明度 */
+	function bind(hb:Hitbox):Void
+	{
+		hb.onButtonDown.add(b -> setPressed(dirOf(hb, b), true));
+		hb.onButtonUp.add(b -> setPressed(dirOf(hb, b), false));
+	}
+
+	function dirOf(hb:Hitbox, b:TouchButton):String
+	{
+		if (b == null) return null;
+		if (b == hb.buttonUp) return 'UP';
+		if (b == hb.buttonDown) return 'DOWN';
+		if (b == hb.buttonLeft) return 'LEFT';
+		if (b == hb.buttonRight) return 'RIGHT';
+		if (b == hb.buttonExtra) return 'EXTRA_1';
+		return null;
+	}
+
+	function setPressed(dir:String, pressed:Bool):Void
+	{
+		if (dir == null) return;
+		var arr = keys.get(dir);
+		if (arr == null) return;
+		for (spr in arr)
+		{
+			if (spr.animation != null && spr.frames > 1)
+				spr.animation.frameIndex = pressed ? 1 : 0;
+		}
 	}
 
 	function build():Void
@@ -48,6 +82,17 @@ class CrossPadVisual extends FlxSpriteGroup
 		build();
 	}
 
+	function addKeySprite(dir:String, spr:FlxSprite):Void
+	{
+		var arr = keys.get(dir);
+		if (arr == null)
+		{
+			arr = [];
+			keys.set(dir, arr);
+		}
+		arr.push(spr);
+	}
+
 	function makeKey(dir:String, color:Int, cx:Float, cy:Float, size:Int):Void
 	{
 		// 旧版图集：和设置界面里的触屏按钮同一张图，1.5 倍常态大小
@@ -70,6 +115,7 @@ class CrossPadVisual extends FlxSpriteGroup
 				pad.antialiasing = Options.antialiasing;
 				pad.scrollFactor.set();
 				add(pad);
+				addKeySprite(dir, pad);
 				return;
 			}
 		}
@@ -87,6 +133,7 @@ class CrossPadVisual extends FlxSpriteGroup
 			ring.antialiasing = Options.antialiasing;
 			ring.scrollFactor.set();
 			add(ring);
+			addKeySprite(dir, ring);
 		}
 
 		if (!openfl.utils.Assets.exists(arrowPath))
@@ -100,5 +147,6 @@ class CrossPadVisual extends FlxSpriteGroup
 		arrow.antialiasing = Options.antialiasing;
 		arrow.scrollFactor.set();
 		add(arrow);
+		addKeySprite(dir, arrow);
 	}
 }

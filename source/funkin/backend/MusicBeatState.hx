@@ -207,7 +207,7 @@ class MusicBeatState extends FlxState implements IBeatCancellableReceiver
 		// 十字键外观：和 hitbox 一起进源码，跟着它的显隐走
 		if (Options.playMode != 0)
 		{
-			crossPadVisual = new mobile.objects.CrossPadVisual(hboxCam);
+			crossPadVisual = new mobile.objects.CrossPadVisual(hboxCam, hitbox);
 			crossPadVisual.visible = false;
 			add(crossPadVisual);
 		}
