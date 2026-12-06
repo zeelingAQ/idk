@@ -22,7 +22,7 @@ class CrossPadEditor extends MusicBeatSubstate
 	/** 关掉编辑器时通知设置界面恢复操作 */
 	public static var onClose:Void->Void = null;
 
-	static final DIRS:Array<String> = ['UP', 'DOWN', 'LEFT', 'RIGHT'];
+	static final DIRS:Array<String> = ['UP', 'DOWN', 'LEFT', 'RIGHT', 'EXTRA_1'];
 
 	var posX:Map<String, Float> = new Map();
 	var posY:Map<String, Float> = new Map();
@@ -102,15 +102,89 @@ class CrossPadEditor extends MusicBeatSubstate
 		btnResetTxt.borderSize = 2;
 		add(btnResetTxt);
 
-		hintTxt = new FlxText(48, 104, FlxG.width - 96, '点住任意一个键拖动它 · 点空白处最近的键会挪过去 · 每个键位置单独保存', 24);
-		hintTxt.setFormat(Paths.font('shingo.otf'), 22, FlxColor.WHITE, LEFT, OUTLINE, 0xFF0D090D);
+		final hintStr:String = (Options.playMode == 0
+			? '当前是钢琴键模式：四条整列点击区（固定），闪避键只在闪避曲出现。要摆十字键请在设置里改成十字键'
+			: '点住任意一个键拖动它 · 点空白处最近的键会挪过去 · 闪避键只在闪避曲出现');
+
+		hintTxt = new FlxText(48, 104, FlxG.width - 120, hintStr, 24);
+		hintTxt.setFormat(Paths.font('shingo.otf'), 24, FlxColor.WHITE, LEFT, OUTLINE, 0xFF0D090D);
 		hintTxt.borderSize = 2;
 		add(hintTxt);
 
 		group = new FlxGroup();
 		add(group);
 
-		buildSprites();
+		if (Options.playMode == 0)
+		{
+			buildPianoRefs();
+		}
+		else
+		{
+			buildSprites();
+		}
+	}
+
+	/** 钢琴键模式：把四条整列点击区和底部闪避条画出来（固定，不可拖） */
+	function buildPianoRefs():Void
+	{
+		group.clear();
+
+		final colors:Array<Int> = [0xFFC24B99, 0xFF00FFFF, 0xFF12FA05, 0xFFF9393F];
+		final names:Array<String> = ['左键', '下键', '上键', '右键'];
+		final top:Int = (Options.hitboxPos ? Std.int(FlxG.height / 4) * 3 : 0);
+		final h:Int = (Options.hitboxPos ? Std.int(FlxG.height / 4) : FlxG.height);
+		final w:Int = Std.int(FlxG.width / 4);
+
+		for (i in 0...4)
+		{
+			var col = new FlxSprite(i * w, top);
+			col.makeGraphic(w, h, colors[i], true);
+			col.alpha = 0.18;
+			col.scrollFactor.set();
+			group.add(col);
+
+			var border = new FlxSprite(i * w, top);
+			border.makeGraphic(w, h, colors[i], true);
+			border.alpha = 0.65;
+			border.scrollFactor.set();
+			group.add(border);
+
+			var inner = new FlxSprite(i * w + 3, top + 3);
+			inner.makeGraphic(w - 6, h - 6, 0xFF120F16, true);
+			inner.alpha = 0.55;
+			inner.scrollFactor.set();
+			group.add(inner);
+
+			var label = new FlxText(i * w + 14, top + 14, w - 28, names[i], 26);
+			label.setFormat(Paths.font('shingo.otf'), 26, colors[i], LEFT, OUTLINE, 0xFF0D090D);
+			label.borderSize = 2;
+			group.add(label);
+		}
+
+		// 底部闪避条（只有闪避曲才出现）
+		final extraTop:Int = Std.int(FlxG.height / 4) * 3;
+		var bar = new FlxSprite(0, extraTop);
+		bar.makeGraphic(FlxG.width, Std.int(FlxG.height / 4), 0xFF0066FF, true);
+		bar.alpha = 0.18;
+		bar.scrollFactor.set();
+		group.add(bar);
+
+		var barBorder = new FlxSprite(0, extraTop);
+		barBorder.makeGraphic(FlxG.width, Std.int(FlxG.height / 4), 0xFF0066FF, true);
+		barBorder.alpha = 0.65;
+		barBorder.scrollFactor.set();
+		group.add(barBorder);
+
+		var barInner = new FlxSprite(3, extraTop + 3);
+		barInner.makeGraphic(FlxG.width - 6, Std.int(FlxG.height / 4) - 6, 0xFF120F16, true);
+		barInner.alpha = 0.55;
+		barInner.scrollFactor.set();
+		group.add(barInner);
+
+		var barLabel = new FlxText(14, extraTop + 14, FlxG.width - 28, '闪避键（只有闪避曲出现）', 26);
+		barLabel.setFormat(Paths.font('shingo.otf'), 26, 0xFF66AAFF, LEFT, OUTLINE, 0xFF0D090D);
+		barLabel.borderSize = 2;
+		group.add(barLabel);
 	}
 
 	function keySize(dir:String):Int
@@ -178,7 +252,8 @@ class CrossPadEditor extends MusicBeatSubstate
 			return;
 		}
 
-		handleDrag();
+		if (Options.playMode != 0)
+			handleDrag();
 
 		if (FlxG.keys.justPressed.ENTER)
 			doSave();

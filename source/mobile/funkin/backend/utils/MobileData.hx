@@ -45,7 +45,7 @@ class MobileData
 	{
 		if (Options.crossPadX >= 0)
 			return Options.crossPadX;
-		return (Options.playMode == 2 ? FlxG.width - 150 : 150);
+		return 150;
 	}
 
 	public static function crossCenterY():Float

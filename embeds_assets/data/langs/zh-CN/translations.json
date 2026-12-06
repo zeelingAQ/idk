@@ -495,7 +495,7 @@
 		"StreamedMusic": "流式音乐",
 		"StreamedVocals": "流式人声",
 		"StrumUnderlayAlpha": "判定线底纹透明度",
-		"TouchPadAlpha": "触摸板透明度",
+		"TouchPadAlpha": "触屏按键透明度",
 		"HitboxAlpha": "钢琴键透明度",
 		"HitboxPos": "钢琴键位置",
 		"OldPadTexture": "使用旧版触摸板贴图",
@@ -509,9 +509,8 @@
 		"PadStyleCross": "十字键",
 		"PlayMode": "打歌操作方式",
 		"PadCustomize": "按键自定义",
-		"PlayModeHitbox": "钢琴键（默认）",
-		"PlayModeLeft": "十字键 · 左",
-		"PlayModeRight": "十字键 · 右"
+		"PlayModeHitbox": "钢琴键",
+		"PlayModeLeft": "十字键"
 	},
 	"Title": {
 		"PressConfirm": "点击屏幕进入",

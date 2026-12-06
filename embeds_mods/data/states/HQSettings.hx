@@ -325,22 +325,13 @@ var mobileSettingsList = [
 		upperLimit: 1
 	},
 	{
-		nameKey: 'HitboxAlpha',
-		descriptionKey: 'Placeholder Text',
-		type: 'float',
-		defaultValue: false,
-		parentValue: 'hitboxAlpha',
-		lowerLimit: 0.1,
-		upperLimit: 1
-	},
-	{
 		nameKey: 'PlayMode',
 		descriptionKey: 'Placeholder Text',
 		type: 'intchoice',
 		defaultValue: 0,
 		parentValue: 'playMode',
-		choices: [0, 1, 2],
-		choiceNames: ['PlayModeHitbox', 'PlayModeLeft', 'PlayModeRight']
+		choices: [0, 1],
+		choiceNames: ['PlayModeHitbox', 'PlayModeLeft']
 	},
 	{
 		nameKey: 'PadCustomize',

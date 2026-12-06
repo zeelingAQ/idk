@@ -37,7 +37,7 @@ class SettingOptionUI extends FlxBasic
 		group.add(option_BG);
 
 		option_Name = new FlxText(75, 20, option_BG.width, i18n.tr('Settings/${data.nameKey}'));
-		option_Name.setFormat(Paths.font("shingo.otf"), 42, FlxColor.WHITE, FlxTextAlign.LEFT, FlxTextBorderStyle.OUTLINE, 0xFF0D090D);
+		option_Name.setFormat(Paths.font(pickFont(i18n.tr('Settings/${data.nameKey}'))), 42, FlxColor.WHITE, FlxTextAlign.LEFT, FlxTextBorderStyle.OUTLINE, 0xFF0D090D);
 		option_Name.borderSize = 2.0;
 		group.add(option_Name);
 
@@ -285,6 +285,16 @@ class SettingOptionUI extends FlxBasic
 		}
 
 		option_Setting.text = formatCurOption();
+		option_Setting.setFormat(Paths.font(pickFont(option_Setting.text)), option_Setting.size, FlxColor.WHITE, FlxTextAlign.RIGHT,
+			FlxTextBorderStyle.OUTLINE, 0xFF0D090D);
+	}
+
+	/** shingo.otf 里没有「钢」这个字，含它的文本用 bunkyu 打，避免缺字变空白 */
+	public static function pickFont(txt:String):String
+	{
+		if (txt != null && txt.indexOf('钢') >= 0)
+			return 'bunkyu.otf';
+		return 'shingo.otf';
 	}
 
 	public function formatCurOption():String

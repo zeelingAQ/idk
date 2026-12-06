@@ -169,7 +169,7 @@ class Hitbox extends MobileInputManager
 				if (hintTween != null)
 					hintTween.cancel();
 
-				hintTween = FlxTween.tween(hint, {alpha: Options.hitboxAlpha}, Options.hitboxAlpha / 100, {
+				hintTween = FlxTween.tween(hint, {alpha: Options.touchPadAlpha}, Options.touchPadAlpha / 100, {
 					ease: FlxEase.circInOut,
 					onComplete: (twn:FlxTween) -> hintTween = null
 				});
@@ -182,7 +182,7 @@ class Hitbox extends MobileInputManager
 				if (hintTween != null)
 					hintTween.cancel();
 
-				hintTween = FlxTween.tween(hint, {alpha: 0.00001}, Options.hitboxAlpha / 10, {
+				hintTween = FlxTween.tween(hint, {alpha: 0.00001}, Options.touchPadAlpha / 10, {
 					ease: FlxEase.circInOut,
 					onComplete: (twn:FlxTween) -> hintTween = null
 				});
