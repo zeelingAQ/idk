@@ -113,6 +113,17 @@ class CrossPadEditor extends MusicBeatSubstate
 		buildSprites();
 	}
 
+	function keySize(dir:String):Int
+		return (dir == 'EXTRA_1' ? Std.int(MobileData.CROSS_SIZE * 0.9) : MobileData.CROSS_SIZE);
+
+	function buildSprites():Void
+	{
+		group.clear();
+
+		for (d in DIRS)
+			drawKey(d, posX.get(d), posY.get(d), keySize(d));
+	}
+
 	function colorOf(dir:String):Int
 	{
 		return switch (dir)
