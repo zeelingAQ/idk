@@ -48,8 +48,8 @@ class CrossPadEditor extends MusicBeatSubstate
 		for (d in DIRS)
 		{
 			final p = MobileData.crossKeyCenter(d);
-			posX.set(d, p[0]);
-			posY.set(d, p[1]);
+			posX.set(d, MobileData.clampX(p[0], d));
+			posY.set(d, MobileData.clampY(p[1], d));
 		}
 
 		// 旧存档要是挤成一团（之前存坏的），直接按默认摆
@@ -214,6 +214,27 @@ class CrossPadEditor extends MusicBeatSubstate
 	function drawKey(dir:String, kx:Float, ky:Float, size:Int):Void
 	{
 		final color:Int = colorOf(dir);
+		// 旧版图集：跟设置界面里那套触屏按钮用同一张图（双帧，取常态那一帧）
+		if (Options.oldPadTexture)
+		{
+			final nm:String = (dir == 'EXTRA_1' ? 'd' : dir.toLowerCase());
+			final oldPath:String = 'assets/mobile/images/virtualpad/$nm.png';
+			if (openfl.utils.Assets.exists(oldPath))
+			{
+				final bmd = openfl.utils.Assets.getBitmapData(oldPath);
+				var pad = new FlxSprite(kx - size / 2, ky - size / 2);
+				pad.loadGraphic(bmd, true, Std.int(bmd.width / 2), bmd.height);
+				pad.animation.frameIndex = 0;
+				pad.setGraphicSize(size, size);
+				pad.updateHitbox();
+				pad.color = color;
+				pad.antialiasing = Options.antialiasing;
+				pad.scrollFactor.set();
+				group.add(pad);
+				return;
+			}
+		}
+
 		final bgPath = 'assets/mobile/images/touchpad/bg.png';
 
 		if (openfl.utils.Assets.exists(bgPath))
@@ -339,16 +360,24 @@ class CrossPadEditor extends MusicBeatSubstate
 		if (!allowDrag)
 			return;
 
-		// 必须真的按在某个键身上才算，空白处点了什么都不做
+		// 必须真的按在某个键身上才算，空白处点了什么都不做；抓离手指最近的那个键
+		var bestDir:String = null;
+		var bestDist:Float = 1e9;
 		for (d in DIRS)
 		{
-			final hs = keySize(d) * 0.5;
-			if (Math.abs(p.x - posX.get(d)) <= hs && Math.abs(p.y - posY.get(d)) <= hs)
+			final dx = p.x - posX.get(d);
+			final dy = p.y - posY.get(d);
+			final dist = Math.sqrt(dx * dx + dy * dy);
+			if (dist <= MobileData.keyRadius(d) && dist < bestDist)
 			{
-				dragKey = d;
-				last.set(p.x, p.y);
-				break;
+				bestDist = dist;
+				bestDir = d;
 			}
+		}
+		if (bestDir != null)
+		{
+			dragKey = bestDir;
+			last.set(p.x, p.y);
 		}
 	}
 
@@ -357,9 +386,8 @@ class CrossPadEditor extends MusicBeatSubstate
 
 	function moveKey(dir:String, x:Float, y:Float):Void
 	{
-		final hs = keySize(dir) * 0.62;
-		posX.set(dir, FlxMath.bound(x, hs, FlxG.width - hs));
-		posY.set(dir, FlxMath.bound(y, hs, FlxG.height - hs));
+		posX.set(dir, MobileData.clampX(x, dir));
+		posY.set(dir, MobileData.clampY(y, dir));
 		buildSprites();
 	}
 

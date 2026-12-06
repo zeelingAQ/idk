@@ -1832,6 +1832,29 @@ class PlayState extends MusicBeatState
 	function makeCrossSprite(file:String, color:Int, cx:Float, cy:Float, size:Int):Void
 	{
 		final bgPath = 'assets/mobile/images/touchpad/bg.png';
+		// 旧版图集：和设置界面里的触屏按钮同一张图
+		if (Options.oldPadTexture)
+		{
+			final nm:String = (file == 'EXTRA_1' ? 'd' : file.toLowerCase());
+			final oldPath:String = 'assets/mobile/images/virtualpad/$nm.png';
+			if (openfl.utils.Assets.exists(oldPath))
+			{
+				final bmd = openfl.utils.Assets.getBitmapData(oldPath);
+				var pad = new FlxSprite(cx - size / 2, cy - size / 2);
+				pad.loadGraphic(bmd, true, Std.int(bmd.width / 2), bmd.height);
+				pad.animation.frameIndex = 0;
+				pad.setGraphicSize(size, size);
+				pad.updateHitbox();
+				pad.color = color;
+				pad.alpha = Options.touchPadAlpha;
+				pad.antialiasing = Options.antialiasing;
+				pad.scrollFactor.set();
+				if (hboxCam != null) pad.cameras = [hboxCam];
+				add(pad);
+				return;
+			}
+		}
+
 		final arrowPath = 'assets/mobile/images/touchpad/${file}.png';
 
 		if (openfl.utils.Assets.exists(bgPath))

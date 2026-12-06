@@ -6,6 +6,7 @@ import haxe.Json;
 import haxe.io.Path;
 import openfl.utils.Assets;
 import flixel.util.FlxSave;
+import flixel.math.FlxMath;
 
 /**
  * ...
@@ -38,7 +39,7 @@ class MobileData
 
 	/** 打歌十字键的公共尺寸：按键边长、四个方向离中心的距离 */
 	public static var CROSS_SIZE:Int = 128;
-	public static var CROSS_DIST:Int = 100;
+	public static var CROSS_DIST:Int = 128;
 
 	/** 打歌十字键：中心点（没自定义过就按左右模式给默认位置） */
 	public static function crossCenterX():Float
@@ -67,7 +68,7 @@ class MobileData
 			case 'DOWN': [cx, cy + d];
 			case 'LEFT': [cx - d, cy];
 			case 'RIGHT': [cx + d, cy];
-			default: [cx + d * 0.95 + CROSS_SIZE * 0.45, cy + d * 0.95 + CROSS_SIZE * 0.45];
+			default: [cx + d + CROSS_SIZE * 0.62 + 90, cy];
 		};
 	}
 
@@ -78,9 +79,26 @@ class MobileData
 		{
 			final v = Reflect.field(save.data.crossKeys, dir);
 			if (v != null)
-				return [v[0], v[1]];
+				return [clampX(v[0], dir), clampY(v[1], dir)];
 		}
-		return defaultCrossKeyCenter(dir);
+		final d = defaultCrossKeyCenter(dir);
+		return [clampX(d[0], dir), clampY(d[1], dir)];
+	}
+
+	/** 键心的安全范围：保证整个按键都在屏幕内，免得存到屏幕外就再也拖不回来 */
+	public static function keyRadius(dir:String):Float
+		return (dir == 'EXTRA_1' ? CROSS_SIZE * 0.9 : CROSS_SIZE) * 0.62;
+
+	public static function clampX(x:Float, dir:String):Float
+	{
+		final r = keyRadius(dir);
+		return FlxMath.bound(x, r, FlxG.width - r);
+	}
+
+	public static function clampY(y:Float, dir:String):Float
+	{
+		final r = keyRadius(dir);
+		return FlxMath.bound(y, r, FlxG.height - r);
 	}
 
 	public static function setCrossKeyCenter(dir:String, x:Float, y:Float):Void
