@@ -258,8 +258,8 @@ class SettingOptionUI extends FlxBasic
 				Conductor.songOffset = currentValue;
 			#if TOUCH_CONTROLS
 			case 'touchPadAlpha':
+				MusicBeatState.refreshPadAlpha();
 			case 'uiPadAlpha':
-				// 两项各管一边：打歌键看 touchPadAlpha，界面键看 uiPadAlpha，统一在源码里算
 				MusicBeatState.refreshPadAlpha();
 			case 'padStyle':
 			{
