@@ -1464,6 +1464,15 @@ class PlayState extends MusicBeatState
 	{
 		scripts.call("update", [elapsed]);
 
+		#if TOUCH_CONTROLS
+		// 兜底：不管走哪条流程开局，只要真的开始打歌了就把十字键显示回来
+		if (!crossShown && crossSprites.length > 0 && (startedCountdown || Conductor.songPosition > 0))
+		{
+			hitbox.visible = true; // 判定区跟着一起恢复，外观和输入不会脱节
+			showCrossPad();
+		}
+		#end
+
 		if (inCutscene) {
 			super.update(elapsed);
 			scripts.call("postUpdate", [elapsed]);
@@ -1836,70 +1845,30 @@ class PlayState extends MusicBeatState
 			makeCrossSprite('EXTRA_1', 0xFF0066FF, p[0], p[1], Std.int(S * 0.9));
 		}
 
-		// 开局先藏着，等倒计时结束（真正开始打歌）才出现
+		// 开局先藏着，等真正开始打歌再显示（update 里有兜底，任何路径都会恢复）
 		for (spr in crossSprites)
 			spr.visible = false;
-
-		if (hitbox != null)
-		{
-			if (hitbox.onButtonDown != null)
-				hitbox.onButtonDown.add(b -> animateCrossKey(b, true));
-			if (hitbox.onButtonUp != null)
-				hitbox.onButtonUp.add(b -> animateCrossKey(b, false));
-		}
+		crossShown = false;
 	}
 
 	/** 打歌时每个方向键的外观。按下用图集自带的按下帧/提亮，不做缩放 */
 	var crossSprites:Array<FlxSprite> = [];
 	var crossSpriteDirs:Array<String> = [];
 	var crossSpriteAlpha:Array<Float> = [];
-	var crossSpriteColor:Array<Int> = [];
-
-	function crossDirOf(b:TouchButton):String
-	{
-		if (b == null || b.IDs == null || b.IDs.length == 0)
-			return null;
-		return switch (b.IDs[0])
-		{
-			case MobileInputID.HITBOX_LEFT: 'LEFT';
-			case MobileInputID.HITBOX_DOWN: 'DOWN';
-			case MobileInputID.HITBOX_UP: 'UP';
-			case MobileInputID.HITBOX_RIGHT: 'RIGHT';
-			case MobileInputID.EXTRA_1: 'EXTRA_1';
-			default: null;
-		}
-	}
-
-	function animateCrossKey(b:TouchButton, down:Bool):Void
-	{
-		final dir = crossDirOf(b);
-		if (dir == null)
-			return;
-
-		for (i in 0...crossSpriteDirs.length)
-		{
-			if (crossSpriteDirs[i] != dir)
-				continue;
-
-			final spr = crossSprites[i];
-
-			// 旧版图集是双帧（常态 / 按下），直接切帧，这是图集本身带的按下动作
-			// 旧版图集是双帧（常态 / 按下），直接切帧，这就是图集自带的按下动作
-			if (spr.frames != null && spr.frames.frames != null && spr.frames.frames.length > 1)
-				spr.animation.frameIndex = down ? 1 : 0;
-			else
-				spr.color = down ? FlxColor.interpolate(crossSpriteColor[i], 0xFFFFFFFF, 0.6) : crossSpriteColor[i];
-		}
-	}
 
 	function showCrossPad():Void
 	{
+		if (crossShown)
+			return;
+		crossShown = true;
 		for (i in 0...crossSprites.length)
 		{
 			crossSprites[i].visible = true;
 			crossSprites[i].alpha = crossSpriteAlpha[i];
 		}
 	}
+
+	var crossShown:Bool = false;
 
 	function makeCrossSprite(file:String, color:Int, cx:Float, cy:Float, size:Int):Void
 	{
@@ -1969,7 +1938,6 @@ class PlayState extends MusicBeatState
 		crossSprites.push(spr);
 		crossSpriteDirs.push(dir);
 		crossSpriteAlpha.push(spr.alpha);
-		crossSpriteColor.push(spr.color);
 	}
 	#end
 
