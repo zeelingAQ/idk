@@ -334,15 +334,6 @@ var mobileSettingsList = [
 		upperLimit: 1
 	},
 	{
-		nameKey: 'PlayMode',
-		descriptionKey: 'Placeholder Text',
-		type: 'intchoice',
-		defaultValue: 0,
-		parentValue: 'playMode',
-		choices: [0, 1, 2],
-		choiceNames: ['PlayModeHitbox', 'PlayModeLeft', 'PlayModeRight']
-	},
-	{
 		nameKey: 'PadCustomize',
 		descriptionKey: 'Placeholder Text',
 		type: 'openCrossEditor',

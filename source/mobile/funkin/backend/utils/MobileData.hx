@@ -55,6 +55,54 @@ class MobileData
 		return FlxG.height - 150;
 	}
 
+	/** 某个键的默认中心点（按打歌操作方式与整体中心推算） */
+	public static function defaultCrossKeyCenter(dir:String):Array<Float>
+	{
+		final cx:Float = crossCenterX();
+		final cy:Float = crossCenterY();
+		final d:Float = CROSS_DIST;
+		return switch (dir)
+		{
+			case 'UP': [cx, cy - d];
+			case 'DOWN': [cx, cy + d];
+			case 'LEFT': [cx - d, cy];
+			case 'RIGHT': [cx + d, cy];
+			default: [cx + d * 0.95 + CROSS_SIZE * 0.45, cy + d * 0.95 + CROSS_SIZE * 0.45];
+		};
+	}
+
+	/** 某个键实际用的中心点（拖过就用拖的） */
+	public static function crossKeyCenter(dir:String):Array<Float>
+	{
+		if (save != null && save.data.crossKeys != null)
+		{
+			final v = Reflect.field(save.data.crossKeys, dir);
+			if (v != null)
+				return [v[0], v[1]];
+		}
+		return defaultCrossKeyCenter(dir);
+	}
+
+	public static function setCrossKeyCenter(dir:String, x:Float, y:Float):Void
+	{
+		if (save == null)
+			return;
+		if (save.data.crossKeys == null)
+			save.data.crossKeys = {};
+		Reflect.setField(save.data.crossKeys, dir, [x, y]);
+	}
+
+	public static function clearCrossKeys():Void
+	{
+		if (save == null)
+			return;
+		save.data.crossKeys = {};
+		save.flush();
+	}
+
+	public static function hasCrossKeys():Bool
+		return save != null && save.data.crossKeys != null && Reflect.fields(save.data.crossKeys).length > 0;
+
 	static function padKey(touchPad:TouchPad):String
 		return '${touchPad.curDPadMode}|${touchPad.curActionMode}';
 

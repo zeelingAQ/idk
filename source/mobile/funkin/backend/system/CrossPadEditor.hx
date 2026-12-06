@@ -1,6 +1,7 @@
 package mobile.funkin.backend.system;
 
 #if TOUCH_CONTROLS
+import haxe.ds.Map;
 import flixel.FlxSprite;
 import flixel.group.FlxGroup;
 import flixel.math.FlxMath;
@@ -11,14 +12,17 @@ import funkin.backend.MusicBeatSubstate;
 import mobile.funkin.backend.utils.MobileData;
 
 /**
- * PAD CUSTOM：打歌方向键的摆位页。
- * 上面两行可选「打歌操作方式」和「触屏按键透明度」，
- * 下面的十字键整块可以拖动，A 保存退出，B 恢复默认位置。
+ * PAD CUSTOM：打歌方向键的独立摆位页。
+ * 每个方向键、闪避键都能单独拖动，位置分别保存。
+ * A 保存退出，B 恢复默认。
  */
 class CrossPadEditor extends MusicBeatSubstate
 {
-	var cx:Float = 150;
-	var cy:Float = 570;
+	static final DIRS:Array<String> = ['UP', 'DOWN', 'LEFT', 'RIGHT', 'EXTRA_1'];
+	static final NAMES:Array<String> = ['上', '下', '左', '右', '闪避'];
+
+	var posX:Map<String, Float> = new Map();
+	var posY:Map<String, Float> = new Map();
 
 	var group:FlxGroup;
 	var bg:FlxSprite;
@@ -27,7 +31,7 @@ class CrossPadEditor extends MusicBeatSubstate
 	var rowOpacity:FlxText;
 	var hintTxt:FlxText;
 
-	var dragging:Bool = false;
+	var dragKey:String = null;
 	var last:FlxPoint = new FlxPoint();
 
 	var sel:Int = 2;
@@ -36,30 +40,34 @@ class CrossPadEditor extends MusicBeatSubstate
 	{
 		super();
 
-		cx = MobileData.crossCenterX();
-		cy = MobileData.crossCenterY();
+		for (d in DIRS)
+		{
+			final p = MobileData.crossKeyCenter(d);
+			posX.set(d, p[0]);
+			posY.set(d, p[1]);
+		}
 
 		bg = new FlxSprite().makeGraphic(FlxG.width, FlxG.height, 0xFF000000);
 		bg.alpha = 0.55;
 		add(bg);
 
-		title = new FlxText(48, 36, FlxG.width - 96, 'PAD CUSTOM');
+		title = new FlxText(48, 60, FlxG.width - 96, 'PAD CUSTOM');
 		title.setFormat(Paths.font('shingo.otf'), 44, FlxColor.WHITE, LEFT, OUTLINE, 0xFF0D090D);
 		title.borderSize = 3;
 		add(title);
 
-		rowMode = new FlxText(48, 110, FlxG.width - 96, '', 32);
+		rowMode = new FlxText(48, 130, FlxG.width - 96, '', 32);
 		rowMode.setFormat(Paths.font('shingo.otf'), 32, FlxColor.WHITE, LEFT, OUTLINE, 0xFF0D090D);
 		rowMode.borderSize = 2;
 		add(rowMode);
 
-		rowOpacity = new FlxText(48, 165, FlxG.width - 96, '', 32);
+		rowOpacity = new FlxText(48, 180, FlxG.width - 96, '', 32);
 		rowOpacity.setFormat(Paths.font('shingo.otf'), 32, FlxColor.WHITE, LEFT, OUTLINE, 0xFF0D090D);
 		rowOpacity.borderSize = 2;
 		add(rowOpacity);
 
-		hintTxt = new FlxText(48, 220, FlxG.width - 96, '按住十字键拖动摆位置 · A 保存退出 · B 恢复默认', 28);
-		hintTxt.setFormat(Paths.font('shingo.otf'), 28, FlxColor.WHITE, LEFT, OUTLINE, 0xFF0D090D);
+		hintTxt = new FlxText(48, 230, FlxG.width - 96, '每个键都能单独拖 · A 保存退出 · B 恢复默认', 26);
+		hintTxt.setFormat(Paths.font('shingo.otf'), 26, FlxColor.WHITE, LEFT, OUTLINE, 0xFF0D090D);
 		hintTxt.borderSize = 2;
 		add(hintTxt);
 
@@ -87,23 +95,36 @@ class CrossPadEditor extends MusicBeatSubstate
 		rowOpacity.text = (sel == 1 ? '> ' : '') + '触屏按键透明度：${Math.round(Options.touchPadAlpha * 100)}%';
 	}
 
+	function keySize(dir:String):Int
+		return (dir == 'EXTRA_1' ? Std.int(MobileData.CROSS_SIZE * 0.9) : MobileData.CROSS_SIZE);
+
 	function buildSprites():Void
 	{
 		group.clear();
 
-		final S:Int = MobileData.CROSS_SIZE;
-		final D:Int = MobileData.CROSS_DIST;
-
-		drawKey('UP', 0xFF12FA05, cx, cy - D, S);
-		drawKey('DOWN', 0xFF00FFFF, cx, cy + D, S);
-		drawKey('LEFT', 0xFFC24B99, cx - D, cy, S);
-		drawKey('RIGHT', 0xFFF9393F, cx + D, cy, S);
-		drawKey('EXTRA_1', 0xFF0066FF, cx + D * 0.95 + S * 0.45, cy + D * 0.95 + S * 0.45, Std.int(S * 0.9));
+		for (d in DIRS)
+		{
+			drawKey(d, Math.round(posX.get(d)), Math.round(posY.get(d)), keySize(d));
+		}
 	}
 
-	function drawKey(file:String, color:Int, kx:Float, ky:Float, size:Int):Void
+	function colorOf(dir:String):Int
 	{
+		return switch (dir)
+		{
+			case 'UP': 0xFF12FA05;
+			case 'DOWN': 0xFF00FFFF;
+			case 'LEFT': 0xFFC24B99;
+			case 'RIGHT': 0xFFF9393F;
+			default: 0xFF0066FF;
+		}
+	}
+
+	function drawKey(dir:String, kx:Float, ky:Float, size:Int):Void
+	{
+		final color:Int = colorOf(dir);
 		final bgPath = 'assets/mobile/images/touchpad/bg.png';
+
 		if (openfl.utils.Assets.exists(bgPath))
 		{
 			var ring = new FlxSprite(kx - size * 0.62, ky - size * 0.62);
@@ -116,7 +137,7 @@ class CrossPadEditor extends MusicBeatSubstate
 			group.add(ring);
 		}
 
-		final arrowPath = 'assets/mobile/images/touchpad/${file}.png';
+		final arrowPath = 'assets/mobile/images/touchpad/${dir}.png';
 		if (!openfl.utils.Assets.exists(arrowPath))
 			return;
 
@@ -135,16 +156,11 @@ class CrossPadEditor extends MusicBeatSubstate
 
 		if (controls.BACK || FlxG.keys.justPressed.ESCAPE)
 		{
-			Options.crossPadX = -1;
-			Options.crossPadY = -1;
-			Options.save();
-			FlxG.sound.play(Paths.sound('menu/cancel'));
-			close();
+			reset();
 			return;
 		}
 
-		if (sel == 2)
-			handleDrag(elapsed);
+		handleDrag();
 
 		if (controls.UP_P)
 		{
@@ -164,6 +180,13 @@ class CrossPadEditor extends MusicBeatSubstate
 			{
 				Options.playMode = FlxMath.wrap(Options.playMode + dir, 0, 2);
 				Options.save();
+				for (d in DIRS)
+				{
+					final p = MobileData.defaultCrossKeyCenter(d);
+					posX.set(d, p[0]);
+					posY.set(d, p[1]);
+				}
+				buildSprites();
 			}
 			else if (sel == 1)
 			{
@@ -174,53 +197,65 @@ class CrossPadEditor extends MusicBeatSubstate
 		}
 
 		if (controls.ACCEPT || FlxG.keys.justPressed.ENTER)
-		{
-			Options.crossPadX = cx;
-			Options.crossPadY = cy;
-			Options.save();
-			FlxG.sound.play(Paths.sound('menu/confirm'));
-			close();
-		}
+			saveAll();
 	}
 
-	function handleDrag(elapsed:Float):Void
+	function handleDrag():Void
 	{
-		final pos = FlxG.mouse.getScreenPosition();
-		final hitRadius:Float = MobileData.CROSS_DIST + MobileData.CROSS_SIZE;
+		final p = FlxG.mouse.getScreenPosition();
 
-		if (FlxG.mouse.justPressed && dist(pos.x, pos.y) < hitRadius)
+		if (FlxG.mouse.justPressed)
 		{
-			dragging = true;
-			last.set(pos.x, pos.y);
+			dragKey = null;
+			for (d in DIRS)
+			{
+				final size = keySize(d);
+				if (Math.abs(p.x - posX.get(d)) <= size * 0.7 && Math.abs(p.y - posY.get(d)) <= size * 0.7)
+				{
+					dragKey = d;
+					last.set(p.x, p.y);
+					break;
+				}
+			}
 		}
 
-		if (dragging && FlxG.mouse.pressed)
+		if (dragKey != null && FlxG.mouse.pressed)
 		{
-			cx += pos.x - last.x;
-			cy += pos.y - last.y;
-			last.set(pos.x, pos.y);
+			var nx = posX.get(dragKey) + (p.x - last.x);
+			var ny = posY.get(dragKey) + (p.y - last.y);
+			nx = FlxMath.bound(nx, 40, FlxG.width - 40);
+			ny = FlxMath.bound(ny, 40, FlxG.height - 40);
+			posX.set(dragKey, nx);
+			posY.set(dragKey, ny);
+			last.set(p.x, p.y);
+			buildSprites();
 		}
 
 		if (FlxG.mouse.justReleased)
-			dragging = false;
-
-		final step = 420 * elapsed;
-		if (FlxG.keys.pressed.LEFT)
-			cx -= step;
-		if (FlxG.keys.pressed.RIGHT)
-			cx += step;
-		if (FlxG.keys.pressed.UP)
-			cy -= step;
-		if (FlxG.keys.pressed.DOWN)
-			cy += step;
-
-		cx = FlxMath.bound(cx, MobileData.CROSS_SIZE, FlxG.width - MobileData.CROSS_SIZE);
-		cy = FlxMath.bound(cy, MobileData.CROSS_SIZE, FlxG.height - MobileData.CROSS_SIZE);
-
-		buildSprites();
+			dragKey = null;
 	}
 
-	function dist(x:Float, y:Float):Float
-		return Math.sqrt((x - cx) * (x - cx) + (y - cy) * (y - cy));
+	function saveAll():Void
+	{
+		for (d in DIRS)
+			MobileData.setCrossKeyCenter(d, posX.get(d), posY.get(d));
+
+		Options.save();
+		if (MobileData.save != null)
+			MobileData.save.flush();
+
+		FlxG.sound.play(Paths.sound('menu/confirm'));
+		close();
+	}
+
+	function reset():Void
+	{
+		MobileData.clearCrossKeys();
+		Options.crossPadX = -1;
+		Options.crossPadY = -1;
+		Options.save();
+		FlxG.sound.play(Paths.sound('menu/cancel'));
+		close();
+	}
 }
 #end

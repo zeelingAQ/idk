@@ -109,23 +109,27 @@ class Hitbox extends MobileInputManager
 	function buildCrossPad():Void
 	{
 		final S:Int = MobileData.CROSS_SIZE;
-		final D:Int = MobileData.CROSS_DIST;
-		final cx:Float = MobileData.crossCenterX();
-		final cy:Float = MobileData.crossCenterY();
 
-		buttonUp = createHint(cx - S / 2, cy - D - S / 2, S, S, 0xFF12FA05, false);
-		buttonDown = createHint(cx - S / 2, cy + D - S / 2, S, S, 0xFF00FFFF, false);
-		buttonLeft = createHint(cx - D - S / 2, cy - S / 2, S, S, 0xFFC24B99, false);
-		buttonRight = createHint(cx + D - S / 2, cy - S / 2, S, S, 0xFFF9393F, false);
+		var p:Array<Float> = MobileData.crossKeyCenter('UP');
+		buttonUp = createHint(p[0] - S / 2, p[1] - S / 2, S, S, 0xFF12FA05, false);
+		p = MobileData.crossKeyCenter('DOWN');
+		buttonDown = createHint(p[0] - S / 2, p[1] - S / 2, S, S, 0xFF00FFFF, false);
+		p = MobileData.crossKeyCenter('LEFT');
+		buttonLeft = createHint(p[0] - S / 2, p[1] - S / 2, S, S, 0xFFC24B99, false);
+		p = MobileData.crossKeyCenter('RIGHT');
+		buttonRight = createHint(p[0] - S / 2, p[1] - S / 2, S, S, 0xFFF9393F, false);
+
 		add(buttonLeft);
 		add(buttonDown);
 		add(buttonUp);
 		add(buttonRight);
 
-		// 闪避曲（vexation 之类）在十字键右下方补一个闪避键
+		// 闪避曲（vexation 之类）补一个闪避键
 		if (funkin.game.PlayState.qqqeb)
 		{
-			buttonExtra = createHint(cx + D * 0.95, cy + D * 0.95, Std.int(S * 0.9), Std.int(S * 0.9), 0xFF0066FF, false);
+			final DS:Int = Std.int(S * 0.9);
+			p = MobileData.crossKeyCenter('EXTRA_1');
+			buttonExtra = createHint(p[0] - DS / 2, p[1] - DS / 2, DS, DS, 0xFF0066FF, false);
 			add(buttonExtra);
 		}
 	}

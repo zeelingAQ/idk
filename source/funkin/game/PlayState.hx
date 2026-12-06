@@ -1813,18 +1813,20 @@ class PlayState extends MusicBeatState
 	function addCrossPadGraphics():Void
 	{
 		final S:Int = mobile.funkin.backend.utils.MobileData.CROSS_SIZE;
-		final D:Int = mobile.funkin.backend.utils.MobileData.CROSS_DIST;
-		final cx:Float = mobile.funkin.backend.utils.MobileData.crossCenterX();
-		final cy:Float = mobile.funkin.backend.utils.MobileData.crossCenterY();
+		var p:Array<Float> = mobile.funkin.backend.utils.MobileData.crossKeyCenter('UP');
+		makeCrossSprite('UP', 0xFF12FA05, p[0], p[1], S);
+		p = mobile.funkin.backend.utils.MobileData.crossKeyCenter('DOWN');
+		makeCrossSprite('DOWN', 0xFF00FFFF, p[0], p[1], S);
+		p = mobile.funkin.backend.utils.MobileData.crossKeyCenter('LEFT');
+		makeCrossSprite('LEFT', 0xFFC24B99, p[0], p[1], S);
+		p = mobile.funkin.backend.utils.MobileData.crossKeyCenter('RIGHT');
+		makeCrossSprite('RIGHT', 0xFFF9393F, p[0], p[1], S);
 
-		makeCrossSprite('UP', 0xFF12FA05, cx, cy - D, S);
-		makeCrossSprite('DOWN', 0xFF00FFFF, cx, cy + D, S);
-		makeCrossSprite('LEFT', 0xFFC24B99, cx - D, cy, S);
-		makeCrossSprite('RIGHT', 0xFFF9393F, cx + D, cy, S);
-
-		// 闪避曲补一个闪避键（D 图标），和闪避的判定区位置一致
 		if (funkin.game.PlayState.qqqeb)
-			makeCrossSprite('EXTRA_1', 0xFF0066FF, cx + D * 0.95 + S * 0.45, cy + D * 0.95 + S * 0.45, Std.int(S * 0.9));
+		{
+			p = mobile.funkin.backend.utils.MobileData.crossKeyCenter('EXTRA_1');
+			makeCrossSprite('EXTRA_1', 0xFF0066FF, p[0], p[1], Std.int(S * 0.9));
+		}
 	}
 
 	function makeCrossSprite(file:String, color:Int, cx:Float, cy:Float, size:Int):Void
