@@ -222,10 +222,14 @@ class CrossPadEditor extends MusicBeatSubstate
 			if (openfl.utils.Assets.exists(oldPath))
 			{
 				final bmd = openfl.utils.Assets.getBitmapData(oldPath);
-				var pad = new FlxSprite(kx - size / 2, ky - size / 2);
-				pad.loadGraphic(bmd, true, Std.int(bmd.width / 2), bmd.height);
+				// 和设置界面里那套触屏按钮同一尺寸（1.5 倍），常态就是这个大小
+				final fw:Int = Std.int(bmd.width / 2);
+				final dw:Int = Std.int(fw * 1.5);
+				final dh:Int = Std.int(bmd.height * 1.5);
+				var pad = new FlxSprite(kx - dw / 2, ky - dh / 2);
+				pad.loadGraphic(bmd, true, fw, bmd.height);
 				pad.animation.frameIndex = 0;
-				pad.setGraphicSize(size, size);
+				pad.setGraphicSize(dw, dh);
 				pad.updateHitbox();
 				pad.color = color;
 				pad.antialiasing = Options.antialiasing;

@@ -88,6 +88,8 @@ class MobileData
 		if (v == null || v < CROSS_SAVE_VER)
 		{
 			save.data.crossKeys = {};
+			Options.crossPadX = -1;
+			Options.crossPadY = -1;
 			Reflect.setField(save.data, 'crossKeysVersion', CROSS_SAVE_VER);
 			save.flush();
 		}

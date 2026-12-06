@@ -1849,11 +1849,11 @@ class PlayState extends MusicBeatState
 		}
 	}
 
-	/** 触屏图集里每个方向键的外观，按下时放大提亮，松开还原 */
+	/** 打歌时每个方向键的外观。按下用图集自带的按下帧/提亮，不做缩放 */
 	var crossSprites:Array<FlxSprite> = [];
 	var crossSpriteDirs:Array<String> = [];
-	var crossSpriteBase:Array<Float> = [];
-	var crossTweens:Array<FlxTween> = [];
+	var crossSpriteAlpha:Array<Float> = [];
+	var crossSpriteColor:Array<Int> = [];
 
 	function crossDirOf(b:TouchButton):String
 	{
@@ -1875,26 +1875,29 @@ class PlayState extends MusicBeatState
 		final dir = crossDirOf(b);
 		if (dir == null)
 			return;
+
 		for (i in 0...crossSpriteDirs.length)
 		{
 			if (crossSpriteDirs[i] != dir)
 				continue;
+
 			final spr = crossSprites[i];
-			final base = crossSpriteBase[i];
-			final target = down ? base * 1.18 : base;
-			spr.alpha = down ? 1 : Options.touchPadAlpha;
-			if (crossTweens[i] != null)
-				crossTweens[i].cancel();
-			crossTweens[i] = FlxTween.tween(spr.scale, {x: target, y: target}, 0.07, {ease: FlxEase.quadOut});
+
+			// 旧版图集是双帧（常态 / 按下），直接切帧，这是图集本身带的按下动作
+			// 旧版图集是双帧（常态 / 按下），直接切帧，这就是图集自带的按下动作
+			if (spr.frames != null && spr.frames.frames != null && spr.frames.frames.length > 1)
+				spr.animation.frameIndex = down ? 1 : 0;
+			else
+				spr.color = down ? FlxColor.interpolate(crossSpriteColor[i], 0xFFFFFFFF, 0.6) : crossSpriteColor[i];
 		}
 	}
 
 	function showCrossPad():Void
 	{
-		for (spr in crossSprites)
+		for (i in 0...crossSprites.length)
 		{
-			spr.visible = true;
-			spr.alpha = Options.touchPadAlpha;
+			crossSprites[i].visible = true;
+			crossSprites[i].alpha = crossSpriteAlpha[i];
 		}
 	}
 
@@ -1909,10 +1912,14 @@ class PlayState extends MusicBeatState
 			if (openfl.utils.Assets.exists(oldPath))
 			{
 				final bmd = openfl.utils.Assets.getBitmapData(oldPath);
-				var pad = new FlxSprite(cx - size / 2, cy - size / 2);
-				pad.loadGraphic(bmd, true, Std.int(bmd.width / 2), bmd.height);
+				// 跟设置界面里那套触屏按钮一样按 1.5 倍显示，常态就是这个大小，不做缩放动画
+				final fw:Int = Std.int(bmd.width / 2);
+				final dw:Int = Std.int(fw * 1.5);
+				final dh:Int = Std.int(bmd.height * 1.5);
+				var pad = new FlxSprite(cx - dw / 2, cy - dh / 2);
+				pad.loadGraphic(bmd, true, fw, bmd.height);
 				pad.animation.frameIndex = 0;
-				pad.setGraphicSize(size, size);
+				pad.setGraphicSize(dw, dh);
 				pad.updateHitbox();
 				pad.color = color;
 				pad.alpha = Options.touchPadAlpha;
@@ -1961,8 +1968,8 @@ class PlayState extends MusicBeatState
 	{
 		crossSprites.push(spr);
 		crossSpriteDirs.push(dir);
-		crossSpriteBase.push(spr.scale.x);
-		crossTweens.push(null);
+		crossSpriteAlpha.push(spr.alpha);
+		crossSpriteColor.push(spr.color);
 	}
 	#end
 
