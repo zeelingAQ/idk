@@ -304,7 +304,19 @@ class TypedTouchButton<T:FlxSprite> extends FlxSprite implements IFlxInput
 	}
 
 	function updateStatusAnimation():Void
-		animation.play(statusAnimations[status]);
+	{
+		final anim:String = statusAnimations[status];
+		if (anim != null && animation.exists(anim))
+		{
+			animation.play(anim);
+			return;
+		}
+
+		// 旧版虚拟键是把双帧图集直接塞进 frames（没走 loadGraphic，所以没注册动画），
+		// 这里按状态切帧，不然 animation.play 会拿空帧表崩 Null Object Reference
+		if (frames != null && animation.numFrames > 1)
+			frameIndex = (status == PRESSED) ? 1 : 0;
+	}
 
 	/**
 	 * Just draws the button graphic and text label to the screen.
