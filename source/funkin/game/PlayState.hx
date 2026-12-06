@@ -1810,46 +1810,36 @@ class PlayState extends MusicBeatState
 
 	#if TOUCH_CONTROLS
 	/** 打歌时的方向键外观：用触屏图集里的底圈 + 箭头拼成十字，输入由 Hitbox 的十字判定区负责 */
-	static final CROSS_DIRS:Array<Array<String>> = [
-		['UP', '0xFF12FA05'],
-		['DOWN', '0xFF00FFFF'],
-		['LEFT', '0xFFC24B99'],
-		['RIGHT', '0xFFF9393F']
-	];
-
 	function addCrossPadGraphics():Void
 	{
-		final S:Int = 128;
-		final D:Int = Std.int(S * 0.55);
+		final S:Int = mobile.funkin.backend.utils.MobileData.CROSS_SIZE;
+		final D:Int = mobile.funkin.backend.utils.MobileData.CROSS_DIST;
 		final cx:Float = mobile.funkin.backend.utils.MobileData.crossCenterX();
 		final cy:Float = mobile.funkin.backend.utils.MobileData.crossCenterY();
 
-		var offsets:Array<Array<Float>> = [
-			[0, -D],
-			[0, D],
-			[-D, 0],
-			[D, 0]
-		];
+		makeCrossSprite('UP', 0xFF12FA05, cx, cy - D, S);
+		makeCrossSprite('DOWN', 0xFF00FFFF, cx, cy + D, S);
+		makeCrossSprite('LEFT', 0xFFC24B99, cx - D, cy, S);
+		makeCrossSprite('RIGHT', 0xFFF9393F, cx + D, cy, S);
 
-		for (i in 0...CROSS_DIRS.length)
-		{
-			makeCrossSprite(CROSS_DIRS[i][0], Std.parseInt(CROSS_DIRS[i][1]), cx + offsets[i][0] - S / 2, cy + offsets[i][1] - S / 2, S);
-		}
+		// 闪避曲补一个闪避键（D 图标），和闪避的判定区位置一致
+		if (funkin.game.PlayState.qqqeb)
+			makeCrossSprite('EXTRA_1', 0xFF0066FF, cx + D * 0.95 + S * 0.45, cy + D * 0.95 + S * 0.45, Std.int(S * 0.9));
 	}
 
-	function makeCrossSprite(file:String, color:Int, x:Float, y:Float, size:Int):Void
+	function makeCrossSprite(file:String, color:Int, cx:Float, cy:Float, size:Int):Void
 	{
 		final bgPath = 'assets/mobile/images/touchpad/bg.png';
 		final arrowPath = 'assets/mobile/images/touchpad/${file}.png';
 
 		if (openfl.utils.Assets.exists(bgPath))
 		{
-			var ring = new FlxSprite(x - size * 0.22, y - size * 0.22);
+			var ring = new FlxSprite(cx - size * 0.62, cy - size * 0.62);
 			ring.loadGraphic(openfl.utils.Assets.getBitmapData(bgPath));
-			ring.setGraphicSize(Std.int(size * 1.45), Std.int(size * 1.45));
+			ring.setGraphicSize(Std.int(size * 1.24), Std.int(size * 1.24));
 			ring.updateHitbox();
 			ring.color = color;
-			ring.alpha = Options.touchPadAlpha * 0.75;
+			ring.alpha = Options.touchPadAlpha * 0.7;
 			ring.antialiasing = Options.antialiasing;
 			ring.scrollFactor.set();
 			if (hboxCam != null) ring.cameras = [hboxCam];
@@ -1859,7 +1849,7 @@ class PlayState extends MusicBeatState
 		if (!openfl.utils.Assets.exists(arrowPath))
 			return;
 
-		var arrow = new FlxSprite(x, y).loadGraphic(openfl.utils.Assets.getBitmapData(arrowPath));
+		var arrow = new FlxSprite(cx - size / 2, cy - size / 2).loadGraphic(openfl.utils.Assets.getBitmapData(arrowPath));
 		arrow.setGraphicSize(size, size);
 		arrow.updateHitbox();
 		arrow.color = color;

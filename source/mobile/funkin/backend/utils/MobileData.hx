@@ -36,6 +36,10 @@ class MobileData
 		#end
 	}
 
+	/** 打歌十字键的公共尺寸：按键边长、四个方向离中心的距离 */
+	public static var CROSS_SIZE:Int = 128;
+	public static var CROSS_DIST:Int = 100;
+
 	/** 打歌十字键：中心点（没自定义过就按左右模式给默认位置） */
 	public static function crossCenterX():Float
 	{

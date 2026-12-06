@@ -108,8 +108,8 @@ class Hitbox extends MobileInputManager
 	 */
 	function buildCrossPad():Void
 	{
-		final S:Int = 128;
-		final D:Int = Std.int(S * 0.55);
+		final S:Int = MobileData.CROSS_SIZE;
+		final D:Int = MobileData.CROSS_DIST;
 		final cx:Float = MobileData.crossCenterX();
 		final cy:Float = MobileData.crossCenterY();
 
@@ -122,9 +122,12 @@ class Hitbox extends MobileInputManager
 		add(buttonUp);
 		add(buttonRight);
 
-		// 闪避曲里那条整宽的附加键照旧保留
+		// 闪避曲（vexation 之类）在十字键右下方补一个闪避键
 		if (funkin.game.PlayState.qqqeb)
-			add(buttonExtra = createHint(0, offsetFir, FlxG.width, Std.int(FlxG.height / 4), 0xFF0066FF));
+		{
+			buttonExtra = createHint(cx + D * 0.95, cy + D * 0.95, Std.int(S * 0.9), Std.int(S * 0.9), 0xFF0066FF, false);
+			add(buttonExtra);
+		}
 	}
 
 	/**
