@@ -3,6 +3,7 @@ import jsoni18n.I18n;
 import funkin.backend.MusicBeatTransition;
 import funkin.menus.PauseSubState;
 import funkin.backend.system.Flags;
+import funkin.backend.system.AssetWarmup;
 import funkin.backend.system.framerate.Framerate;
 import funkin.backend.system.Controls;
 import gamejolt.GameJolt;
