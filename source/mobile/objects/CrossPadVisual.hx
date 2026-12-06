@@ -1,15 +1,20 @@
 package mobile.objects;
 
+import flixel.graphics.FlxGraphic;
+import flixel.graphics.frames.FlxTileFrames;
 import flixel.group.FlxSpriteGroup;
+import flixel.math.FlxPoint;
 
 /**
  * 打歌时十字键的外观。
- * 和 Hitbox 一样是源码里的常驻对象：创建时机、显隐时机、透明度都由外层跟着 Hitbox 走，
- * 不靠倒计时回调，也不做任何按下动画。
+ * 直接用 TouchPad 里那套 TouchButton 来画（同一个类、同一套按下状态机），
+ * 所以按下表现跟设置界面/UI 上的触屏键完全一致：图集的按下帧 + 亮度变化。
+ * 生命周期跟 Hitbox 一致，由 PlayState 每帧同步显隐和透明度。
  */
+@:access(mobile.objects.TouchButton)
 class CrossPadVisual extends FlxSpriteGroup
 {
-	var keys:Map<String, Array<FlxSprite>> = [];
+	var keys:Map<String, TouchButton> = [];
 
 	public function new(?cam:FlxCamera, ?hb:Hitbox)
 	{
@@ -24,7 +29,7 @@ class CrossPadVisual extends FlxSpriteGroup
 			bind(hb);
 	}
 
-	/** 按下/松开只切图集自带的按下帧，不缩放、不改透明度 */
+	/** 判定区按下 → 外观按钮进 PRESSED；松开 → NORMAL，跟 UI 按键同一套状态机 */
 	function bind(hb:Hitbox):Void
 	{
 		hb.onButtonDown.add(b -> setPressed(dirOf(hb, b), true));
@@ -45,13 +50,9 @@ class CrossPadVisual extends FlxSpriteGroup
 	function setPressed(dir:String, pressed:Bool):Void
 	{
 		if (dir == null) return;
-		var arr = keys.get(dir);
-		if (arr == null) return;
-		for (spr in arr)
-		{
-			if (spr.animation != null && spr.numFrames > 1)
-				spr.animation.frameIndex = pressed ? 1 : 0;
-		}
+		var btn = keys.get(dir);
+		if (btn == null) return;
+		btn.status = pressed ? TouchButton.PRESSED : TouchButton.NORMAL;
 	}
 
 	function build():Void
@@ -74,28 +75,11 @@ class CrossPadVisual extends FlxSpriteGroup
 		}
 	}
 
-	/** 摆位改动后重建（编辑器保存时可选调用） */
-	public function rebuild():Void
-	{
-		while (length > 0)
-			remove(members[0], true);
-		build();
-	}
-
-	function addKeySprite(dir:String, spr:FlxSprite):Void
-	{
-		var arr = keys.get(dir);
-		if (arr == null)
-		{
-			arr = [];
-			keys.set(dir, arr);
-		}
-		arr.push(spr);
-	}
-
 	function makeKey(dir:String, color:Int, cx:Float, cy:Float, size:Int):Void
 	{
-		// 旧版图集：和设置界面里的触屏按钮同一张图，1.5 倍常态大小
+		var btn = new TouchButton(0, 0);
+
+		// 旧版图集：和 UI 触屏按钮同一套做法（FlxTileFrames 双帧 + 亮度开关）
 		if (Options.oldPadTexture)
 		{
 			final nm:String = (dir == 'EXTRA_1' ? 'd' : dir.toLowerCase());
@@ -104,18 +88,21 @@ class CrossPadVisual extends FlxSpriteGroup
 			{
 				final bmd = openfl.utils.Assets.getBitmapData(path);
 				final fw:Int = Std.int(bmd.width / 2);
-				final dw:Int = Std.int(fw * 1.5);
-				final dh:Int = Std.int(bmd.height * 1.5);
-				var pad = new FlxSprite(cx - dw / 2, cy - dh / 2);
-				pad.loadGraphic(bmd, true, fw, bmd.height);
-				pad.animation.frameIndex = 0;
-				pad.setGraphicSize(dw, dh);
-				pad.updateHitbox();
-				pad.color = color;
-				pad.antialiasing = Options.antialiasing;
-				pad.scrollFactor.set();
-				add(pad);
-				addKeySprite(dir, pad);
+				btn.frames = FlxTileFrames.fromGraphic(FlxGraphic.fromBitmapData(bmd), FlxPoint.get(fw, bmd.height));
+				btn.animation.frameIndex = 0;
+				btn.antialiasing = Options.antialiasing;
+				btn.color = color;
+				btn.scale.set(1.5, 1.5);
+
+				btn.statusBrightness = [1, 0.8, 0.4];
+				btn.statusIndicatorType = TouchButton.BRIGHTNESS;
+				btn.indicateStatus();
+				btn.parentAlpha = btn.alpha;
+
+				btn.updateHitbox();
+				btn.x = cx - btn.width / 2;
+				btn.y = cy - btn.height / 2;
+				finish(btn, dir);
 				return;
 			}
 		}
@@ -123,30 +110,31 @@ class CrossPadVisual extends FlxSpriteGroup
 		final bgPath = 'assets/mobile/images/touchpad/bg.png';
 		final arrowPath = 'assets/mobile/images/touchpad/$dir.png';
 
-		if (openfl.utils.Assets.exists(bgPath))
-		{
-			var ring = new FlxSprite(cx - size * 0.62, cy - size * 0.62);
-			ring.loadGraphic(openfl.utils.Assets.getBitmapData(bgPath));
-			ring.setGraphicSize(Std.int(size * 1.24), Std.int(size * 1.24));
-			ring.updateHitbox();
-			ring.color = color;
-			ring.antialiasing = Options.antialiasing;
-			ring.scrollFactor.set();
-			add(ring);
-			addKeySprite(dir, ring);
-		}
-
-		if (!openfl.utils.Assets.exists(arrowPath))
+		if (!openfl.utils.Assets.exists(bgPath))
 			return;
 
-		var arrow = new FlxSprite(cx - size / 2, cy - size / 2);
-		arrow.loadGraphic(openfl.utils.Assets.getBitmapData(arrowPath));
-		arrow.setGraphicSize(size, size);
-		arrow.updateHitbox();
-		arrow.color = color;
-		arrow.antialiasing = Options.antialiasing;
-		arrow.scrollFactor.set();
-		add(arrow);
-		addKeySprite(dir, arrow);
+		btn.loadGraphic(bgPath);
+		btn.label = new FlxSprite();
+		if (openfl.utils.Assets.exists(arrowPath))
+			btn.label.loadGraphic(arrowPath);
+		btn.scale.set(0.243 * 1.5, 0.243 * 1.5);
+		btn.antialiasing = btn.label.antialiasing = Options.antialiasing;
+		btn.color = color;
+
+		btn.updateHitbox();
+		btn.updateLabelPosition();
+		btn.x = cx - btn.width / 2;
+		btn.y = cy - btn.height / 2;
+		finish(btn, dir);
+	}
+
+	function finish(btn:TouchButton, dir:String):Void
+	{
+		btn.updateHitbox();
+		btn.immovable = btn.multiTouch = true;
+		btn.solid = btn.moves = false;
+		btn.tag = dir;
+		keys.set(dir, btn);
+		add(btn);
 	}
 }
