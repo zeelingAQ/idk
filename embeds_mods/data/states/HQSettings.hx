@@ -334,6 +334,15 @@ var mobileSettingsList = [
 		upperLimit: 1
 	},
 	{
+		nameKey: 'PlayMode',
+		descriptionKey: 'Placeholder Text',
+		type: 'intchoice',
+		defaultValue: 0,
+		parentValue: 'playMode',
+		choices: [0, 1, 2],
+		choiceNames: ['PlayModeHitbox', 'PlayModeLeft', 'PlayModeRight']
+	},
+	{
 		nameKey: 'PadCustomize',
 		descriptionKey: 'Placeholder Text',
 		type: 'openCrossEditor',
@@ -504,16 +513,18 @@ function update(elapsed:Float)
 			{
 				for (option in targetSettingsArray)
 				{
-					if (option.selected && option.data.type == 'int')
+					if (!option.selected)
+						continue;
+
+					if (option.data.type == 'int')
 						option.selection((controls.LEFT ? -1 : 1));
-					if (option.selected && option.data.type == 'float')
+					else if (option.data.type == 'float')
 						option.selection((controls.LEFT ? -0.1 : 0.1));
-					if (option.selected && option.data.type == 'bool')
+					else if (option.data.type == 'bool')
 						option.selection(0);
-					if (option.selected && option.data.type == 'choice')
+					else if (option.data.type == 'choice' || option.data.type == 'intchoice')
 						option.selection((controls.LEFT ? -1 : 1));
-					if (option.selected && option.data.type == 'intchoice')
-						option.selection((controls.LEFT ? -1 : 1));
+					break;
 				}
 			}
 

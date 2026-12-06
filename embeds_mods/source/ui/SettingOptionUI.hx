@@ -238,6 +238,13 @@ class SettingOptionUI extends FlxBasic
 
 		switch (data.parentValue)
 		{
+			case 'playMode':
+				// 换了操作方式，之前拖出来的位置作废，按新布局摆默认
+				#if TOUCH_CONTROLS
+				mobile.funkin.backend.utils.MobileData.clearCrossKeys();
+				#end
+				Options.crossPadX = -1;
+				Options.crossPadY = -1;
 			case 'autoPause':
 				FlxG.autoPause = currentValue;
 			case 'framerate':

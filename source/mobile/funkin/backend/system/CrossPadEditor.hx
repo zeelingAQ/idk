@@ -30,8 +30,6 @@ class CrossPadEditor extends MusicBeatSubstate
 	var group:FlxGroup;
 	var bg:FlxSprite;
 	var title:FlxText;
-	var rowMode:FlxText;
-	var rowOpacity:FlxText;
 	var hintTxt:FlxText;
 
 	var btnSave:FlxSprite;
@@ -41,8 +39,6 @@ class CrossPadEditor extends MusicBeatSubstate
 
 	var dragKey:String = null;
 	var last:FlxPoint = new FlxPoint();
-
-	var sel:Int = 2;
 
 	public function new()
 	{
@@ -82,7 +78,8 @@ class CrossPadEditor extends MusicBeatSubstate
 		if (parentState != null && parentState.touchPad != null)
 			parentState.touchPad.visible = false;
 
-		addHitboxRefs();
+		if (Options.playMode == 0)
+			addHitboxRefs();
 
 		title = new FlxText(48, 40, FlxG.width - 96, 'PAD CUSTOM');
 		title.setFormat(Paths.font('shingo.otf'), 40, FlxColor.WHITE, LEFT, OUTLINE, 0xFF0D090D);
@@ -107,17 +104,7 @@ class CrossPadEditor extends MusicBeatSubstate
 		btnResetTxt.borderSize = 2;
 		add(btnResetTxt);
 
-		rowMode = new FlxText(48, 108, FlxG.width - 380, '', 30);
-		rowMode.setFormat(Paths.font('shingo.otf'), 30, FlxColor.WHITE, LEFT, OUTLINE, 0xFF0D090D);
-		rowMode.borderSize = 2;
-		add(rowMode);
-
-		rowOpacity = new FlxText(48, 152, FlxG.width - 380, '', 30);
-		rowOpacity.setFormat(Paths.font('shingo.otf'), 30, FlxColor.WHITE, LEFT, OUTLINE, 0xFF0D090D);
-		rowOpacity.borderSize = 2;
-		add(rowOpacity);
-
-		hintTxt = new FlxText(48, 196, FlxG.width - 96, '点住任意一个键拖动它 · 点空白处最近的键会挪过去 · 每个键位置单独保存', 22);
+		hintTxt = new FlxText(48, 104, FlxG.width - 96, '点住任意一个键拖动它 · 点空白处最近的键会挪过去 · 每个键位置单独保存', 24);
 		hintTxt.setFormat(Paths.font('shingo.otf'), 22, FlxColor.WHITE, LEFT, OUTLINE, 0xFF0D090D);
 		hintTxt.borderSize = 2;
 		add(hintTxt);
@@ -126,7 +113,6 @@ class CrossPadEditor extends MusicBeatSubstate
 		add(group);
 
 		buildSprites();
-		refreshRows();
 	}
 
 	/** 画四条判定列（钢琴键）作参照 */
@@ -162,23 +148,6 @@ class CrossPadEditor extends MusicBeatSubstate
 			label.borderSize = 2;
 			add(label);
 		}
-	}
-
-	function modeName():String
-	{
-		return switch (Options.playMode)
-		{
-			case 0: '判定框（默认）';
-			case 1: '十字键 · 左';
-			case 2: '十字键 · 右';
-			default: '判定框（默认）';
-		}
-	}
-
-	function refreshRows():Void
-	{
-		rowMode.text = (sel == 0 ? '> ' : '') + '打歌操作方式：< ${modeName()} >';
-		rowOpacity.text = (sel == 1 ? '> ' : '') + '触屏按键透明度：${Math.round(Options.touchPadAlpha * 100)}%';
 	}
 
 	function keySize(dir:String):Int
@@ -247,40 +216,6 @@ class CrossPadEditor extends MusicBeatSubstate
 		}
 
 		handleDrag();
-
-		if (controls.UP_P)
-		{
-			sel = FlxMath.wrap(sel - 1, 0, 2);
-			refreshRows();
-		}
-		if (controls.DOWN_P)
-		{
-			sel = FlxMath.wrap(sel + 1, 0, 2);
-			refreshRows();
-		}
-
-		if (controls.LEFT_P || controls.RIGHT_P)
-		{
-			final dir:Int = (controls.LEFT ? -1 : 1);
-			if (sel == 0)
-			{
-				Options.playMode = FlxMath.wrap(Options.playMode + dir, 0, 2);
-				Options.save();
-				for (d in DIRS)
-				{
-					final p = MobileData.defaultCrossKeyCenter(d);
-					posX.set(d, p[0]);
-					posY.set(d, p[1]);
-				}
-				buildSprites();
-			}
-			else if (sel == 1)
-			{
-				Options.touchPadAlpha = FlxMath.bound(Options.touchPadAlpha + dir * 0.1, 0.1, 1);
-				Options.save();
-			}
-			refreshRows();
-		}
 
 		if (FlxG.keys.justPressed.ENTER)
 			doSave();
