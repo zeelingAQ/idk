@@ -49,7 +49,17 @@ class SettingOptionUI extends FlxBasic
 
 		switch (data.type)
 		{
-			case 'bool' | 'choice' | 'action':
+			case 'bool':
+				option_Setting = new FlxText(75, 35, option_BG.width - 150, formatCurOption());
+				option_Setting.setFormat(Paths.font("shingo.otf"), 42, FlxColor.WHITE, FlxTextAlign.RIGHT, FlxTextBorderStyle.OUTLINE, 0xFF0D090D);
+				option_Setting.borderSize = 2.0;
+				group.add(option_Setting);
+			case 'choice':
+				option_Setting = new FlxText(75, 35, option_BG.width - 150, formatCurOption());
+				option_Setting.setFormat(Paths.font("shingo.otf"), 42, FlxColor.WHITE, FlxTextAlign.RIGHT, FlxTextBorderStyle.OUTLINE, 0xFF0D090D);
+				option_Setting.borderSize = 2.0;
+				group.add(option_Setting);
+			case 'action':
 				option_Setting = new FlxText(75, 35, option_BG.width - 150, formatCurOption());
 				option_Setting.setFormat(Paths.font("shingo.otf"), 42, FlxColor.WHITE, FlxTextAlign.RIGHT, FlxTextBorderStyle.OUTLINE, 0xFF0D090D);
 				option_Setting.borderSize = 2.0;
@@ -167,13 +177,15 @@ class SettingOptionUI extends FlxBasic
 		switch (data.type)
 		{
 			case 'choice':
-				var choices:Array<String> = data.choices;
-				var index:Int = choices.indexOf(Std.string(currentValue));
-				if (index < 0) index = 0;
+			{
+				var choices = data.choices;
+				var index = choices.indexOf(Std.string(currentValue));
+				if (index < 0)
+					index = 0;
 				index = (index + (change >= 0 ? 1 : -1) + choices.length) % choices.length;
 				currentValue = choices[index];
-				GenUtil.playUISound('scroll');
-		{
+				GenUtil.playUISound('move');
+			}
 			case 'bool':
 				currentValue = !currentValue;
 
@@ -222,14 +234,23 @@ class SettingOptionUI extends FlxBasic
 			case 'touchPadAlpha':
 				MusicBeatState.getState().touchPad.alpha = currentValue;
 			case 'padStyle':
+			{
 				Options.save();
 				var st = MusicBeatState.getState();
 				if (st.touchPad != null)
 				{
+					var m = st.touchPad.curDPadMode;
+					var a = st.touchPad.curActionMode;
+					if (m.indexOf('RIGHT') >= 0)
+						m = 'RIGHT_FULL';
+					else if (m.indexOf('LEFT') >= 0)
+						m = 'LEFT_FULL';
 					st.removeTouchPad();
-					st.addTouchPad('LEFT_FULL', 'A_B');
+					st.addTouchPad(m, a);
 					st.addTouchPadCamera();
+					st.touchPad.visible = true;
 				}
+			}
 			case 'oldPadTexture':
 				MusicBeatState.getState().removeTouchPad();
 			    MusicBeatState.getState().addTouchPad("LEFT_FULL", "A_B");
@@ -257,10 +278,13 @@ class SettingOptionUI extends FlxBasic
 			case 'float':
 				returnedString = currentValue;
 			case 'choice':
-				var choices:Array<String> = data.choices;
-				var index:Int = choices.indexOf(Std.string(currentValue));
-				if (index < 0) index = 0;
+			{
+				var choices = data.choices;
+				var index = choices.indexOf(Std.string(currentValue));
+				if (index < 0)
+					index = 0;
 				returnedString = '< ' + i18n.tr('Settings/' + data.choiceNames[index]) + ' >';
+			}
 			case 'action':
 				returnedString = '›';
 			case 'language':

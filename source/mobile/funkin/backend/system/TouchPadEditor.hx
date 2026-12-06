@@ -33,12 +33,16 @@ class TouchPadEditor extends MusicBeatSubstate
 	var resetBtn:FlxText;
 
 	var prevPadVisible:Bool = true;
+	var baseDPad:String = 'LEFT_FULL';
+	var baseAction:String = 'A_B';
 
 	public function new(?dpadMode:String = 'LEFT_FULL', ?action:String = 'A_B')
 	{
 		super();
 
 		actionMode = action;
+		baseAction = action;
+		baseDPad = (dpadMode.indexOf('RIGHT') >= 0 ? 'RIGHT_FULL' : 'LEFT_FULL');
 		layoutIndex = 0;
 		for (i in 0...LAYOUTS.length)
 			if (LAYOUTS[i] == dpadMode)
@@ -187,9 +191,14 @@ class TouchPadEditor extends MusicBeatSubstate
 		Options.save();
 		FlxG.sound.play(Paths.sound('menu/confirm'));
 
-		if (MusicBeatState.getState().touchPad != null)
-			MusicBeatState.getState().removeTouchPad();
+		// 删掉旧触屏后必须按新样式重建，否则退出设置界面时按键全没了
+		var st = MusicBeatState.getState();
+		if (st.touchPad != null)
+			st.removeTouchPad();
+		st.addTouchPad(baseDPad, baseAction);
+		st.addTouchPadCamera();
 
+		prevPadVisible = true;
 		close();
 	}
 
