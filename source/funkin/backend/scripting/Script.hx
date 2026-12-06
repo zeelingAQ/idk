@@ -96,6 +96,7 @@ class Script extends FlxBasic implements IFlxDestroyable {
 			"Alphabet"			=> funkin.menus.ui.Alphabet,
 			"Flags"				=> funkin.backend.system.Flags,
 			"AssetWarmup"		=> funkin.backend.system.AssetWarmup,
+			"MusicBeatTransition" => funkin.backend.MusicBeatTransition,
 
 			"CoolUtil"			=> funkin.backend.utils.CoolUtil,
 			"IniUtil"			=> funkin.backend.utils.IniUtil,

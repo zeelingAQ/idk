@@ -22,6 +22,9 @@ class MusicBeatTransition extends MusicBeatSubstate {
 
 	public var allowSkip:Bool = true;
 
+	// 加载界面那边用：这一次转场已经把画面接管完了，进新 state 时别再叠一次转场（否则会闪第二个丘比）
+	public static var skipNextTransIn:Bool = false;
+
 	public var blackSpr:FlxSprite;
 	public var transitionSprite:FunkinSprite;
 	public function new(?newState:FlxState) {
@@ -120,6 +123,11 @@ class MusicBeatTransition extends MusicBeatSubstate {
 	}
 
 	public function finish() {
+		if (skipNextTransIn) {
+			skipNextTransIn = false;
+			MusicBeatState.skipTransIn = true;
+		}
+
 		var event = new CancellableEvent();
 		transitionScript.call('onFinish', [event]);
 		if (event.cancelled) return;
