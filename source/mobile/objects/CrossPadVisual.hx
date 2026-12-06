@@ -95,7 +95,7 @@ class CrossPadVisual extends FlxSpriteGroup
 				btn.scale.set(1.5, 1.5);
 
 				btn.statusBrightness = [1, 0.8, 0.4];
-				btn.statusIndicatorType = TouchButton.BRIGHTNESS;
+				btn.statusIndicatorType = BRIGHTNESS;
 				btn.indicateStatus();
 				btn.parentAlpha = btn.alpha;
 
