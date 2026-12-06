@@ -49,7 +49,7 @@ class CrossPadVisual extends FlxSpriteGroup
 		if (arr == null) return;
 		for (spr in arr)
 		{
-			if (spr.animation != null && spr.frames > 1)
+			if (spr.animation != null && spr.numFrames > 1)
 				spr.animation.frameIndex = pressed ? 1 : 0;
 		}
 	}
