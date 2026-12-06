@@ -85,7 +85,6 @@ class CrossPadEditor extends MusicBeatSubstate
 	{
 		rowMode.text = (sel == 0 ? '> ' : '') + '打歌操作方式：< ${modeName()} >';
 		rowOpacity.text = (sel == 1 ? '> ' : '') + '触屏按键透明度：${Math.round(Options.touchPadAlpha * 100)}%';
-		group.alpha = (sel == 2 ? 1 : 0.45);
 	}
 
 	function buildSprites():Void
