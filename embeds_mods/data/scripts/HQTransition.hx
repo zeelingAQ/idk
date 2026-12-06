@@ -262,10 +262,6 @@ function startFadeOut()
 	if (fadingOut || finished) return;
 	fadingOut = true;
 
-	// 预加载模式下，这个界面已经把进歌过程演完了；进 PlayState 时不要再叠一次转场
-	if (uiBuilt)
-		MusicBeatTransition.skipNextTransIn = true;
-
 	if (uiBuilt)
 	{
 		FlxTween.tween(barBG, {alpha: 0.0}, 0.2, {ease: FlxEase.sineIn});
@@ -288,6 +284,9 @@ function startFadeOut()
 		onComplete: function(twn:FlxTween)
 		{
 			finished = true;
+			// 预加载模式下这个界面已经把进歌演完了，进 PlayState 时别再叠一次转场
+			if (uiBuilt)
+				MusicBeatTransition.skipNextTransIn = true;
 			finish();
 		}
 	});

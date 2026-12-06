@@ -18,11 +18,15 @@ class Paths
 
 	public static var tempFramesCache:Map<String, FlxFramesCollection> = [];
 
+	/** 帧缓存条数估算，超过上限就整表清掉，防止一整天玩下来越堆越多 */
+	static var __framesCacheCount:Int = 0;
+
 	public static function init() {
 		FlxG.signals.preStateSwitch.add(function() {
 			// 加载界面刚把帧表预热好，这一下再清就等于白干（角色/箭头图集又要重新解析一遍）
 			if (funkin.backend.MusicBeatState.skipTransIn) return;
 			tempFramesCache.clear();
+			__framesCacheCount = 0;
 		});
 	}
 
@@ -233,6 +237,11 @@ class Paths
 				return frames;
 			else
 				tempFramesCache.remove(key);
+		}
+		if (++__framesCacheCount > 300)
+		{
+			tempFramesCache.clear();
+			__framesCacheCount = 1;
 		}
 		return tempFramesCache[key] = loadFrames(assetsPath ? key : Paths.image(key, library, true, ext), false, null, false, ext, animateSettings);
 	}
