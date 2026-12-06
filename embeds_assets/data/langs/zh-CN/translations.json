@@ -497,7 +497,7 @@
 		"StrumUnderlayAlpha": "判定线底纹透明度",
 		"TouchPadAlpha": "打歌按键透明度",
 		"UiPadAlpha": "界面按键透明度",
-		"HitboxAlpha": "钢琴键透明度",
+		"HitboxAlpha": "打歌按键透明度",
 		"HitboxPos": "钢琴键位置",
 		"OldPadTexture": "使用旧版触摸板贴图",
 		"UpNote": "上方向音符",
@@ -510,7 +510,7 @@
 		"PadStyleCross": "十字键",
 		"PlayMode": "打歌操作方式",
 		"PadCustomize": "按键自定义",
-		"PlayModeHitbox": "琴键",
+		"PlayModeHitbox": "钢琴键",
 		"PlayModeLeft": "十字键"
 	},
 	"Title": {
