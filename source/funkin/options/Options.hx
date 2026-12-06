@@ -80,6 +80,8 @@ class Options
 	public static var touchPadAlpha:Float = FlxG.onMobile ? 0.6 : 0;
 	// 菜单/设置界面那套触屏按钮的透明度
 	public static var uiPadAlpha:Float = 0.6;
+	// 进歌时在转场里预热本曲贴图（关掉就是原来的固定时长转场）
+	public static var preloadAssets:Bool = true;
 	// 打歌操作方式：0 = 琴键（整列点击），1 = 十字键在左
 	public static var playMode:Int = 0;
 	// 十字键中心位置，-1 表示没自定义过

@@ -356,6 +356,13 @@ var mobileSettingsList = [
 		defaultValue: false,
 		parentValue: 'oldPadTexture'
 	},
+	{
+		nameKey: 'PreloadAssets',
+		descriptionKey: 'Placeholder Text',
+		type: 'bool',
+		defaultValue: true,
+		parentValue: 'preloadAssets'
+	},
 ];
 
 var otherSettings:Array<SettingOptionUI> = [];

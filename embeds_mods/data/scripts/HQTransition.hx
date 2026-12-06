@@ -35,6 +35,21 @@ function postCreate(e)
 		return;
 	}
 
+	// 设置里关掉预加载：保持原来的固定时长，只做黑场
+	if (!Options.preloadAssets)
+	{
+		blackSpr.alpha = 1.0;
+		kyubey_spr.alpha = 1.0;
+		FlxTween.tween(kyubey_spr, {x: kyubey_spr.x + 250, alpha: 0.0}, 0.5, {ease: FlxEase.sineIn});
+		FlxTween.tween(blackSpr, {alpha: 0.0}, 0.25, {ease: FlxEase.sineIn});
+		new FlxTimer().start(0.75, function(tmr:FlxTimer)
+		{
+			finished = true;
+			finish();
+		});
+		return;
+	}
+
 	// 进歌方向：黑场压住，等预热走完再淡出
 	blackSpr.alpha = 0.0;
 	FlxTween.tween(blackSpr, {alpha: 1.0}, 0.18, {ease: FlxEase.sineIn});

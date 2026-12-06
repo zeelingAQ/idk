@@ -502,7 +502,8 @@
 		"UpNote": "Nota Arriba",
 		"UpUI": "UI Arriba",
 		"VisitWebsite": "Visitar Sitio Web",
-		"Chinese": "Chino"
+		"Chinese": "Chino",
+		"PreloadAssets": "Precargar recursos"
 	},
 	"Title": {
 		"PressConfirm": "Presiona Confirmar para Continuar",

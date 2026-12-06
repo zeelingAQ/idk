@@ -511,7 +511,8 @@
 		"PadCustomize": "キー配置",
 		"PlayModeHitbox": "判定枠（標準）",
 		"PlayModeLeft": "十字キー・左",
-		"PlayModeRight": "十字キー・右"
+		"PlayModeRight": "十字キー・右",
+		"PreloadAssets": "読み込み事前キャッシュ"
 	},
 	"Title": {
 		"PressConfirm": "決定で続行",

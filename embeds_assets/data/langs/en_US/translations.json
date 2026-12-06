@@ -511,7 +511,8 @@
 		"PadCustomize": "Pad Customize",
 		"PlayModeHitbox": "Hitbox (Default)",
 		"PlayModeLeft": "D-Pad · Left",
-		"PlayModeRight": "D-Pad · Right"
+		"PlayModeRight": "D-Pad · Right",
+		"PreloadAssets": "Preload Assets"
 	},
 	"Title": {
 		"PressConfirm": "Press Confirm to Continue",

@@ -511,7 +511,8 @@
 		"PlayMode": "打歌操作方式",
 		"PadCustomize": "按键自定义",
 		"PlayModeHitbox": "钢琴键",
-		"PlayModeLeft": "十字键"
+		"PlayModeLeft": "十字键",
+		"PreloadAssets": "进歌预加载"
 	},
 	"Title": {
 		"PressConfirm": "点击屏幕进入",
