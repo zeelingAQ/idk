@@ -1061,8 +1061,7 @@ class PlayState extends MusicBeatState
 		}
 
 		#if TOUCH_CONTROLS
-		hitbox.visible = true;
-		showCrossPad();
+		hitbox.visible = true; // 外观在 update 里跟着这个开关走
 		#end
 		startedCountdown = true;
 		Conductor.songPosition = 0;
