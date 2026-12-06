@@ -1833,8 +1833,8 @@ class PlayState extends MusicBeatState
 		spr.alpha = Options.touchPadAlpha;
 		spr.antialiasing = Options.antialiasing;
 		spr.scrollFactor.set();
-		if (hitbox != null && hitbox.hboxCam != null)
-			spr.cameras = [hitbox.hboxCam];
+		if (hboxCam != null)
+			spr.cameras = [hboxCam];
 		add(spr);
 	}
 	#end
