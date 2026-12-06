@@ -234,7 +234,6 @@ class Paths
 			else
 				tempFramesCache.remove(key);
 		}
-		if (tempFramesCache.count() > 256) tempFramesCache.clear();
 		return tempFramesCache[key] = loadFrames(assetsPath ? key : Paths.image(key, library, true, ext), false, null, false, ext, animateSettings);
 	}
 
