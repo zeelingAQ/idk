@@ -13,6 +13,10 @@ import flixel.ui.FlxBar;
 import flixel.util.FlxColor;
 import flixel.util.FlxSort;
 import flixel.util.FlxTimer;
+#if TOUCH_CONTROLS
+import mobile.objects.TouchButton;
+import mobile.funkin.backend.system.input.MobileInputID;
+#end
 import funkin.backend.FunkinText;
 import funkin.backend.chart.Chart;
 import funkin.backend.chart.ChartData;
