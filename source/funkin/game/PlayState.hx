@@ -864,6 +864,25 @@ class PlayState extends MusicBeatState
 		splashHandler = new SplashHandler();
 		add(splashHandler);
 
+		// 只让游戏镜头画舞台和角色。
+		// 不设 cameras 的精灵会被每一个相机各画一遍（camGame / camHUD / 触屏镜头 / 脚本镜头…），
+		// 手机上是纯粹白给的重复绘制，角色越大越亏。
+		if (camGame != null)
+		{
+			if (stage != null)
+			{
+				for (spr in stage.stageSprites)
+					if (spr != null) spr.cameras = [camGame];
+			}
+			for (strumLine in strumLines)
+			{
+				if (strumLine.characters == null) continue;
+				for (character in strumLine.characters)
+					if (character != null) character.cameras = [camGame];
+			}
+			if (splashHandler != null) splashHandler.cameras = [camGame];
+		}
+
 		scripts.set("SONG", SONG);
 		scripts.load();
 		scripts.call("create");
