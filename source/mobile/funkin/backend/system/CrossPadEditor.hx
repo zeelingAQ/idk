@@ -3,6 +3,7 @@ package mobile.funkin.backend.system;
 #if TOUCH_CONTROLS
 import flixel.FlxSprite;
 import flixel.group.FlxGroup;
+import flixel.math.FlxMath;
 import flixel.math.FlxPoint;
 import flixel.text.FlxText;
 import flixel.util.FlxColor;
@@ -93,7 +94,7 @@ class CrossPadEditor extends MusicBeatSubstate
 	{
 		super.update(elapsed);
 
-		final pos = FlxG.mouse.getViewPosition();
+		final pos = FlxG.mouse.getScreenPosition();
 
 		if (FlxG.mouse.justPressed && distance(pos.x, pos.y) < S * 1.5)
 		{
