@@ -188,6 +188,9 @@ class ModsFolder {
 	}
 
 	public static function reloadMods() {
+		// 模组换了，路径/谱面缓存一律作废，免得拿到上一个模组的解析结果
+		Paths.resetPathCache();
+		funkin.backend.chart.Chart.clearChartCache();
 		if (!__firstTime)
 			FlxG.switchState(new MainState());
 		__firstTime = false;

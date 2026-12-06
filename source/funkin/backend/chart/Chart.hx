@@ -165,7 +165,24 @@ class Chart {
 		return data;
 	}
 
+	/** 谱面解析缓存：Freeplay 选歌和进 PlayState 各解析一次，同一首同一难度没必要重复走 JSON + LEGACY 转换 */
+	static var __chartCache:Map<String, ChartData> = new Map();
+
+	public static function clearChartCache():Void {
+		__chartCache.clear();
+	}
+
 	public static function parse(songName:String, ?difficulty:String, ?variant:String):ChartData {
+		if (difficulty == null) difficulty = Flags.DEFAULT_DIFFICULTY;
+		final key:String = '$songName|$difficulty|' + (variant == null ? '' : variant);
+		final cached = __chartCache.get(key);
+		if (cached != null) return cached;
+		final parsed = parseUncached(songName, difficulty, variant);
+		if (parsed != null) __chartCache.set(key, parsed);
+		return parsed;
+	}
+
+	static function parseUncached(songName:String, ?difficulty:String, ?variant:String):ChartData {
 		if (difficulty == null) difficulty = Flags.DEFAULT_DIFFICULTY;
 
 		var chartPath = Paths.chart(songName, difficulty, variant);

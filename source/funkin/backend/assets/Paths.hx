@@ -24,11 +24,31 @@ class Paths
 		});
 	}
 
-	public static inline function getPath(file:String, ?library:String) {
+	/** 解析成功过的路径缓存：Android 上每次大小写模糊匹配都要遍历所有资源库，进歌几千次查询全靠它 */
+	static var __pathCache:Map<String, String> = [];
+
+	public static function resetPathCache():Void {
+		__pathCache.clear();
+	}
+
+	public static function getPathCacheCount():Int {
+		var n:Int = 0;
+		for (_ in __pathCache.keys()) n++;
+		return n;
+	}
+
+	public static function getPath(file:String, ?library:String) {
+		final cacheKey:String = (library == null ? '' : library + '|') + file;
+		final hit = __pathCache.get(cacheKey);
+		if (hit != null) return hit;
+
 		var returnedPath:String = library != null ? '$library:assets/$library/$file' : 'assets/$file';
 		#if (sys && !windows)
 		returnedPath = Path.normalize(returnedPath);
-		if (OpenFlAssets.exists(returnedPath)) return returnedPath;
+		if (OpenFlAssets.exists(returnedPath)) {
+			__pathCache.set(cacheKey, returnedPath);
+			return returnedPath;
+		}
 		var fixedPath:String = library != null ? '$library:assets/$library/' : 'assets/';
 		var parts:Array<String> = returnedPath.split("/");
 		for (it=>part in parts) {

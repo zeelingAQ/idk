@@ -55,6 +55,30 @@ class CrossPadVisual extends FlxSpriteGroup
 		btn.status = pressed ? TouchButton.PRESSED : TouchButton.NORMAL;
 	}
 
+	/** 进打歌前把这些图先丢进显存，省得开局第一帧才上传造成卡一下 */
+	public static function cacheGraphics(cache:funkin.backend.system.GraphicCacheSprite):Void
+	{
+		if (Options.oldPadTexture)
+		{
+			for (nm in ['up', 'down', 'left', 'right', 'd'])
+			{
+				final p = 'assets/mobile/images/virtualpad/$nm.png';
+				if (openfl.utils.Assets.exists(p))
+					cache.cache(p);
+			}
+			return;
+		}
+		final bg = 'assets/mobile/images/touchpad/bg.png';
+		if (openfl.utils.Assets.exists(bg))
+			cache.cache(bg);
+		for (nm in ['UP', 'DOWN', 'LEFT', 'RIGHT', 'EXTRA_1'])
+		{
+			final p = 'assets/mobile/images/touchpad/$nm.png';
+			if (openfl.utils.Assets.exists(p))
+				cache.cache(p);
+		}
+	}
+
 	function build():Void
 	{
 		final S:Int = MobileData.CROSS_SIZE;
@@ -86,9 +110,9 @@ class CrossPadVisual extends FlxSpriteGroup
 			final path:String = 'assets/mobile/images/virtualpad/$nm.png';
 			if (openfl.utils.Assets.exists(path))
 			{
-				final bmd = openfl.utils.Assets.getBitmapData(path);
-				final fw:Int = Std.int(bmd.width / 2);
-				btn.frames = FlxTileFrames.fromGraphic(FlxGraphic.fromBitmapData(bmd), FlxPoint.get(fw, bmd.height));
+				final gfx = FlxG.bitmap.add(path);
+				final fw:Int = Std.int(gfx.width / 2);
+				btn.frames = FlxTileFrames.fromGraphic(gfx, FlxPoint.get(fw, gfx.height));
 				btn.animation.frameIndex = 0;
 				btn.antialiasing = Options.antialiasing;
 				btn.color = color;
@@ -117,6 +141,7 @@ class CrossPadVisual extends FlxSpriteGroup
 		btn.label = new FlxSprite();
 		if (openfl.utils.Assets.exists(arrowPath))
 			btn.label.loadGraphic(arrowPath);
+		btn.noInput = true;
 		btn.scale.set(0.243 * 1.5, 0.243 * 1.5);
 		btn.antialiasing = btn.label.antialiasing = Options.antialiasing;
 		btn.color = color;
@@ -130,6 +155,7 @@ class CrossPadVisual extends FlxSpriteGroup
 
 	function finish(btn:TouchButton, dir:String):Void
 	{
+		btn.noInput = true;
 		btn.updateHitbox();
 		btn.immovable = btn.multiTouch = true;
 		btn.solid = btn.moves = false;

@@ -46,6 +46,9 @@ class TouchButton extends TypedTouchButton<FlxSprite>
 	**/
 	public var bounds:FlxSprite = new FlxSprite();
 
+	/** 纯外观按钮：不自己扫触摸，状态由外部驱动（十字键外观就是这样用，省掉每帧的重叠检测） */
+	public var noInput:Bool = false;
+
 	/**
 	 * Creates a new `TouchButton` object
 	 * and a callback function on the UI thread.
@@ -280,7 +283,8 @@ class TypedTouchButton<T:FlxSprite> extends FlxSprite implements IFlxInput
 		{
 			// Update the button, but only if at least either touches are enabled
 			#if FLX_POINTER_INPUT
-			updateButton();
+			if (!noInput)
+				updateButton();
 			#end
 
 			// Trigger the animation only if the button's input status changes.

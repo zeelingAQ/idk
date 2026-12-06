@@ -943,6 +943,8 @@ class PlayState extends MusicBeatState
 		#if TOUCH_CONTROLS
 		addHitbox();
 		// 十字键外观在 MusicBeatState.addHitbox() 里一起创建，显隐跟 hitbox 同步
+		// 贴图提前进显存，避免开局第一帧才上传
+		mobile.objects.CrossPadVisual.cacheGraphics(graphicCache);
 		#if !android
 		addTouchPad('NONE', 'P');
 		addTouchPadCamera();
@@ -1462,11 +1464,13 @@ class PlayState extends MusicBeatState
 		scripts.call("update", [elapsed]);
 
 		#if TOUCH_CONTROLS
-		// 十字键外观跟 hitbox 同生共死：什么时候显示判定区，就什么时候显示键
+		// 十字键外观跟 hitbox 同生共死：只在状态真的变了才写，别每帧刷一遍
 		if (crossPadVisual != null && hitbox != null)
 		{
-			crossPadVisual.visible = hitbox.visible;
-			crossPadVisual.alpha = Options.touchPadAlpha;
+			if (crossPadVisual.visible != hitbox.visible)
+				crossPadVisual.visible = hitbox.visible;
+			if (crossPadVisual.alpha != Options.touchPadAlpha)
+				crossPadVisual.alpha = Options.touchPadAlpha;
 		}
 		#end
 
