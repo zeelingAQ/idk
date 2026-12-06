@@ -38,8 +38,8 @@ class MobileData
 	}
 
 	/** 打歌十字键的公共尺寸：按键边长、四个方向离中心的距离 */
-	public static var CROSS_SIZE:Int = 128;
-	public static var CROSS_DIST:Int = 128;
+	public static var CROSS_SIZE:Int = 170;
+	public static var CROSS_DIST:Int = 140;
 
 	/** 打歌十字键：中心点（没自定义过就按左右模式给默认位置） */
 	public static function crossCenterX():Float
@@ -73,8 +73,29 @@ class MobileData
 	}
 
 	/** 某个键实际用的中心点（拖过就用拖的） */
+	/** 存档版本：以前的“点空白吸键”会把键吸到手指底下，老坐标一律作废 */
+	static var CROSS_SAVE_VER:Int = 2;
+	static var _verChecked:Bool = false;
+
+	static function checkCrossKeysVersion():Void
+	{
+		if (_verChecked)
+			return;
+		_verChecked = true;
+		if (save == null)
+			return;
+		final v = Reflect.field(save.data, 'crossKeysVersion');
+		if (v == null || v < CROSS_SAVE_VER)
+		{
+			save.data.crossKeys = {};
+			Reflect.setField(save.data, 'crossKeysVersion', CROSS_SAVE_VER);
+			save.flush();
+		}
+	}
+
 	public static function crossKeyCenter(dir:String):Array<Float>
 	{
+		checkCrossKeysVersion();
 		if (save != null && save.data.crossKeys != null)
 		{
 			final v = Reflect.field(save.data.crossKeys, dir);

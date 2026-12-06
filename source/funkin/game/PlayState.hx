@@ -951,8 +951,8 @@ class PlayState extends MusicBeatState
 			addTouchPad('NONE', 'DODGE');
 			addTouchPadCamera();
 		}
-		// 「十字键」模式要看见十字，其余模式判定区仍然隐身（只在按下时闪一下）
-		hitbox.visible = (Options.playMode > 0);
+		// 判定区一律先隐身，等倒计时结束（真正开始打歌）再显示
+		hitbox.visible = false;
 		#end
 		
 		super.create();
@@ -1058,7 +1058,11 @@ class PlayState extends MusicBeatState
 			if (gameAndCharsEvent("onStartCountdown", new CancellableEvent()).cancelled) return;
 		}
 
-		startedCountdown = #if TOUCH_CONTROLS hitbox.visible = #end true;
+		#if TOUCH_CONTROLS
+		hitbox.visible = true;
+		showCrossPad();
+		#end
+		startedCountdown = true;
 		Conductor.songPosition = 0;
 		Conductor.songPosition -= Conductor.crochet * introLength - Conductor.songOffset;
 
@@ -1827,6 +1831,67 @@ class PlayState extends MusicBeatState
 			p = mobile.funkin.backend.utils.MobileData.crossKeyCenter('EXTRA_1');
 			makeCrossSprite('EXTRA_1', 0xFF0066FF, p[0], p[1], Std.int(S * 0.9));
 		}
+
+		// 开局先藏着，等倒计时结束（真正开始打歌）才出现
+		for (spr in crossSprites)
+			spr.visible = false;
+
+		if (hitbox != null)
+		{
+			if (hitbox.onButtonDown != null)
+				hitbox.onButtonDown.add(b -> animateCrossKey(b, true));
+			if (hitbox.onButtonUp != null)
+				hitbox.onButtonUp.add(b -> animateCrossKey(b, false));
+		}
+	}
+
+	/** 触屏图集里每个方向键的外观，按下时放大提亮，松开还原 */
+	var crossSprites:Array<FlxSprite> = [];
+	var crossSpriteDirs:Array<String> = [];
+	var crossSpriteBase:Array<Float> = [];
+	var crossTweens:Array<FlxTween> = [];
+
+	function crossDirOf(b:TouchButton):String
+	{
+		if (b == null || b.IDs == null || b.IDs.length == 0)
+			return null;
+		return switch (b.IDs[0])
+		{
+			case MobileInputID.HITBOX_LEFT: 'LEFT';
+			case MobileInputID.HITBOX_DOWN: 'DOWN';
+			case MobileInputID.HITBOX_UP: 'UP';
+			case MobileInputID.HITBOX_RIGHT: 'RIGHT';
+			case MobileInputID.EXTRA_1: 'EXTRA_1';
+			default: null;
+		}
+	}
+
+	function animateCrossKey(b:TouchButton, down:Bool):Void
+	{
+		final dir = crossDirOf(b);
+		if (dir == null)
+			return;
+		for (i in 0...crossSpriteDirs.length)
+		{
+			if (crossSpriteDirs[i] != dir)
+				continue;
+			final spr = crossSprites[i];
+			final base = crossSpriteBase[i];
+			final target = down ? base * 1.18 : base;
+			spr.alpha = down ? 1 : Options.touchPadAlpha;
+			if (crossTweens[i] != null)
+				crossTweens[i].cancel();
+			crossTweens[i] = FlxTween.tween(spr.scale, {x: target, y: target}, 0.07, {ease: FlxEase.quadOut});
+		}
+	}
+
+	function showCrossPad():Void
+	{
+		for (spr in crossSprites)
+		{
+			spr.visible = true;
+			spr.alpha = Options.touchPadAlpha;
+		}
 	}
 
 	function makeCrossSprite(file:String, color:Int, cx:Float, cy:Float, size:Int):Void
@@ -1851,6 +1916,7 @@ class PlayState extends MusicBeatState
 				pad.scrollFactor.set();
 				if (hboxCam != null) pad.cameras = [hboxCam];
 				add(pad);
+				registerCrossSprite(file, pad);
 				return;
 			}
 		}
@@ -1869,6 +1935,7 @@ class PlayState extends MusicBeatState
 			ring.scrollFactor.set();
 			if (hboxCam != null) ring.cameras = [hboxCam];
 			add(ring);
+			registerCrossSprite(file, ring);
 		}
 
 		if (!openfl.utils.Assets.exists(arrowPath))
@@ -1883,6 +1950,15 @@ class PlayState extends MusicBeatState
 		arrow.scrollFactor.set();
 		if (hboxCam != null) arrow.cameras = [hboxCam];
 		add(arrow);
+		registerCrossSprite(file, arrow);
+	}
+
+	function registerCrossSprite(dir:String, spr:FlxSprite):Void
+	{
+		crossSprites.push(spr);
+		crossSpriteDirs.push(dir);
+		crossSpriteBase.push(spr.scale.x);
+		crossTweens.push(null);
 	}
 	#end
 
