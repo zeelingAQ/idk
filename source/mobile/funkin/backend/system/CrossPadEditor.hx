@@ -8,6 +8,7 @@ import flixel.math.FlxMath;
 import flixel.math.FlxPoint;
 import flixel.text.FlxText;
 import flixel.util.FlxColor;
+import funkin.backend.MusicBeatState;
 import funkin.backend.MusicBeatSubstate;
 import mobile.funkin.backend.utils.MobileData;
 
@@ -106,11 +107,16 @@ class CrossPadEditor extends MusicBeatSubstate
 			add(col);
 
 			var border = new FlxSprite(i * w, top);
-			border.makeGraphic(w, h, 0x00000000, true);
-			flixel.util.FlxSpriteUtil.drawRect(border, 1, 1, w - 2, h - 2, 0x00000000, colors[i], 3);
-			border.alpha = 0.55;
+			border.makeGraphic(w, h, colors[i], true);
+			border.alpha = 0.6;
 			border.scrollFactor.set();
 			add(border);
+
+			var inner = new FlxSprite(i * w + 3, top + 3);
+			inner.makeGraphic(w - 6, h - 6, 0xFF120F16, true);
+			inner.alpha = 1;
+			inner.scrollFactor.set();
+			add(inner);
 
 			var label = new FlxText(i * w + 12, top + 10, w - 24, names[i] + '键');
 			label.setFormat(Paths.font('shingo.otf'), 24, colors[i], LEFT, OUTLINE, 0xFF0D090D);
