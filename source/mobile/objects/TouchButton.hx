@@ -323,6 +323,10 @@ class TypedTouchButton<T:FlxSprite> extends FlxSprite implements IFlxInput
 	 */
 	override public function draw():Void
 	{
+		// 判定区那些整屏透明按钮 alpha 只有 0.00001，画了也看不见，但整张全屏 quad 仍然要走 GPU。
+		// 这么小的透明度直接不画，省的是实打实的填充率。
+		if (alpha < 0.002) return;
+
 		super.draw();
 
 		if (_spriteLabel != null && _spriteLabel.graphic != null && _spriteLabel.pixels != null && _spriteLabel.visible)
