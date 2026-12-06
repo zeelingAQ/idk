@@ -174,11 +174,17 @@ function update(elapsed)
 	kade_iconP1.health = healthBarPercent / 100;
 	kade_iconP2.health = 1 - (healthBarPercent / 100);
 
-	kade_iconP1.setGraphicSize(FlxMath.lerp(kade_iconP1.width, 150, 0.5));
-	kade_iconP2.setGraphicSize(FlxMath.lerp(kade_iconP2.width, 150, 0.5));
-
-	kade_iconP1.updateHitbox();
-	kade_iconP2.updateHitbox();
+	// setGraphicSize 会重算帧和 hitbox，尺寸已经收敛到 150 附近就别再每帧算了
+	if (Math.abs(kade_iconP1.width - 150) > 0.5)
+	{
+		kade_iconP1.setGraphicSize(FlxMath.lerp(kade_iconP1.width, 150, 0.5));
+		kade_iconP1.updateHitbox();
+	}
+	if (Math.abs(kade_iconP2.width - 150) > 0.5)
+	{
+		kade_iconP2.setGraphicSize(FlxMath.lerp(kade_iconP2.width, 150, 0.5));
+		kade_iconP2.updateHitbox();
+	}
 
 	kade_songPosBar.value = FlxG.sound.music.time;
 
@@ -250,9 +256,10 @@ function update(elapsed)
 	camHUD.zoom = FlxMath.lerp(1, camHUD.zoom, 0.95);
 	camUIKade.zoom = FlxMath.lerp(1, camUIKade.zoom, 0.95);
 
-	kade_fakeFPScounter.text = 'FPS: ${FlxG.drawFramerate}';
-
-	Framerate.debugMode = 0;
+	// 这个原来每帧都写，FlxText 每写一次就重排并重建整张贴图 —— 打歌掉帧的大头之一
+	var fpsLine:String = 'FPS: ${FlxG.drawFramerate}';
+	if (kade_fakeFPScounter.text != fpsLine)
+		kade_fakeFPScounter.text = fpsLine;
 }
 
 function beatHit(curBeat:Int)
