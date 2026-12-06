@@ -20,28 +20,23 @@ class AssetWarmup
 		this.paths = paths;
 	}
 
-	public var total(get, null):Int;
-
-	inline function get_total():Int
+	// 用普通方法而不是属性：hscript 里 Reflect.field 取不到 getter 属性
+	public function getTotal():Int
 		return paths.length;
 
-	public var progress(get, null):Float;
-
-	function get_progress():Float
+	public function getProgress():Float
 	{
 		if (paths.length == 0) return 1;
 		return index / paths.length;
 	}
 
-	public var done(get, null):Bool;
-
-	inline function get_done():Bool
+	public function isDone():Bool
 		return index >= paths.length;
 
 	/** 解一张，解码结果直接进 FlxG.bitmap，后面 loadGraphic 会命中 */
 	public function step():Void
 	{
-		if (done) return;
+		if (isDone()) return;
 		final p:String = paths[index++];
 		try
 		{

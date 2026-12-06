@@ -10,7 +10,8 @@ var uiBuilt:Bool = false;
 var bg = null;
 var bgDim = null;
 var logo = null;
-var botBorder = null;
+var botBorder = [];
+var botBorderW:Float = 0;
 var barBG = null;
 var barFill = null;
 var barTip = null;
@@ -66,7 +67,7 @@ function postCreate(e)
 
 	warm = new AssetWarmup(AssetWarmup.forSong());
 
-	if (instant || warm.total == 0)
+	if (instant || warm.getTotal() == 0)
 		startFadeOut();
 }
 
@@ -85,7 +86,6 @@ function buildLoadingUI()
 	bg.color = 0xFF4A4A4A;
 	bg.alpha = 0.55;
 	add(bg);
-	FlxTween.tween(bg.scale, {x: bg.scale.x * 1.05, y: bg.scale.y * 1.05}, 8, {ease: FlxEase.sineInOut, type: FlxTweenType.PINGPONG});
 
 	bgDim = new FlxSprite(0, 0).makeGraphic(1, 1, 0xFF000000);
 	bgDim.setGraphicSize(Math.round(sw), Math.round(sh));
@@ -106,15 +106,21 @@ function buildLoadingUI()
 	add(logo);
 	FlxTween.tween(logo, {alpha: 0.85}, 0.5, {ease: FlxEase.sineOut});
 
-	// 底部花边：用 ui/common/border 横铺，缓慢往右滚
-	botBorder = new FlxBackdrop(Paths.image('ui/common/border'), X);
-	botBorder.setGraphicSize(Math.round(sw), Math.round(sh * 0.045));
-	botBorder.updateHitbox();
-	botBorder.setPosition(0, sh - botBorder.height);
-	botBorder.scrollFactor.set(0, 0);
-	botBorder.velocity.x = 90;
-	botBorder.alpha = 0.75;
-	add(botBorder);
+	// 底部花边：ui/common/border 横排一长条，整体往右慢慢滚（脚本里没有 FlxBackdrop，手动铺）
+	var stripeW:Float = Math.round(sh * 0.045 * 30 / 101);
+	var x:Float = 0;
+	while (x <= sw + stripeW)
+	{
+		var stripe = new FlxSprite(x, sh - Math.round(sh * 0.045)).loadGraphic(Paths.image('ui/common/border'));
+		stripe.setGraphicSize(Math.round(stripeW), Math.round(sh * 0.045));
+		stripe.updateHitbox();
+		stripe.scrollFactor.set(0, 0);
+		stripe.alpha = 0.75;
+		add(stripe);
+		botBorder.push(stripe);
+		x += stripeW;
+	}
+	botBorderW = stripeW;
 
 	// 丘比挪到右侧偏上，给进度条腾位置，并加一层粉色残影
 	kyubey_spr.setPosition(sw * 0.74, sh * 0.46);
@@ -134,7 +140,7 @@ function buildLoadingUI()
 	// 进度条：深底 + 粉填充 + 右端亮点 + 一道扫光
 	barW = sw * 0.6;
 	barBG = new FlxSprite(0, 0).makeGraphic(Math.round(barW), Math.round(barH), 0xFF141018);
-	barBG.screenCenter(X);
+	barBG.screenCenter();
 	barBG.y = sh * 0.80;
 	barBG.scrollFactor.set(0, 0);
 	barBG.alpha = 0.9;
@@ -158,7 +164,7 @@ function buildLoadingUI()
 	// 统一淡入，别一帧全蹦出来
 	bg.alpha = 0;
 	bgDim.alpha = 0;
-	botBorder.alpha = 0;
+	for (st in botBorder) st.alpha = 0;
 	kyubey_spr.alpha = 0;
 	glow.alpha = 0;
 	barBG.alpha = 0;
@@ -167,7 +173,7 @@ function buildLoadingUI()
 	shimmer.alpha = 0;
 	FlxTween.tween(bg, {alpha: 0.55}, 0.45, {ease: FlxEase.sineOut});
 	FlxTween.tween(bgDim, {alpha: 0.55}, 0.45, {ease: FlxEase.sineOut});
-	FlxTween.tween(botBorder, {alpha: 0.75}, 0.5, {ease: FlxEase.sineOut});
+	for (st in botBorder) FlxTween.tween(st, {alpha: 0.75}, 0.5, {ease: FlxEase.sineOut});
 	FlxTween.tween(kyubey_spr, {alpha: 1.0}, 0.35, {ease: FlxEase.sineOut});
 	FlxTween.tween(barBG, {alpha: 0.9}, 0.4, {ease: FlxEase.sineOut});
 	FlxTween.tween(barFill, {alpha: 1.0}, 0.4, {ease: FlxEase.sineOut});
@@ -185,17 +191,25 @@ function update(elapsed:Float)
 
 	// 每帧最多解两张，别一帧卡死
 	var guard:Int = 0;
-	while (!warm.done && guard < 2)
+	while (!warm.isDone() && guard < 2)
 	{
 		warm.step();
 		guard++;
 	}
 
-	var p:Float = warm.progress;
+	var p:Float = warm.getProgress();
 	if (p < 0.001) p = 0.001;
 
 	if (uiBuilt)
 	{
+		// 底部花边整条往右滚，出屏就绕回来
+		var span:Float = botBorderW * botBorder.length;
+		for (st in botBorder)
+		{
+			st.x += 90 * elapsed;
+			if (st.x > FlxG.width) st.x -= span;
+		}
+
 		barFill.scale.x = p;
 		barTip.x = barBG.x + barW * p - 2;
 		barTip.alpha = 0.55 + 0.45 * Math.abs(Math.sin(elapsedTotal * 6));
@@ -218,7 +232,7 @@ function update(elapsed:Float)
 		}
 	}
 
-	if ((warm.done && elapsedTotal > 0.7) || elapsedTotal > 6.0)
+	if ((warm.isDone() && elapsedTotal > 0.7) || elapsedTotal > 6.0)
 		startFadeOut();
 }
 
@@ -236,7 +250,7 @@ function startFadeOut()
 		FlxTween.tween(logo, {alpha: 0.0}, 0.2, {ease: FlxEase.sineIn});
 		FlxTween.tween(bg, {alpha: 0.0}, 0.22, {ease: FlxEase.sineIn});
 		FlxTween.tween(bgDim, {alpha: 0.0}, 0.22, {ease: FlxEase.sineIn});
-		FlxTween.tween(botBorder, {alpha: 0.0}, 0.22, {ease: FlxEase.sineIn});
+		for (st in botBorder) FlxTween.tween(st, {alpha: 0.0}, 0.22, {ease: FlxEase.sineIn});
 		FlxTween.tween(glow, {alpha: 0.0}, 0.22, {ease: FlxEase.sineIn});
 	}
 
