@@ -127,6 +127,7 @@ class MusicBeatState extends FlxState implements IBeatCancellableReceiver
 	#if TOUCH_CONTROLS
 	public var touchPad:TouchPad;
 	public var hitbox:Hitbox;
+	public var crossPadVisual:mobile.objects.CrossPadVisual;
 	public var hboxCam:FlxCamera;
 	public var tpadCam:FlxCamera;
 	#end
@@ -140,6 +141,19 @@ class MusicBeatState extends FlxState implements IBeatCancellableReceiver
 		touchPad.alpha = (FlxG.state is funkin.game.PlayState) ? Options.touchPadAlpha : Options.uiPadAlpha;
 		MobileData.applyPadPositions(touchPad);
 		add(touchPad);
+		#end
+	}
+
+	/** 按当前状态重算触屏键透明度：打歌里的键用 touchPadAlpha，界面键用 uiPadAlpha */
+	public static function refreshPadAlpha():Void
+	{
+		#if TOUCH_CONTROLS
+		var st = getState();
+		if (st == null) return;
+		if (st.touchPad != null)
+			st.touchPad.alpha = (st is funkin.game.PlayState) ? Options.touchPadAlpha : Options.uiPadAlpha;
+		if (st.crossPadVisual != null)
+			st.crossPadVisual.alpha = Options.touchPadAlpha;
 		#end
 	}
 
@@ -189,6 +203,14 @@ class MusicBeatState extends FlxState implements IBeatCancellableReceiver
 		hitbox.cameras = [hboxCam];
 		hitbox.visible = false;
 		add(hitbox);
+
+		// 十字键外观：和 hitbox 一起进源码，跟着它的显隐走
+		if (Options.playMode != 0)
+		{
+			crossPadVisual = new mobile.objects.CrossPadVisual(hboxCam);
+			crossPadVisual.visible = false;
+			add(crossPadVisual);
+		}
 		#end
 	}
 
@@ -199,6 +221,13 @@ class MusicBeatState extends FlxState implements IBeatCancellableReceiver
 			remove(hitbox);
 			hitbox = FlxDestroyUtil.destroy(hitbox);
 			hitbox = null;
+		}
+
+		if (crossPadVisual != null)
+		{
+			remove(crossPadVisual);
+			crossPadVisual = FlxDestroyUtil.destroy(crossPadVisual);
+			crossPadVisual = null;
 		}
 
 		if(hboxCam != null)

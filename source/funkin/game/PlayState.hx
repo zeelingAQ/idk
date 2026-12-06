@@ -942,9 +942,7 @@ class PlayState extends MusicBeatState
 
 		#if TOUCH_CONTROLS
 		addHitbox();
-		// 十字键模式：判定区本身是隐形的，外观单独画一层
-		if (Options.playMode > 0)
-			addCrossPadGraphics();
+		// 十字键外观在 MusicBeatState.addHitbox() 里一起创建，显隐跟 hitbox 同步
 		#if !android
 		addTouchPad('NONE', 'P');
 		addTouchPadCamera();
@@ -1465,11 +1463,11 @@ class PlayState extends MusicBeatState
 		scripts.call("update", [elapsed]);
 
 		#if TOUCH_CONTROLS
-		// 兜底：不管走哪条流程开局，只要真的开始打歌了就把十字键显示回来
-		if (!crossShown && crossSprites.length > 0 && (startedCountdown || Conductor.songPosition > 0))
+		// 十字键外观跟 hitbox 同生共死：什么时候显示判定区，就什么时候显示键
+		if (crossPadVisual != null && hitbox != null)
 		{
-			hitbox.visible = true; // 判定区跟着一起恢复，外观和输入不会脱节
-			showCrossPad();
+			crossPadVisual.visible = hitbox.visible;
+			crossPadVisual.alpha = Options.touchPadAlpha;
 		}
 		#end
 
@@ -1824,122 +1822,6 @@ class PlayState extends MusicBeatState
 	/**
 	 * Ends the song.
 	 */
-
-	#if TOUCH_CONTROLS
-	/** 打歌时的方向键外观：用触屏图集里的底圈 + 箭头拼成十字，输入由 Hitbox 的十字判定区负责 */
-	function addCrossPadGraphics():Void
-	{
-		final S:Int = mobile.funkin.backend.utils.MobileData.CROSS_SIZE;
-		var p:Array<Float> = mobile.funkin.backend.utils.MobileData.crossKeyCenter('UP');
-		makeCrossSprite('UP', 0xFF12FA05, p[0], p[1], S);
-		p = mobile.funkin.backend.utils.MobileData.crossKeyCenter('DOWN');
-		makeCrossSprite('DOWN', 0xFF00FFFF, p[0], p[1], S);
-		p = mobile.funkin.backend.utils.MobileData.crossKeyCenter('LEFT');
-		makeCrossSprite('LEFT', 0xFFC24B99, p[0], p[1], S);
-		p = mobile.funkin.backend.utils.MobileData.crossKeyCenter('RIGHT');
-		makeCrossSprite('RIGHT', 0xFFF9393F, p[0], p[1], S);
-
-		if (funkin.game.PlayState.qqqeb)
-		{
-			p = mobile.funkin.backend.utils.MobileData.crossKeyCenter('EXTRA_1');
-			makeCrossSprite('EXTRA_1', 0xFF0066FF, p[0], p[1], Std.int(S * 0.9));
-		}
-
-		// 开局先藏着，等真正开始打歌再显示（update 里有兜底，任何路径都会恢复）
-		for (spr in crossSprites)
-			spr.visible = false;
-		crossShown = false;
-	}
-
-	/** 打歌时每个方向键的外观。按下用图集自带的按下帧/提亮，不做缩放 */
-	var crossSprites:Array<FlxSprite> = [];
-	var crossSpriteDirs:Array<String> = [];
-	var crossSpriteAlpha:Array<Float> = [];
-
-	function showCrossPad():Void
-	{
-		if (crossShown)
-			return;
-		crossShown = true;
-		for (i in 0...crossSprites.length)
-		{
-			crossSprites[i].visible = true;
-			crossSprites[i].alpha = crossSpriteAlpha[i];
-		}
-	}
-
-	var crossShown:Bool = false;
-
-	function makeCrossSprite(file:String, color:Int, cx:Float, cy:Float, size:Int):Void
-	{
-		final bgPath = 'assets/mobile/images/touchpad/bg.png';
-		// 旧版图集：和设置界面里的触屏按钮同一张图
-		if (Options.oldPadTexture)
-		{
-			final nm:String = (file == 'EXTRA_1' ? 'd' : file.toLowerCase());
-			final oldPath:String = 'assets/mobile/images/virtualpad/$nm.png';
-			if (openfl.utils.Assets.exists(oldPath))
-			{
-				final bmd = openfl.utils.Assets.getBitmapData(oldPath);
-				// 跟设置界面里那套触屏按钮一样按 1.5 倍显示，常态就是这个大小，不做缩放动画
-				final fw:Int = Std.int(bmd.width / 2);
-				final dw:Int = Std.int(fw * 1.5);
-				final dh:Int = Std.int(bmd.height * 1.5);
-				var pad = new FlxSprite(cx - dw / 2, cy - dh / 2);
-				pad.loadGraphic(bmd, true, fw, bmd.height);
-				pad.animation.frameIndex = 0;
-				pad.setGraphicSize(dw, dh);
-				pad.updateHitbox();
-				pad.color = color;
-				pad.alpha = Options.touchPadAlpha;
-				pad.antialiasing = Options.antialiasing;
-				pad.scrollFactor.set();
-				if (hboxCam != null) pad.cameras = [hboxCam];
-				add(pad);
-				registerCrossSprite(file, pad);
-				return;
-			}
-		}
-
-		final arrowPath = 'assets/mobile/images/touchpad/${file}.png';
-
-		if (openfl.utils.Assets.exists(bgPath))
-		{
-			var ring = new FlxSprite(cx - size * 0.62, cy - size * 0.62);
-			ring.loadGraphic(openfl.utils.Assets.getBitmapData(bgPath));
-			ring.setGraphicSize(Std.int(size * 1.24), Std.int(size * 1.24));
-			ring.updateHitbox();
-			ring.color = color;
-			ring.alpha = Options.touchPadAlpha * 0.7;
-			ring.antialiasing = Options.antialiasing;
-			ring.scrollFactor.set();
-			if (hboxCam != null) ring.cameras = [hboxCam];
-			add(ring);
-			registerCrossSprite(file, ring);
-		}
-
-		if (!openfl.utils.Assets.exists(arrowPath))
-			return;
-
-		var arrow = new FlxSprite(cx - size / 2, cy - size / 2).loadGraphic(openfl.utils.Assets.getBitmapData(arrowPath));
-		arrow.setGraphicSize(size, size);
-		arrow.updateHitbox();
-		arrow.color = color;
-		arrow.alpha = Options.touchPadAlpha;
-		arrow.antialiasing = Options.antialiasing;
-		arrow.scrollFactor.set();
-		if (hboxCam != null) arrow.cameras = [hboxCam];
-		add(arrow);
-		registerCrossSprite(file, arrow);
-	}
-
-	function registerCrossSprite(dir:String, spr:FlxSprite):Void
-	{
-		crossSprites.push(spr);
-		crossSpriteDirs.push(dir);
-		crossSpriteAlpha.push(spr.alpha);
-	}
-	#end
 
 	public function endSong():Void
 	{
