@@ -20,6 +20,9 @@ class MusicBeatTransition extends MusicBeatSubstate {
 	public var newState:FlxState;
 	public var transOut:Bool = false;
 
+	/** 这次转场的目标是不是 PlayState（脚本里靠它决定要不要放丘比/加载界面） */
+	public var enterPlayState:Bool = false;
+
 	public var allowSkip:Bool = true;
 
 	// 加载界面那边用：这一次转场已经把画面接管完了，进新 state 时别再叠一次转场（否则会闪第二个丘比）
@@ -55,6 +58,7 @@ class MusicBeatTransition extends MusicBeatSubstate {
 
 		transOut = event.transOut;
 		newState = event.newState;
+		enterPlayState = (newState is funkin.game.PlayState);
 
 		if (event.cancelled) {
 			super.create();

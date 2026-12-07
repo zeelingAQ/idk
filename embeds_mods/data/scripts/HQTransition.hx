@@ -24,6 +24,12 @@ var barH:Float = 8;
 
 function postCreate(e)
 {
+	// 开了「进歌前加载」：只有真正进打歌那一次才由本脚本接管（加载界面）。
+	// 其它界面切换（主菜单↔选歌、设置、结算……）一律不碰，直接用引擎自带的黑场，
+	// 免得每次加载新界面都冒一个丘比出来。
+	if (Options.preloadAssets && !enterPlayState)
+		return;
+
 	blackSpr.y = 0;
 	blackSpr.scrollFactor.set(0, 0);
 	allowSkip = false;
