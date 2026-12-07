@@ -43,12 +43,8 @@ class Paths
 	}
 
 	public static function init() {
-		FlxG.signals.preStateSwitch.add(function() {
-			// 加载界面刚把帧表预热好，这一下再清就等于白干（角色/箭头图集又要重新解析一遍）
-			if (funkin.backend.MusicBeatState.skipTransIn) return;
-			tempFramesCache.clear();
-			__framesCacheCount = 0;
-		});
+		// 不再在切状态时整表清空：命中时本来就会校验贴图是否还活着（被清掉的会自动丢掉重解析），
+		// 而整表清空等于把加载界面刚预热好的图集全部作废，进歌又得从头解析一遍。
 	}
 
 	/** 解析成功过的路径缓存：Android 上每次大小写模糊匹配都要遍历所有资源库，进歌几千次查询全靠它 */
@@ -252,19 +248,21 @@ class Paths
 	 * @param library (Additional) library to load the frames from.
 	 */
 	public static function getFrames(key:String, assetsPath:Bool = false, ?library:String, ?ext:String = null, ?animateSettings:FlxAnimateSettings) {
-		if (tempFramesCache.exists(key)) {
-			var frames = tempFramesCache[key];
+		// 缓存 key 带上当前模组：换 mod 之后同名图集不会串到上一个模组的那份
+		final ck:String = (ModsFolder.currentModFolder == null ? 'default' : ModsFolder.currentModFolder) + '|' + key;
+		if (tempFramesCache.exists(ck)) {
+			var frames = tempFramesCache[ck];
 			if (frames != null && frames.parent != null && frames.parent.bitmap != null && frames.parent.bitmap.readable)
 				return frames;
 			else
-				tempFramesCache.remove(key);
+				tempFramesCache.remove(ck);
 		}
 		if (++__framesCacheCount > 300)
 		{
 			tempFramesCache.clear();
 			__framesCacheCount = 1;
 		}
-		return tempFramesCache[key] = loadFrames(assetsPath ? key : Paths.image(key, library, true, ext), false, null, false, ext, animateSettings);
+		return tempFramesCache[ck] = loadFrames(assetsPath ? key : Paths.image(key, library, true, ext), false, null, false, ext, animateSettings);
 	}
 
 	/**

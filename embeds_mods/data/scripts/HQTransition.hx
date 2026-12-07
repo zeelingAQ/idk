@@ -45,6 +45,17 @@ function postCreate(e)
 
 	if (!e.transOut)
 	{
+		// 开了「进歌前加载」：进场这一下只留一帧黑场，不再演丘比。
+		// 不用再做「跳过转场」那种把整条转场链掐掉的激进操作——那会让 PlayState 在没有转场镜头盖着的情况下
+		// 直接建出来，帧缓存的清理时机也跟着变，容易在进歌那一下出问题。
+		if (Options.preloadAssets)
+		{
+			kyubey_spr.alpha = 0;
+			blackSpr.alpha = 1.0;
+			new FlxTimer().start(0.02, function(tmr:FlxTimer) { finish(); });
+			return;
+		}
+
 		blackSpr.alpha = 1.0;
 		kyubey_spr.alpha = 1.0;
 		FlxTween.tween(blackSpr, {alpha: 0.0}, 0.25, {ease: FlxEase.sineIn});
@@ -290,9 +301,6 @@ function startFadeOut()
 		onComplete: function(twn:FlxTween)
 		{
 			finished = true;
-			// 预加载模式下这个界面已经把进歌演完了，进 PlayState 时别再叠一次转场
-			if (uiBuilt)
-				MusicBeatTransition.armSkipTransIn();
 			finish();
 		}
 	});
