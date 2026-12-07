@@ -286,7 +286,7 @@ function startFadeOut()
 			finished = true;
 			// 预加载模式下这个界面已经把进歌演完了，进 PlayState 时别再叠一次转场
 			if (uiBuilt)
-				MusicBeatTransition.skipNextTransIn = true;
+				MusicBeatTransition.armSkipTransIn();
 			finish();
 		}
 	});

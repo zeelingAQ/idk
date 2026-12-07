@@ -350,8 +350,11 @@ class FreeplayState extends MusicBeatState
 
 		PlayState.loadSong(event.song, event.difficulty, event.variant, event.opponentMode, event.coopMode);
 		// 走丘比转场当加载界面：预热贴图期间黑场压住，加载完才真正切到 PlayState
-		if (!startTransition(new PlayState()))
-			FlxG.switchState(new PlayState());
+		// 注意 startTransition 的返回值是「是不是从子状态里开的」，普通情况下返回 false，
+		// 之前写成 if(!startTransition(...)) FlxG.switchState(...) 会同时做两件事：
+		// 开了加载界面子状态，又立刻硬切到一个新的 PlayState，加载界面连同预热全被扔掉，
+		// 结果还是 PlayState 自己那套转场，看起来就是「加载完又冒一个丘比」。
+		startTransition(new PlayState());
 	}
 
 	public function convertChart() {

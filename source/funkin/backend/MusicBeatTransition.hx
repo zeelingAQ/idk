@@ -25,6 +25,10 @@ class MusicBeatTransition extends MusicBeatSubstate {
 	// 加载界面那边用：这一次转场已经把画面接管完了，进新 state 时别再叠一次转场（否则会闪第二个丘比）
 	public static var skipNextTransIn:Bool = false;
 
+	/** 给脚本用：hscript 里写静态变量赋值不一定生效，统一走这个方法置位 */
+	public static function armSkipTransIn():Void
+		skipNextTransIn = true;
+
 	public var blackSpr:FlxSprite;
 	public var transitionSprite:FunkinSprite;
 	public function new(?newState:FlxState) {
