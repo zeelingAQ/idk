@@ -40,7 +40,9 @@ class AssetWarmup
 		final key:String = keys[index++];
 		try
 		{
-			Paths.getFrames(key);
+			final frames = Paths.getFrames(key);
+			if (frames != null && frames.parent != null)
+				Paths.pinGraphic(frames.parent);
 		}
 		catch (e:Dynamic)
 		{
@@ -57,6 +59,9 @@ class AssetWarmup
 	/** 收集当前曲目会用到的图集：箭头 + HUD + 每个 strumLine 的角色 */
 	public static function forSong():Array<String>
 	{
+		// 上一首钉住的贴图这时候解锁，切状态时自然回收，不越玩越占
+		Paths.unpinWarmed();
+
 		final out:Array<String> = [];
 
 		push(out, 'game/healthBar');

@@ -21,6 +21,27 @@ class Paths
 	/** 帧缓存条数估算，超过上限就整表清掉，防止一整天玩下来越堆越多 */
 	static var __framesCacheCount:Int = 0;
 
+	/**
+	 * 预热时钉住的贴图。
+	 * Flixel 在切状态时会调 FlxG.bitmap.clearCache()，useCount 为 0 且没 persist 的贴图会被直接销毁，
+	 * 预热的图集虽然解析好了，切进 PlayState 那一下全被清掉，等于白预热（还会让帧缓存里留一堆死图集）。
+	 * 所以预热到的贴图先 persist 住，下一首预热开始时再统一解锁，内存只多占一首的量。
+	 */
+	static var __warmPinned:Array<FlxGraphic> = [];
+
+	public static function pinGraphic(g:FlxGraphic):Void {
+		if (g == null) return;
+		g.persist = true;
+		if (!__warmPinned.contains(g)) __warmPinned.push(g);
+	}
+
+	public static function unpinWarmed():Void {
+		for (g in __warmPinned) {
+			if (g != null) g.persist = false;
+		}
+		__warmPinned = [];
+	}
+
 	public static function init() {
 		FlxG.signals.preStateSwitch.add(function() {
 			// 加载界面刚把帧表预热好，这一下再清就等于白干（角色/箭头图集又要重新解析一遍）
