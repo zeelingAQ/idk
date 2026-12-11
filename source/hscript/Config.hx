@@ -40,4 +40,14 @@ class Config {
 	public static final IMPORT_BLACKLIST:Array<String> = [
 		
 	];
+
+	// 新版 hscript-improved(codename-dev) 的 VariableCache 需要这两个接口，补上否则编译报 no field isBlocked
+	public static function isBlocked(className:String):Bool {
+		if (className == null) return false;
+		for (blocked in IMPORT_BLACKLIST)
+			if (className == blocked || StringTools.startsWith(className, blocked + "."))
+				return true;
+
+		return false;
+	}
 }
