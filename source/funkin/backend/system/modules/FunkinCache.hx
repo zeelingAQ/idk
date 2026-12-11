@@ -55,7 +55,12 @@ class FunkinCache extends AssetCache {
 
 	public function clearSecondLayer() {
 		for(k=>b in bitmapData2) {
-			FlxG.bitmap.removeByKey(k);
+			// 关键修复：removeByKey 是「不管引用计数直接销毁 FlxGraphic」。
+			// 新状态刚建好的触屏按钮/图标如果正好用了同一张图，它的帧表会被这次销毁连根拔掉，
+			// 之后一按按钮就 Null Object Reference。还在用的（或有引用计数的）一律留着。
+			var g = FlxG.bitmap.get(k);
+			if (g == null || (!g.persist && g.useCount <= 0))
+				FlxG.bitmap.removeByKey(k);
 			LimeAssets.cache.image.remove(k);
 		}
 		for(k=>f in font2) {

@@ -133,6 +133,8 @@ class CrossPadVisual extends FlxSpriteGroup
 			if (openfl.utils.Assets.exists(path))
 			{
 				final gfx = FlxG.bitmap.add(path);
+				// 十字键是长驻的，贴图不能被切状态时的清缓存带走
+				gfx.persist = true;
 				final fw:Int = Std.int(gfx.width / 2);
 				btn.frames = FlxTileFrames.fromGraphic(gfx, FlxPoint.get(fw, gfx.height));
 				btn.animation.frameIndex = 0;

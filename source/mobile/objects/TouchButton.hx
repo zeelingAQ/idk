@@ -237,6 +237,11 @@ class TypedTouchButton<T:FlxSprite> extends FlxSprite implements IFlxInput
 
 		setupAnimation('normal', TouchButton.NORMAL);
 		setupAnimation('pressed', TouchButton.PRESSED);
+
+		// 按钮活着的这段时间贴图必须留着：切状态时 FlxG.bitmap.clearCache() 会销毁无人引用的贴图，
+		// 一旦销毁，帧表跟着没了，下一次按状态切帧就崩。这里 pin 住，按钮销毁时再解开。
+		if (graphic != null)
+			graphic.persist = true;
 	}
 
 	function loadDefaultGraphic():Void
@@ -253,6 +258,10 @@ class TypedTouchButton<T:FlxSprite> extends FlxSprite implements IFlxInput
 	 */
 	override public function destroy():Void
 	{
+		// 解除上面 graphicLoaded 里的 pin，贴图交给 flixel 正常回收
+		if (graphic != null)
+			graphic.persist = false;
+
 		label = FlxDestroyUtil.destroy(label);
 		_spriteLabel = null;
 
@@ -303,8 +312,20 @@ class TypedTouchButton<T:FlxSprite> extends FlxSprite implements IFlxInput
 		input.update();
 	}
 
+	/**
+	 * 帧表还活着吗？
+	 * FlxGraphic.destroy() 会把每条 FlxFramesCollection 一起销毁（parent 置空、frames 数组置空），
+	 * 但精灵身上的 FlxAnimation（normal/pressed 这些）还留着旧帧号；
+	 * 这时候 animation.play 会去读已销毁的帧数组，直接 Null Object Reference。
+	 */
+	inline function framesAlive():Bool
+		return frames != null && frames.parent != null && frames.parent.bitmap != null;
+
 	function updateStatusAnimation():Void
 	{
+		// 帧表被销毁（贴图被清缓存回收）就先不演，等重新加载后再恢复，绝不拿死帧表去 play
+		if (!framesAlive()) return;
+
 		final anim:String = statusAnimations[status];
 		if (anim != null && animation.exists(anim))
 		{
