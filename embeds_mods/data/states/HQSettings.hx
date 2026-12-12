@@ -498,8 +498,15 @@ var lastSongBeatOffset:Int = 0;
 
 function update(elapsed:Float)
 {
+	// 自救：只要没有子弹窗挂着，操作锁就必须放开。
+	// 之前打开「按键自定义」后如果那个子状态没正常关掉，canControl 会永远停在 false，整页就点不动了。
+	if (!canControl && subState == null && messageWindow == null)
+		canControl = true;
+
 	if (!changingKeyBind && messageWindow == null && canControl)
 	{
+		handleTaps();
+
 		if (!inSubMenu)
 		{
 			if (controls.UP_P)
@@ -943,4 +950,108 @@ function finishKeyChange(newKey:FlxKey)
 	Options.applyKeybinds();
 	targetControlOption.option_Setting.text = targetControlOption.formatCurOption();
 	changingKeyBind = false;
+}
+
+/* ------------------------------------------------------------------
+ * 直接点选项（手机上没有键盘，只能靠屏幕按键，但屏键一坏整页就废）
+ * 主菜单：点分类直接进
+ * 子菜单：点一下选中，再点已选中的那一行 = 确认/切换；
+ *         数值类（透明度、玩法）点左半边减、右半边加
+ * ------------------------------------------------------------------ */
+function tapJustPressed():Array<FlxPoint>
+{
+	var out:Array<FlxPoint> = [];
+	for (t in FlxG.touches.list)
+	{
+		if (t == null || !t.justPressed)
+			continue;
+		out.push(t.getScreenPosition(FlxG.camera, FlxPoint.get()));
+	}
+	if (out.length == 0 && FlxG.mouse.justPressed)
+		out.push(FlxG.mouse.getScreenPosition(FlxG.camera, FlxPoint.get()));
+	return out;
+}
+
+function pointInRect(p:FlxPoint, x:Float, y:Float, w:Float, h:Float):Bool
+	return p.x >= x && p.x <= x + w && p.y >= y && p.y <= y + h;
+
+function handleTaps():Void
+{
+	// 有子弹窗（自定义编辑器、确认框）时交给它自己处理
+	if (subState != null)
+		return;
+
+	final pts = tapJustPressed();
+	if (pts.length == 0)
+		return;
+	final p = pts[0];
+
+	if (!inSubMenu)
+	{
+		for (btn in mainOptionButtons)
+		{
+			final bx:Float = btn.group.x;
+			final by:Float = btn.group.y;
+			final bw:Float = (btn.button_Sprite != null ? btn.button_Sprite.width : 420);
+			final bh:Float = (btn.button_Sprite != null ? btn.button_Sprite.height : 110);
+			if (!pointInRect(p, bx, by, bw, bh))
+				continue;
+
+			sm_curSel = btn.ID;
+			changeSelection(0);
+			confirmSelection();
+			return;
+		}
+		return;
+	}
+
+	for (option in targetSettingsArray)
+	{
+		final ox:Float = option.group.x;
+		final oy:Float = option.group.y;
+		final ow:Float = option.option_BG.width;
+		final oh:Float = option.option_BG.height;
+		if (!pointInRect(p, ox, oy, ow, oh))
+			continue;
+
+		if (option.data.type == 'separator')
+			return;
+
+		// 还没选中：先选中这一行
+		if (!option.selected)
+		{
+			sm_subSel = option.ID;
+			changeSelection(0);
+			GenUtil.playUISound('move');
+			return;
+		}
+
+		final minus:Bool = p.x < ox + ow * 0.5;
+		final t:String = option.data.type;
+
+		if (t == 'float')
+		{
+			// 浮点项自己算，绕开 selection(Int) 把 0.1 截成 0 的问题；到头了绕回另一端
+			var cur:Float = Reflect.field(Options, option.data.parentValue);
+			final lo:Float = option.data.lowerLimit;
+			final hi:Float = option.data.upperLimit;
+			var nv:Float = cur + (minus ? -0.1 : 0.1);
+			if (nv > hi + 0.001) nv = lo;
+			if (nv < lo - 0.001) nv = hi;
+			nv = Math.round(nv * 10) / 10;
+			Reflect.setField(Options, option.data.parentValue, nv);
+			option.option_Setting.text = Std.string(nv);
+			if (option.data.parentValue == 'touchPadAlpha' || option.data.parentValue == 'uiPadAlpha')
+				MusicBeatState.refreshPadAlpha();
+			FlxG.save.flush();
+			GenUtil.playUISound('move');
+		}
+		else if (t == 'int')
+			option.selection(minus ? -1 : 1);
+		else if (t == 'intchoice' || t == 'choice')
+			option.selection(minus ? -1 : 1);
+		else
+			confirmSelection(); // bool / 语言 / 改键 / 自定义 / 清档：等于按一下 A
+		return;
+	}
 }

@@ -32,6 +32,8 @@ class CrossPadEditor extends MusicBeatSubstate
 	var title:FlxText;
 	var hintTxt:FlxText;
 
+	var btnExitBar:FlxSprite;
+	var btnExitTxt:FlxText;
 	var btnSave:FlxSprite;
 	var btnReset:FlxSprite;
 	var btnSaveTxt:FlxText;
@@ -114,6 +116,19 @@ class CrossPadEditor extends MusicBeatSubstate
 		hintTxt.setFormat(Paths.font('shingo.otf'), 24, FlxColor.WHITE, LEFT, OUTLINE, 0xFF0D090D);
 		hintTxt.borderSize = 2;
 		add(hintTxt);
+
+		// 手机上没有键盘，右上角那两个小方块不好点 —— 底部铺一条整宽的保存条，
+		// 点哪里都能存盘退出，保证不会卡死在编辑器里
+		btnExitBar = new FlxSprite(0, FlxG.height - 132);
+		btnExitBar.makeGraphic(FlxG.width, 132, 0xFF1E8F3C, true);
+		btnExitBar.alpha = 0.92;
+		btnExitBar.scrollFactor.set();
+		add(btnExitBar);
+
+		btnExitTxt = new FlxText(0, FlxG.height - 102, FlxG.width, '点这里保存并退出（按屏幕 A 键也行）', 34);
+		btnExitTxt.setFormat(Paths.font('shingo.otf'), 34, FlxColor.WHITE, CENTER, OUTLINE, 0xFF0D090D);
+		btnExitTxt.borderSize = 2;
+		add(btnExitTxt);
 
 		if (Options.playMode == 0)
 		{
@@ -348,6 +363,14 @@ class CrossPadEditor extends MusicBeatSubstate
 
 		final p = presses[0];
 
+		// 底部整条 = 保存退出（随便点哪儿都算）
+		if (btnExitBar != null && p.y >= btnExitBar.y)
+		{
+			btnLatch = 'exit';
+			doSave();
+			return;
+		}
+
 		if (inside(p, btnSave))
 		{
 			btnLatch = 'save';
@@ -386,7 +409,12 @@ class CrossPadEditor extends MusicBeatSubstate
 	}
 
 	function inside(p:FlxPoint, s:FlxSprite):Bool
-		return p.x >= s.x && p.x <= s.x + s.width && p.y >= s.y && p.y <= s.y + s.height;
+	{
+		// 手指比鼠标粗，四周各放宽 40px，免得“明明点到了却没反应”
+		final pad:Float = 40;
+		return p.x >= s.x - pad && p.x <= s.x + s.width + pad
+			&& p.y >= s.y - pad && p.y <= s.y + s.height + pad;
+	}
 
 	function moveKey(dir:String, x:Float, y:Float):Void
 	{
