@@ -8,13 +8,19 @@ import funkin.backend.utils.ThreadUtil;
 
 import lime.app.Application;
 
+#if sys
 import sys.FileSystem;
+#end
 
 import haxe.io.Path;
 
 #if (target.threaded)
+#if sys
 import sys.thread.Thread;
+#end
+#if sys
 import sys.thread.Mutex;
+#end
 #end
 
 using funkin.backend.system.github.GitHub;

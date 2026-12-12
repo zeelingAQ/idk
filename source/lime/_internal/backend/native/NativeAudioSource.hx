@@ -1,7 +1,11 @@
 package lime._internal.backend.native;
 
+#if sys
 import sys.thread.Thread;
+#end
+#if sys
 import sys.thread.Mutex;
+#end
 
 import haxe.Timer;
 import haxe.Int64;

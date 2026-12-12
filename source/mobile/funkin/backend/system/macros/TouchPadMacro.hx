@@ -4,8 +4,12 @@ package mobile.funkin.backend.system.macros;
 import haxe.macro.Context;
 import haxe.macro.Expr;
 import haxe.xml.Parser;
+#if sys
 import sys.io.File;
+#end
+#if sys
 import sys.FileSystem;
+#end
 
 class TouchPadMacro
 {

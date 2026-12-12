@@ -1,15 +1,21 @@
 package funkin.backend.utils;
 
-#if (target.threaded)
-import sys.thread.Deque;
-import sys.thread.Thread;
-import sys.thread.Mutex;
-#else
-private typedef Thread = Dynamic;
-#end
-
 #if !macro
 import funkin.backend.system.Logs;
+#end
+
+#if (target.threaded)
+#if sys
+import sys.thread.Deque;
+#end
+#if sys
+import sys.thread.Thread;
+#end
+#if sys
+import sys.thread.Mutex;
+#end
+#else
+private typedef Thread = Dynamic;
 #end
 
 final class ThreadUtil {

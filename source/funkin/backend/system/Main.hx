@@ -21,8 +21,12 @@ import openfl.Lib;
 import openfl.display.Sprite;
 import openfl.text.TextFormat;
 import openfl.utils.AssetLibrary;
+#if sys
 import sys.FileSystem;
+#end
+#if sys
 import sys.io.File;
+#end
 import lime.system.System as LimeSystem;
 
 class Main extends Sprite

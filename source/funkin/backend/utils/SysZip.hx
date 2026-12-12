@@ -3,8 +3,12 @@ package funkin.backend.utils;
 #if sys
 import haxe.io.Input;
 import haxe.zip.Reader;
+#if sys
 import sys.io.File;
+#end
+#if sys
 import sys.io.FileInput;
+#end
 
 import haxe.io.Bytes;
 

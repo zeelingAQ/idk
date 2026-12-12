@@ -11,7 +11,9 @@ import openfl.utils.Assets;
 
 using StringTools;
 #if MOD_SUPPORT
+#if sys
 import sys.FileSystem;
+#end
 #end
 
 
