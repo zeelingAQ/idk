@@ -325,7 +325,15 @@ class Assets
 	public static function getText(id:String):String
 	{
 		#if lime
-		return LimeAssets.getText(id);
+		var text = LimeAssets.getText(id);
+		#if web
+		// [web port] On HTML5, TEXT assets are never "local": lime only serves them
+		// when they were preloaded asynchronously, so the sync accessor returns null.
+		// Fall back to a synchronous XHR so every plain-text asset keeps working.
+		if (text == null && id != null && id != "")
+			text = WebText.get(id);
+		#end
+		return text;
 		#else
 		return null;
 		#end

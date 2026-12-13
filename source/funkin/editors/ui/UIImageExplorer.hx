@@ -63,6 +63,7 @@ class UIImageExplorer extends UIFileExplorer {
 		directoryTextBox = new UITextBox(8, 8+12+4, "", 210, 22, false, true);
 		directoryBG.members.push(directoryTextBox);
 
+		#if sys
 		if (image != null) {
 			var fullImagePath:String = '${Path.normalize(Sys.getCwd())}/${Paths.image(image)}'.replace('/', '\\');
 			var noExt = Path.withoutExtension(fullImagePath);
@@ -72,6 +73,7 @@ class UIImageExplorer extends UIFileExplorer {
 			if (FileSystem.exists(fullImagePath))
 				loadFile(fullImagePath);
 		}
+		#end
 
 		allowDirectories = CoolUtil.isMapEmpty(imageFiles); __firstLoad = false;
 		directoryButton.visible = directoryButton.selectable = directoryIcon.visible = directoryBG.visible = false;
@@ -93,6 +95,7 @@ class UIImageExplorer extends UIFileExplorer {
 
 	@:noCompletion var __firstLoad:Bool = true;
 	public function uploadImage(filePath:String, file:Bytes) {
+		#if sys
 		__resetData();
 
 		var imagePath:Dynamic = Path.normalize(filePath);
@@ -297,7 +300,8 @@ class UIImageExplorer extends UIFileExplorer {
 		if (directoryButton.visible) fileText.fieldWidth -= directoryButton.bWidth + 12;
 
 		members.push(directoryBG); __firstLoad = false;
-	}
+			#end
+}
 
 	public var saveData:ImageSaveData = null;
 	public inline function getSaveData():ImageSaveData {
@@ -324,13 +328,17 @@ class UIImageExplorer extends UIFileExplorer {
 		if (imageData.isAtlas) directory += '/${imageData.imageName}';
 
 		var alreadlyExistingFiles:Array<String> = [];
+		#if sys
 		for (name => file in imageData.imageFiles)
 			if (FileSystem.exists('$directory/$name'))
 				alreadlyExistingFiles.push('$directory/$name');
+		#end
 
 		function deleteExistingFiles() {
+			#if sys
 			for (file in alreadlyExistingFiles)
 				FileSystem.deleteFile(file);
+			#end
 			alreadlyExistingFiles = [];
 		}
 

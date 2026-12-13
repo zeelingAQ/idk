@@ -387,9 +387,11 @@ final class TranslationUtil
 
 		// todo make it load the default languages in a second string map
 
+		#if MOD_SUPPORT
 		for(mod in ModsFolder.getLoadedModsLibs(true)) for(file in mod.getFiles("assets/" + mainPath).sortAlphabetically().map((v)->'$mainPath/$v')) {
 			addTranslationFile("assets/" + file);
 		}
+		#end
 
 		for(file in getEmbeddedFiles("assets/" + mainPath).sortAlphabetically())
 			addTranslationFile("assets/" + mainPath + "/" + file);

@@ -11,6 +11,7 @@ class HTML5AudioSource
 	private var gain:Float;
 	private var id:Int;
 	private var length:Null<Float>;
+	private var loopTime:Float = 0;
 	private var loops:Int;
 	private var parent:AudioSource;
 	private var playing:Bool;

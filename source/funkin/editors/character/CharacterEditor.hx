@@ -505,6 +505,9 @@ class CharacterEditor extends UIState {
 	function _undo(undo:CharacterEditorChange) {
 		UIState.playEditorSound(Flags.DEFAULT_EDITOR_UNDO_SOUND);
 		switch (undo) {
+		#if !sys
+		case CCharEditSprite(_):
+		#end
 			case null: // do nothing
 			case CCharEditPosition(oldPos, newPos):
 				characterPropertiesWindow.changePosition(oldPos.x, oldPos.y, false);
@@ -520,6 +523,7 @@ class CharacterEditor extends UIState {
 				changeCharacterDesginedAs(!newIsPlayer, false);
 			case CCharEditInfo(oldInfo, newInfo):
 				characterPropertiesWindow.editCharacterInfo(oldInfo, false);
+			#if sys
 			case CCharEditSprite(fileID):
 				var cneisdPath:String = './.temp/__undo__${Type.getClassName(Type.getClass(FlxG.state))}__${fileID}.cneisd';
 				if (FileSystem.exists(cneisdPath)) {
@@ -534,6 +538,7 @@ class CharacterEditor extends UIState {
 						trace('ERROR COMPLETING UNDO: $e');
 					};
 				}
+			#end
 			case CAnimCreate(animID, animData):
 				characterAnimsWindow.deleteAnimation(characterAnimsWindow.buttons.members[animID], false);
 			case CAnimDelete(animID, animData):
@@ -579,6 +584,9 @@ class CharacterEditor extends UIState {
 	function _redo(redo:CharacterEditorChange) {
 		UIState.playEditorSound(Flags.DEFAULT_EDITOR_REDO_SOUND);
 		switch (redo) {
+		#if !sys
+		case CCharEditSprite(_):
+		#end
 			case null: // do nothing
 			case CCharEditPosition(oldPos, newPos):
 				characterPropertiesWindow.changePosition(newPos.x, newPos.y, false);
@@ -594,6 +602,7 @@ class CharacterEditor extends UIState {
 				changeCharacterDesginedAs(newIsPlayer, false);
 			case CCharEditInfo(oldInfo, newInfo):
 				characterPropertiesWindow.editCharacterInfo(newInfo, false);
+			#if sys
 			case CCharEditSprite(fileID):
 				var cneisdPath:String = './.temp/__redo__${Type.getClassName(Type.getClass(FlxG.state))}__${fileID}.cneisd';
 				if (FileSystem.exists(cneisdPath)) {
@@ -608,6 +617,7 @@ class CharacterEditor extends UIState {
 						trace('ERROR COMPLETING UNDO: $e');
 					};
 				}
+			#end
 			case CAnimCreate(animID, animData):
 				characterAnimsWindow.addAnimation(animData, animID, false);
 				playAnimation(animData.name);

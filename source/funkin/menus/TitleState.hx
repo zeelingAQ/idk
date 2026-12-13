@@ -26,15 +26,19 @@ class TitleState extends MusicBeatState
 
 	override public function create():Void
 	{
+		#if web trace("[BOOT] TitleState.create begin"); #end
 		curWacky = FlxG.random.getObject(getIntroTextShit());
+		#if web trace("[BOOT] TitleState.create: intro text ok"); #end
 
 		MusicBeatState.skipTransIn = true;
 
 		startIntro();
 
 		super.create();
+		#if web trace("[BOOT] TitleState.create: super.create done"); #end
 
 		DiscordUtil.call("onMenuLoaded", ["Title Screen"]);
+		#if web trace("[BOOT] TitleState.create end"); #end
 	}
 
 	var titleText:FlxSprite;

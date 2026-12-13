@@ -6,11 +6,13 @@ class IniUtil {
 
 	public static function parseString(data:String):Map<String, Map<String, String>> {
 		var res:Map<String, Map<String, String>> = [];
+		if (data == null) return res;
 		parseStringToMap(res, data);
 		return res;
 	}
 
 	public static function parseStringToMap(map:Map<String, Map<String, String>>, data:String) {
+		if (data == null) return;
 		var section:Map<String, String> = null;
 
 		var regexSec = ~/^\[(.+)\]/g, regexVal = ~/^([^#;].+)=(.+)/g, quote = ~/[\\'"](.+)[\\'"]/g, iln = 0;

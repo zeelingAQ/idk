@@ -106,9 +106,11 @@ class TouchPad extends MobileInputManager
 			#end
 				buttonLabelGraphicPath = defaultPath;
 
+			#if sys
 			if (FileSystem.exists(buttonLabelGraphicPath))
 				frames = FlxGraphic.fromBitmapData(BitmapData.fromBytes(File.getBytes(buttonLabelGraphicPath)));
 			else
+			#end
 				frames = FlxGraphic.fromBitmapData(Assets.getBitmapData(buttonLabelGraphicPath));
 
 			button.antialiasing = Options.antialiasing;

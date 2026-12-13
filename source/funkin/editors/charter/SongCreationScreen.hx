@@ -369,6 +369,7 @@ class SongCreationScreen extends UISubstateWindow {
 		{
 			try switch(engineDropdown.index)
 			{
+				#if sys
 				case 2 /*"V-Slice Project (.fnfc)"*/:
 					var files:Map<String, Any> = [];
 					for (field in new ZipReader(new BytesInput(importChartFile.file)).read()) {
@@ -377,6 +378,7 @@ class SongCreationScreen extends UISubstateWindow {
 						files.set(fileName, fileContent);
 					}
 					saveFromVSlice(files);
+				#end
 				case 1 /*"V-Slice"*/:
 					var songId = importIdTextBox.label.text;
 					var files:Map<String, Any> = [];
