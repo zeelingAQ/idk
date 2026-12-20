@@ -428,7 +428,7 @@ function create()
 	// Generate Options
 	for (i in 0...controlSettingsList.length)
 	{
-		var option = new SettingOptionUI(580 + (i * 35), 180 + (i * 100), controlSettingsList[i]);
+		var option = new SettingOptionUI(580, 180 + (i * 100), controlSettingsList[i]);
 		option.ID = i;
 		add(option);
 		controlSettings.push(option);
@@ -436,7 +436,7 @@ function create()
 
 	for (i in 0...gameplaySettingsList.length)
 	{
-		var option = new SettingOptionUI(580 + (i * 35), 180 + (i * 100), gameplaySettingsList[i]);
+		var option = new SettingOptionUI(580, 180 + (i * 100), gameplaySettingsList[i]);
 		option.ID = i;
 		add(option);
 		gameplaySettings.push(option);
@@ -444,7 +444,7 @@ function create()
 
 	for (i in 0...visualSettingsList.length)
 	{
-		var option = new SettingOptionUI(580 + (i * 35), 180 + (i * 100), visualSettingsList[i]);
+		var option = new SettingOptionUI(580, 180 + (i * 100), visualSettingsList[i]);
 		option.ID = i;
 		add(option);
 		visualSettings.push(option);
@@ -453,7 +453,7 @@ function create()
 	// 语言项现在有四个，行距压到 85 才能全部落在窗口里
 	for (i in 0...languageSettingsList.length)
 	{
-		var option = new SettingOptionUI(580 + (i * 18), 160 + (i * 95), languageSettingsList[i]);
+		var option = new SettingOptionUI(580, 160 + (i * 95), languageSettingsList[i]);
 		option.ID = i;
 		add(option);
 		languageSettings.push(option);
@@ -462,7 +462,7 @@ function create()
 	// 行动端项现在有 6 个，行距压到 88 才不顶出屏幕
 	for (i in 0...mobileSettingsList.length)
 	{
-		var option = new SettingOptionUI(580 + (i * 22), 170 + (i * 88), mobileSettingsList[i]);
+		var option = new SettingOptionUI(580, 170 + (i * 88), mobileSettingsList[i]);
 		option.ID = i;
 		add(option);
 		mobileSettings.push(option);
@@ -470,7 +470,7 @@ function create()
 	
 	for (i in 0...otherSettingsList.length)
 	{
-		var option = new SettingOptionUI(580 + (i * 35), 180 + (i * 100), otherSettingsList[i]);
+		var option = new SettingOptionUI(580, 180 + (i * 100), otherSettingsList[i]);
 		option.ID = i;
 		add(option);
 		otherSettings.push(option);
@@ -485,6 +485,12 @@ function create()
 	bg_BtmBanner.flipY = true;
 	bg_BtmBanner.velocity.set(-5, 0);
 	bg_BtmBanner.y = FlxG.height - bg_BtmBanner.height;
+
+	dbgTxt = new flixel.text.FlxText(8, 58, 700, 'v11 set', 18);
+	dbgTxt.setFormat(Paths.font('shingo.otf'), 18, 0xFFFF88, flixel.text.FlxTextAlign.LEFT, flixel.text.FlxText.FlxTextBorderStyle.OUTLINE, 0xFF000000);
+	dbgTxt.borderSize = 1;
+	dbgTxt.alpha = 0.9;
+	add(dbgTxt);
 
 	changeSelection(0);
 	
@@ -675,10 +681,14 @@ function confirmSelection()
 			if (option.selected && option.data.type == 'openCrossEditor')
 			{
 				canControl = false;
-				mobile.funkin.backend.system.CrossPadEditor.onClose = function()
+				try
 				{
-					canControl = true;
-				};
+					mobile.funkin.backend.system.CrossPadEditor.onClose = function()
+					{
+						canControl = true;
+					};
+				}
+				catch (e:Dynamic) {}
 				openCrossPadEditor();
 			}
 			if (option.selected && (option.data.type == 'deleteData'))
@@ -953,48 +963,115 @@ function finishKeyChange(newKey:FlxKey)
 }
 
 /* ------------------------------------------------------------------
- * 直接点选项（手机上没有键盘，只能靠屏幕按键，但屏键一坏整页就废）
- * 主菜单：点分类直接进
- * 子菜单：点一下选中，再点已选中的那一行 = 确认/切换；
- *         数值类（透明度、玩法）点左半边减、右半边加
+ * 直接点选项（手机屏键不可靠时也能操作）
+ * 点任意一行 = 选中并直接执行该行动作，一次点击就管用
+ * 数值类：点左半边减、右半边加
  * ------------------------------------------------------------------ */
-function tapJustPressed():Array<FlxPoint>
+var tapHas:Bool = false;
+var tapX:Float = 0;
+var tapY:Float = 0;
+var dbgTxt:Dynamic;
+
+function readTap():Void
 {
-	var out:Array<FlxPoint> = [];
-	for (t in FlxG.touches.list)
+	tapHas = false;
+
+	// 触摸优先。个别机型 FlxG.touches 拿不到，外层兜住，绝不让它把整个 update 打断
+	try
 	{
-		if (t == null || !t.justPressed)
-			continue;
-		out.push(t.getScreenPosition(FlxG.camera, FlxPoint.get()));
+		for (t in FlxG.touches.list)
+		{
+			if (t != null && t.justPressed)
+			{
+				tapHas = true;
+				tapX = t.x;
+				tapY = t.y;
+				return;
+			}
+		}
 	}
-	if (out.length == 0 && FlxG.mouse.justPressed)
-		out.push(FlxG.mouse.getScreenPosition(FlxG.camera, FlxPoint.get()));
-	return out;
+	catch (e:Dynamic) {}
+
+	if (FlxG.mouse.justPressed)
+	{
+		tapHas = true;
+		tapX = FlxG.mouse.x;
+		tapY = FlxG.mouse.y;
+	}
 }
 
-function pointInRect(p:FlxPoint, x:Float, y:Float, w:Float, h:Float):Bool
-	return p.x >= x && p.x <= x + w && p.y >= y && p.y <= y + h;
+function inBox(px:Float, py:Float, x:Float, y:Float, w:Float, h:Float):Bool
+{
+	return px >= x && px <= x + w && py >= y && py <= y + h;
+}
+
+function runRow(option:Dynamic, minus:Bool):Void
+{
+	if (option == null)
+		return;
+
+	if (option.data.type == 'separator')
+		return;
+
+	// 先让这一行成为当前选中行
+	sm_subSel = option.ID;
+	changeSelection(0);
+
+	if (option.data.type == 'float')
+	{
+		var cur:Float = Reflect.field(Options, option.data.parentValue);
+		var lo:Float = option.data.lowerLimit;
+		var hi:Float = option.data.upperLimit;
+		var nv:Float = cur + (minus ? -0.1 : 0.1);
+		if (nv > hi + 0.001) nv = lo;
+		if (nv < lo - 0.001) nv = hi;
+		nv = Math.round(nv * 10) / 10;
+		Reflect.setField(Options, option.data.parentValue, nv);
+		option.option_Setting.text = Std.string(nv);
+		FlxG.save.flush();
+		GenUtil.playUISound('move');
+		return;
+	}
+
+	if (option.data.type == 'int' || option.data.type == 'intchoice' || option.data.type == 'choice')
+	{
+		option.selection(minus ? -1 : 1);
+		if (option.data.parentValue == 'playMode')
+			Options.save();
+		return;
+	}
+
+	// bool / 语言 / 改键 / 自定义 / 清档：等于按一下确认
+	confirmSelection();
+}
 
 function handleTaps():Void
 {
-	// 有子弹窗（自定义编辑器、确认框）时交给它自己处理
 	if (subState != null)
 		return;
 
-	final pts = tapJustPressed();
-	if (pts.length == 0)
+	readTap();
+	if (!tapHas)
 		return;
-	final p = pts[0];
+
+	if (dbgTxt != null)
+		dbgTxt.text = 'tap ' + Std.int(tapX) + ',' + Std.int(tapY)
+			+ ' cc' + (canControl ? 1 : 0) + ' sub' + (subState != null ? 1 : 0);
 
 	if (!inSubMenu)
 	{
 		for (btn in mainOptionButtons)
 		{
-			final bx:Float = btn.group.x;
-			final by:Float = btn.group.y;
-			final bw:Float = (btn.button_Sprite != null ? btn.button_Sprite.width : 420);
-			final bh:Float = (btn.button_Sprite != null ? btn.button_Sprite.height : 110);
-			if (!pointInRect(p, bx, by, bw, bh))
+			var bx:Float = btn.group.x;
+			var by:Float = btn.group.y;
+			var bw:Float = 420;
+			var bh:Float = 110;
+			if (btn.button_Sprite != null)
+			{
+				bw = btn.button_Sprite.width;
+				bh = btn.button_Sprite.height;
+			}
+			if (!inBox(tapX, tapY, bx, by, bw, bh))
 				continue;
 
 			sm_curSel = btn.ID;
@@ -1007,51 +1084,14 @@ function handleTaps():Void
 
 	for (option in targetSettingsArray)
 	{
-		final ox:Float = option.group.x;
-		final oy:Float = option.group.y;
-		final ow:Float = option.option_BG.width;
-		final oh:Float = option.option_BG.height;
-		if (!pointInRect(p, ox, oy, ow, oh))
+		var ox:Float = option.group.x;
+		var oy:Float = option.group.y;
+		var ow:Float = option.option_BG.width;
+		var oh:Float = option.option_BG.height;
+		if (!inBox(tapX, tapY, ox, oy, ow, oh))
 			continue;
 
-		if (option.data.type == 'separator')
-			return;
-
-		// 还没选中：先选中这一行
-		if (!option.selected)
-		{
-			sm_subSel = option.ID;
-			changeSelection(0);
-			GenUtil.playUISound('move');
-			return;
-		}
-
-		final minus:Bool = p.x < ox + ow * 0.5;
-		final t:String = option.data.type;
-
-		if (t == 'float')
-		{
-			// 浮点项自己算，绕开 selection(Int) 把 0.1 截成 0 的问题；到头了绕回另一端
-			var cur:Float = Reflect.field(Options, option.data.parentValue);
-			final lo:Float = option.data.lowerLimit;
-			final hi:Float = option.data.upperLimit;
-			var nv:Float = cur + (minus ? -0.1 : 0.1);
-			if (nv > hi + 0.001) nv = lo;
-			if (nv < lo - 0.001) nv = hi;
-			nv = Math.round(nv * 10) / 10;
-			Reflect.setField(Options, option.data.parentValue, nv);
-			option.option_Setting.text = Std.string(nv);
-			if (option.data.parentValue == 'touchPadAlpha' || option.data.parentValue == 'uiPadAlpha')
-				MusicBeatState.refreshPadAlpha();
-			FlxG.save.flush();
-			GenUtil.playUISound('move');
-		}
-		else if (t == 'int')
-			option.selection(minus ? -1 : 1);
-		else if (t == 'intchoice' || t == 'choice')
-			option.selection(minus ? -1 : 1);
-		else
-			confirmSelection(); // bool / 语言 / 改键 / 自定义 / 清档：等于按一下 A
+		runRow(option, tapX < ox + ow * 0.5);
 		return;
 	}
 }

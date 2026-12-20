@@ -40,6 +40,8 @@ class CrossPadEditor extends MusicBeatSubstate
 	var btnResetTxt:FlxText;
 
 	var dragKey:String = null;
+	/** 打开后的冷却时间：手指还按着屏幕时不要立刻响应，否则一点开就被当成拖拽或退出 */
+	var armTimer:Float = 0.0;
 	var btnLatch:String = null;
 	var last:FlxPoint = new FlxPoint();
 
@@ -129,6 +131,8 @@ class CrossPadEditor extends MusicBeatSubstate
 		btnExitTxt.setFormat(Paths.font('shingo.otf'), 34, FlxColor.WHITE, CENTER, OUTLINE, 0xFF0D090D);
 		btnExitTxt.borderSize = 2;
 		add(btnExitTxt);
+
+		armTimer = 0.35;
 
 		if (Options.playMode == 0)
 		{
@@ -296,6 +300,12 @@ class CrossPadEditor extends MusicBeatSubstate
 		if (controls.BACK)
 		{
 			doSave();
+			return;
+		}
+
+		if (armTimer > 0)
+		{
+			armTimer -= elapsed;
 			return;
 		}
 
