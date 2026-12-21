@@ -428,7 +428,7 @@ function create()
 	// Generate Options
 	for (i in 0...controlSettingsList.length)
 	{
-		var option = new SettingOptionUI(580, 180 + (i * 100), controlSettingsList[i]);
+		var option = new SettingOptionUI(580 + (i * 35), 180 + (i * 100), controlSettingsList[i]);
 		option.ID = i;
 		add(option);
 		controlSettings.push(option);
@@ -436,7 +436,7 @@ function create()
 
 	for (i in 0...gameplaySettingsList.length)
 	{
-		var option = new SettingOptionUI(580, 180 + (i * 100), gameplaySettingsList[i]);
+		var option = new SettingOptionUI(580 + (i * 35), 180 + (i * 100), gameplaySettingsList[i]);
 		option.ID = i;
 		add(option);
 		gameplaySettings.push(option);
@@ -444,7 +444,7 @@ function create()
 
 	for (i in 0...visualSettingsList.length)
 	{
-		var option = new SettingOptionUI(580, 180 + (i * 100), visualSettingsList[i]);
+		var option = new SettingOptionUI(580 + (i * 35), 180 + (i * 100), visualSettingsList[i]);
 		option.ID = i;
 		add(option);
 		visualSettings.push(option);
@@ -453,7 +453,7 @@ function create()
 	// 语言项现在有四个，行距压到 85 才能全部落在窗口里
 	for (i in 0...languageSettingsList.length)
 	{
-		var option = new SettingOptionUI(580, 160 + (i * 95), languageSettingsList[i]);
+		var option = new SettingOptionUI(580 + (i * 18), 160 + (i * 95), languageSettingsList[i]);
 		option.ID = i;
 		add(option);
 		languageSettings.push(option);
@@ -462,7 +462,7 @@ function create()
 	// 行动端项现在有 6 个，行距压到 88 才不顶出屏幕
 	for (i in 0...mobileSettingsList.length)
 	{
-		var option = new SettingOptionUI(580, 170 + (i * 88), mobileSettingsList[i]);
+		var option = new SettingOptionUI(580 + (i * 22), 170 + (i * 88), mobileSettingsList[i]);
 		option.ID = i;
 		add(option);
 		mobileSettings.push(option);
@@ -470,7 +470,7 @@ function create()
 	
 	for (i in 0...otherSettingsList.length)
 	{
-		var option = new SettingOptionUI(580, 180 + (i * 100), otherSettingsList[i]);
+		var option = new SettingOptionUI(580 + (i * 35), 180 + (i * 100), otherSettingsList[i]);
 		option.ID = i;
 		add(option);
 		otherSettings.push(option);
@@ -485,12 +485,6 @@ function create()
 	bg_BtmBanner.flipY = true;
 	bg_BtmBanner.velocity.set(-5, 0);
 	bg_BtmBanner.y = FlxG.height - bg_BtmBanner.height;
-
-	dbgTxt = new flixel.text.FlxText(8, 58, 700, 'v11 set', 18);
-	dbgTxt.setFormat(Paths.font('shingo.otf'), 18, 0xFFFF88, flixel.text.FlxTextAlign.LEFT, flixel.text.FlxText.FlxTextBorderStyle.OUTLINE, 0xFF000000);
-	dbgTxt.borderSize = 1;
-	dbgTxt.alpha = 0.9;
-	add(dbgTxt);
 
 	changeSelection(0);
 	
@@ -970,7 +964,6 @@ function finishKeyChange(newKey:FlxKey)
 var tapHas:Bool = false;
 var tapX:Float = 0;
 var tapY:Float = 0;
-var dbgTxt:Dynamic;
 
 function readTap():Void
 {
@@ -1053,10 +1046,6 @@ function handleTaps():Void
 	readTap();
 	if (!tapHas)
 		return;
-
-	if (dbgTxt != null)
-		dbgTxt.text = 'tap ' + Std.int(tapX) + ',' + Std.int(tapY)
-			+ ' cc' + (canControl ? 1 : 0) + ' sub' + (subState != null ? 1 : 0);
 
 	if (!inSubMenu)
 	{
